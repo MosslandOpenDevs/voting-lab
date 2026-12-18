@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Voting Lab · Mossland</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0d1020;
+      color: #f6f7ff;
+      font: 16px system-ui;
+      letter-spacing: -0.03em;
+    }
+    main {
+      max-width: 1060px;
+      margin: auto;
+      padding: 4vw;
+    }
+    header,
+    nav,
+    footer,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    header {
+      font: bold 16px monospace;
+      letter-spacing: 0.05em;
+      color: #68efd2;
+    }
+    small {
+      color: #b9bfd9;
+      font-size: 14px;
+    }
+    h1 {
+      font-size: clamp(29px, 4vw, 48px);
+      line-height: 1.23;
+      margin: 32px 0;
+      letter-spacing: -0.055em;
+    }
+    section,
+    aside {
+      background: #191e35;
+      border: 1px solid #323854;
+      border-radius: 24px;
+      padding: 24px;
+    }
+    article {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 18px;
+    }
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+      background: #2a304c;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #424a70;
+    }
+    button.active,
+    #play {
+      background: #70f4d2;
+      color: #102129;
+      font-weight: bold;
+    }
+    nav button {
+      flex: 1;
+    }
+    #plot {
+      position: relative;
+      margin: 20px 0;
+    }
+    .row {
+      height: 88px;
+      border-bottom: 1px solid #333951;
+      font: bold 30px system-ui;
+    }
+    i {
+      position: absolute;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 2px #ffffff22;
+    }
+    #note {
+      margin: 20px 0;
+      color: #bfc7e3;
+    }
+    #result {
+      font-size: 23px;
+      font-weight: 750;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 9px 0;
+      font: 16px monospace;
+    }
+    input {
+      width: 74px;
+      padding: 6px;
+    }
+    footer {
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    p {
+      color: #b9bfd9;
+      line-height: 1.6;
+    }
+    @media (max-width: 780px) {
+      article {
+        display: block;
+      }
+      aside {
+        margin-top: 16px;
+      }
+      section {
+        padding: 16px;
+      }
+      nav button {
+        font-size: 14px;
+      }
+    }
+    .movie main {
+      padding: 78px 32px;
+    }
+    .movie h1 {
+      font-size: 40px;
+      margin: 48px 0;
+    }
+    .movie aside,
+    .movie footer,
+    .movie p,
+    .movie #play {
+      display: none;
+    }
+    .movie .row {
+      height: 105px;
+    }
+    .movie #result {
+      font-size: 32px;
+    }
+    .movie #note,
+    .movie nav button {
+      font-size: 21px;
+    }
+    .movie section {
+      padding: 24px;
+    }
+    @media print {
+      aside,
+      footer,
+      #play {
+        display: none;
+      }
+      article {
+        display: block;
+      }
+      body {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      MOSSLAND / VOTING LAB
+      <small>합성 실험 · <span id="total"></span>명</small>
+    </header>
+    <h1>아무도 마음을<br />바꾸지 않았는데<br /><span id="headline"></span></h1>
+    <article>
+      <section>
+        <nav>
+          <button id="first">01　최다 득표</button
+          ><button id="second">02　결선 투표</button>
+        </nav>
+        <div id="plot"></div>
+        <div id="note"></div>
+        <div id="result" aria-live="polite"></div>
+      </section>
+      <aside>
+        <strong>선호 순위별 인원</strong>　<small>총 1~99명</small>
+        <div id="inputs"></div>
+        <nav>
+          <button id="reset">최소 반례</button
+          ><button id="same">같은 당선자</button>
+        </nav>
+      </aside>
+    </article>
+    <footer>
+      <button id="play">▶ 표 이동 보기</button
+      ><button id="save">현재 방식 JSON ↓</button
+      ><button onclick="print()">비교 카드 인쇄</button>
+    </footer>
+    <p id="audit"></p>
+    <p>
+      동률이면 A → B → C 순으로 우선합니다. 결선에서는 상위 두 안건 중 더
+      선호하는 쪽에 한 표를 줍니다.
+    </p>
+  </main>
+  <script src="voting.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      colors = ["#ac99ff", "#67f2ce", "#ffab61"],
+      abc = "ABC";
+    let w = sample,
+      t = 0,
+      frame;
+    function draw(x) {
+      t = x;
+      const p = count(w, "plurality"),
+        r = count(w, "runoff"),
+        [a, b] = r.rounds;
+      const out = [...abc].find((k) => !(k in b)),
+        final = x === 1;
+      $("total").textContent = w.reduce((a, b) => a + b);
+      $("headline").textContent =
+        p.winner === r.winner ? "결과도 같을까요?" : "당선자가 바뀌었습니다.";
+      $("first").className = x === 0 ? "active" : "";
+      $("second").className = x > 0 ? "active" : "";
+      $("plot").innerHTML = [...abc]
+        .map(
+          (k, j) =>
+            '<div class="row" style="color:' +
+            colors[j] +
+            '"><span>' +
+            k +
+            "</span><span>" +
+            ((final ? b : a)[k] ?? "–") +
+            "</span></div>",
+        )
+        .join("");
+      const start = { A: 0, B: 0, C: 0 },
+        end = { ...a },
+        moves = {};
+      const width = $("plot").clientWidth - 100,
+        h = $("plot").clientHeight / 3;
+      const step = Math.min(64, width / Math.max(...Object.values(b))),
+        size = step * 0.78;
+      ranks.forEach((rank, j) => {
+        const from = rank[0],
+          to = from === out ? rank[1] : from;
+        for (let i = 0; i < w[j]; i++) {
+          const s = start[from]++,
+            e = from === to ? s : end[to]++;
+          if (from !== to) moves[to] = (moves[to] || 0) + 1;
+          const dot = document.createElement("i");
+          Object.assign(dot.style, {
+            width: size + "px",
+            height: size + "px",
+            left: 50 + step * (s + (e - s) * x) + "px",
+            top:
+              h *
+                (abc.indexOf(from) +
+                  0.5 +
+                  (abc.indexOf(to) - abc.indexOf(from)) * x) -
+              size / 2 +
+              "px",
+            background: colors[abc.indexOf(from)],
+          });
+          $("plot").append(dot);
+        }
+      });
+      const transfer =
+        Object.entries(moves)
+          .map(([k, n]) => out + " → " + k + "　" + n + "표")
+          .join("  /  ") || "이동 없음";
+      $("note").textContent = x ? transfer : "첫 번째 선호만 집계";
+      $("result").textContent =
+        x === 0
+          ? p.winner + " 당선"
+          : final
+            ? "최다 " + p.winner + "  →  결선 " + r.winner + " 당선"
+            : out + " 제외 · 다음 선호로 이동";
+      $("audit").textContent =
+        ranks.map((v, i) => v + " × " + w[i]).join(" · ") +
+        " ｜ 최다 " +
+        JSON.stringify(a) +
+        " → " +
+        p.winner +
+        " ｜ 결선 " +
+        JSON.stringify(b) +
+        " → " +
+        r.winner +
+        " ｜ " +
+        transfer;
+    }
+    function set(v) {
+      cancelAnimationFrame(frame);
+      w = v;
+      $("inputs").innerHTML = ranks
+        .map(
+          (rank, i) =>
+            "<label>" +
+            [...rank].join(" › ") +
+            '<input type="number" min="0" max="99" value="' +
+            w[i] +
+            '"></label>',
+        )
+        .join("");
+      draw(0);
+    }
+    $("inputs").onchange = () => {
+      try {
+        const v = Array.from(
+          document.querySelectorAll("input"),
+          (el) => el.valueAsNumber,
+        );
+        count(v, "plurality");
+        set(v);
+      } catch {
+        alert("음이 아닌 정수로 총 1~99명을 입력하세요.");
+        set(w);
+      }
+    };
+    $("reset").onclick = () => set(smallest());
+    $("same").onclick = () => set([5, 3, 1, 0, 0, 0]);
+    $("first").onclick = () => {
+      cancelAnimationFrame(frame);
+      draw(0);
+    };
+    $("play").onclick = $("second").onclick = () => {
+      cancelAnimationFrame(frame);
+      const start = performance.now();
+      function tick() {
+        const u = Math.min(1, (performance.now() - start) / 1600);
+        draw(u * u * (3 - 2 * u));
+        if (u < 1) frame = requestAnimationFrame(tick);
+      }
+      tick();
+    };
+    $("save").onclick = () => {
+      const link = document.createElement("a"),
+        rule = t ? "runoff" : "plurality";
+      link.download = rule + ".json";
+      link.href =
+        "data:application/json," +
+        encodeURIComponent(JSON.stringify(count(w, rule)));
+      link.click();
+    };
+    window.onresize = () => draw(t);
+    set(sample);
+  </script>
+</html>
