@@ -143,6 +143,7 @@
     }
     .movie aside,
     .movie footer,
+    .movie table,
     .movie p,
     .movie #play {
       display: none;
@@ -160,7 +161,29 @@
     .movie section {
       padding: 24px;
     }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+    }
+    th,
+    td {
+      padding: 10px 3px;
+      border-bottom: 1px solid #414862;
+    }
+    caption {
+      text-align: left;
+      color: #b9bfd9;
+      padding: 12px 0;
+    }
     @media print {
+      h1 {
+        font-size: 26px;
+        margin: 12px 0;
+      }
+      section {
+        break-inside: avoid;
+      }
       aside,
       footer,
       #play {
@@ -205,7 +228,20 @@
       ><button id="save">현재 방식 JSON ↓</button
       ><button onclick="print()">비교 카드 인쇄</button>
     </footer>
-    <p id="audit"></p>
+    <table>
+      <caption id="audit"></caption>
+      <thead>
+        <tr>
+          <th>집계 방식</th>
+          <th>A</th>
+          <th>B</th>
+          <th>C</th>
+          <th>당선</th>
+        </tr>
+      </thead>
+      <tbody id="counts"></tbody>
+    </table>
+    <p id="legend"></p>
     <p>
       동률이면 A → B → C 순으로 우선합니다. 결선에서는 상위 두 안건 중 더
       선호하는 쪽에 한 표를 줍니다.
@@ -248,7 +284,16 @@
         moves = {};
       const width = $("plot").clientWidth - 100,
         h = $("plot").clientHeight / 3;
-      const step = Math.min(64, width / Math.max(...Object.values(b))),
+      const maximum = Math.max(...Object.values(b));
+      const rows =
+        maximum <= 9
+          ? 1
+          : Math.min(
+              maximum,
+              Math.max(1, Math.round(Math.sqrt((maximum * (h - 16)) / width))),
+            );
+      const cols = Math.ceil(maximum / rows);
+      const step = Math.min(64, width / cols, (h - 16) / rows),
         size = step * 0.78;
       ranks.forEach((rank, j) => {
         const from = rank[0],
@@ -261,13 +306,17 @@
           Object.assign(dot.style, {
             width: size + "px",
             height: size + "px",
-            left: 50 + step * (s + (e - s) * x) + "px",
+            left: 50 + step * ((s % cols) * (1 - x) + (e % cols) * x) + "px",
             top:
               h *
                 (abc.indexOf(from) +
                   0.5 +
                   (abc.indexOf(to) - abc.indexOf(from)) * x) -
               size / 2 +
+              step *
+                (Math.floor(s / cols) * (1 - x) +
+                  Math.floor(e / cols) * x -
+                  (rows - 1) / 2) +
               "px",
             background: colors[abc.indexOf(from)],
           });
@@ -285,18 +334,28 @@
           : final
             ? "최다 " + p.winner + "  →  결선 " + r.winner + " 당선"
             : out + " 제외 · 다음 선호로 이동";
-      $("audit").textContent =
-        ranks.map((v, i) => v + " × " + w[i]).join(" · ") +
-        " ｜ 최다 " +
-        JSON.stringify(a) +
-        " → " +
-        p.winner +
-        " ｜ 결선 " +
-        JSON.stringify(b) +
-        " → " +
-        r.winner +
-        " ｜ " +
-        transfer;
+      $("audit").textContent = ranks
+        .map((v, i) => v + " × " + w[i])
+        .join(" · ");
+      $("counts").innerHTML = [
+        [p, a, "최다 득표"],
+        [r, b, "결선"],
+      ]
+        .map(
+          ([result, totals, label]) =>
+            "<tr><th scope='row'>" +
+            label +
+            "</th>" +
+            [...abc]
+              .map((k) => "<td>" + (totals[k] ?? "제외") + "</td>")
+              .join("") +
+            "<td>" +
+            result.winner +
+            "</td></tr>",
+        )
+        .join("");
+      $("legend").textContent =
+        "점 색은 첫 선택을 나타냅니다. 결선 표 이동 · " + transfer;
     }
     function set(v) {
       cancelAnimationFrame(frame);
@@ -320,7 +379,9 @@
           (el) => el.valueAsNumber,
         );
         count(v, "plurality");
-        set(v);
+        cancelAnimationFrame(frame);
+        w = v;
+        draw(0);
       } catch {
         alert("음이 아닌 정수로 총 1~99명을 입력하세요.");
         set(w);
@@ -351,6 +412,11 @@
         encodeURIComponent(JSON.stringify(count(w, rule)));
       link.click();
     };
+    window.onbeforeprint = () => {
+      cancelAnimationFrame(frame);
+      draw(1);
+    };
+    window.onafterprint = () => draw(t);
     window.onresize = () => draw(t);
     set(sample);
   </script>

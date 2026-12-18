@@ -14,11 +14,51 @@ fs.mkdirSync("output", { recursive: true });
     await page.goto(
       new URL("index.html", "file://" + process.cwd() + "/").href,
     );
+    async function verifyDownload(expected) {
+      const pending = page.waitForEvent("download");
+      await page.click("#save");
+      const download = await pending;
+      assert.equal(download.suggestedFilename(), expected.rule + ".json");
+      assert.deepEqual(
+        JSON.parse(fs.readFileSync(await download.path(), "utf8")),
+        expected,
+      );
+    }
+    const first = { A: 4, B: 3, C: 2 };
+    await verifyDownload({ rule: "plurality", winner: "A", rounds: [first] });
     await page.click("#play");
     await page.waitForFunction(() => t === 1);
     assert.equal(await page.locator("i").count(), 9);
     assert.match(await page.innerText("#result"), /결선 B/);
     await page.screenshot({ path: "output/demo.png", fullPage: true });
+    await verifyDownload({
+      rule: "runoff",
+      winner: "B",
+      rounds: [first, { A: 4, B: 5 }],
+    });
+    const pdf = await page.pdf({ format: "A4", printBackground: true });
+    assert.equal(pdf.toString("latin1").match(/\/Type \/Page\b/g).length, 1);
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.evaluate(() => set([99, 0, 0, 0, 0, 0]));
+    assert.equal(await page.locator("i").count(), 99);
+    assert.ok(
+      await page.evaluate(() => {
+        const plot = $("plot").getBoundingClientRect();
+        return (
+          document.documentElement.scrollWidth <= innerWidth &&
+          [...document.querySelectorAll("i")].every((dot) => {
+            const box = dot.getBoundingClientRect();
+            return (
+              box.width >= 6 &&
+              box.left >= plot.left &&
+              box.right <= plot.right &&
+              box.top >= plot.top &&
+              box.bottom <= plot.top + plot.height / 3
+            );
+          })
+        );
+      }),
+    );
     await page.click("#same");
     await page.locator("input").first().fill("6");
     await page.keyboard.press("Tab");
