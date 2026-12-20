@@ -33,15 +33,16 @@ function* profiles(n, k = 6) {
   for (let i = n; i >= 0; i--)
     for (const rest of profiles(n - i, k - 1)) yield [i, ...rest];
 }
-function smallest() {
+function smallest({ allowTies = false } = {}) {
   for (let n = 1; n <= 9; n++)
     for (const w of profiles(n)) {
       const r = count(w, "runoff");
       if (
         r.winner !== count(w, "plurality").winner &&
-        r.rounds.every(
-          (t) => new Set(Object.values(t)).size === Object.keys(t).length,
-        )
+        (allowTies ||
+          r.rounds.every(
+            (t) => new Set(Object.values(t)).size === Object.keys(t).length,
+          ))
       )
         return w;
     }

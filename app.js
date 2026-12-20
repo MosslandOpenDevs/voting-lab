@@ -4,20 +4,20 @@ const $ = (id) => document.getElementById(id),
 let w = sample,
   t = 0,
   frame;
-function draw(x) {
-  t = x;
+
+let layout;
+function prepareLayout() {
   const p = count(w, "plurality"),
     r = count(w, "runoff"),
     [a, b] = r.rounds;
-  const out = [...abc].find((k) => !(k in b)),
-    final = x === 1;
-  $("total").textContent = w.reduce((a, b) => a + b);
+  const out = [...abc].find((k) => !(k in b));
+  const total = w.reduce((a, b) => a + b);
+  $("total").textContent = total;
+  $("unit").textContent = tr("명", total === 1 ? " voter" : " voters");
   $("headline").textContent =
     p.winner === r.winner
       ? tr("결과도 같을까요?", "Same winner.")
       : tr("당선자가 바뀌었습니다.", "Different winners.");
-  $("first").className = x === 0 ? "active" : "";
-  $("second").className = x > 0 ? "active" : "";
   $("plot").innerHTML = [...abc]
     .map(
       (k, j) =>
@@ -26,10 +26,17 @@ function draw(x) {
         '"><span>' +
         k +
         "</span><span>" +
-        ((final ? b : a)[k] ?? "–") +
+        a[k] +
         "</span></div>",
     )
     .join("");
+
+  const { positions, transfer } = createDots(a, b, out);
+  renderComparison(p, r, a, b, transfer);
+  layout = { p, r, a, b, out, transfer, positions };
+}
+function createDots(a, b, out) {
+  const positions = [];
   const start = { A: 0, B: 0, C: 0 },
     end = { ...a },
     moves = {};
@@ -54,43 +61,31 @@ function draw(x) {
         e = from === to ? s : end[to]++;
       if (from !== to) moves[to] = (moves[to] || 0) + 1;
       const dot = document.createElement("i");
+
+      const position = (candidate, index) => ({
+        left: 50 + step * (index % cols),
+        top:
+          h * (abc.indexOf(candidate) + 0.5) -
+          size / 2 +
+          step * (Math.floor(index / cols) - (rows - 1) / 2),
+      });
       Object.assign(dot.style, {
         width: size + "px",
         height: size + "px",
-        left: 50 + step * ((s % cols) * (1 - x) + (e % cols) * x) + "px",
-        top:
-          h *
-            (abc.indexOf(from) +
-              0.5 +
-              (abc.indexOf(to) - abc.indexOf(from)) * x) -
-          size / 2 +
-          step *
-            (Math.floor(s / cols) * (1 - x) +
-              Math.floor(e / cols) * x -
-              (rows - 1) / 2) +
-          "px",
         background: colors[abc.indexOf(from)],
       });
       $("plot").append(dot);
+      positions.push({ dot, start: position(from, s), end: position(to, e) });
     }
   });
   const transfer =
     Object.entries(moves)
       .map(([k, n]) => out + " → " + k + "　" + n + tr("표", ""))
       .join("  /  ") || tr("이동 없음", "No transfers");
-  $("note").textContent = x
-    ? transfer
-    : tr("첫 번째 선호만 집계", "First choices only");
-  $("result").textContent =
-    x === 0
-      ? p.winner + tr(" 당선", " wins")
-      : final
-        ? tr("최다 ", "Plurality ") +
-          p.winner +
-          tr("  →  결선 ", " → Runoff ") +
-          r.winner +
-          tr(" 당선", "")
-        : out + tr(" 제외 · 다음 선호로 이동", " eliminated");
+
+  return { positions, transfer };
+}
+function renderComparison(p, r, a, b, transfer) {
   $("audit").textContent = ranks.map((v, i) => v + " × " + w[i]).join(" · ");
   $("counts").innerHTML = [
     [p, a, tr("최다 득표", "Plurality")],
@@ -115,6 +110,46 @@ function draw(x) {
       "Colors show first choices. Runoff transfers · ",
     ) + transfer;
 }
+
+function updateStatus(x) {
+  const { p, r, a, b, out, transfer } = layout;
+  const final = x === 1;
+  $("first").className = x === 0 ? "active" : "";
+  $("second").className = x > 0 ? "active" : "";
+  document.querySelectorAll("#plot .row").forEach((row, i) => {
+    row.lastElementChild.textContent = (final ? b : a)[abc[i]] ?? "–";
+  });
+  $("note").textContent = x
+    ? transfer
+    : tr("첫 번째 선호만 집계", "First choices only");
+  $("result").textContent =
+    x === 0
+      ? p.winner + tr(" 당선", " wins")
+      : final
+        ? tr("최다 ", "Plurality ") +
+          p.winner +
+          tr("  →  결선 ", " → Runoff ") +
+          r.winner +
+          tr(" 당선", "")
+        : out + tr(" 제외 · 다음 선호로 이동", " eliminated");
+}
+function draw(x) {
+  const phase = x === 0 ? "first" : x === 1 ? "final" : "moving";
+  if (layout.phase !== phase) {
+    updateStatus(x);
+    layout.phase = phase;
+  }
+  t = x;
+  for (const { dot, start, end } of layout.positions) {
+    const left = start.left + (end.left - start.left) * x;
+    const top = start.top + (end.top - start.top) * x;
+    dot.style.transform = "translate(" + left + "px," + top + "px)";
+  }
+}
+function refresh(x = t) {
+  prepareLayout();
+  draw(x);
+}
 function set(v) {
   cancelAnimationFrame(frame);
   w = v;
@@ -128,7 +163,7 @@ function set(v) {
         '"></label>',
     )
     .join("");
-  draw(0);
+  refresh(0);
 }
 $("inputs").onchange = () => {
   try {
@@ -139,7 +174,7 @@ $("inputs").onchange = () => {
     count(v, "plurality");
     cancelAnimationFrame(frame);
     w = v;
-    draw(0);
+    refresh(0);
   } catch {
     alert(
       tr(
@@ -151,10 +186,11 @@ $("inputs").onchange = () => {
   }
 };
 $("reset").onclick = () => set(smallest());
+$("tie").onclick = () => set(smallest({ allowTies: true }));
 $("same").onclick = () => set([5, 3, 1, 0, 0, 0]);
 $("first").onclick = () => {
   cancelAnimationFrame(frame);
-  draw(0);
+  refresh(0);
 };
 $("play").onclick = $("second").onclick = () => {
   cancelAnimationFrame(frame);
@@ -176,23 +212,26 @@ $("save").onclick = () => {
     encodeURIComponent(JSON.stringify(count(w, rule)));
   link.click();
 };
+let selectedBeforePrint;
 window.onbeforeprint = () => {
+  selectedBeforePrint = t === 0 ? 0 : 1;
   cancelAnimationFrame(frame);
   draw(1);
 };
-window.onafterprint = () => draw(t);
-window.onresize = () => draw(t);
+window.onafterprint = () => refresh(selectedBeforePrint);
+window.onresize = () => refresh();
 let english = location.hash === "#en";
 const tr = (ko, en) => (english ? en : ko);
 const labels = {
   "#language": "한국어",
   "#synthetic": "Synthetic",
-  "#unit": " voters",
+
   "#first": "01  Plurality",
   "#second": "02  Runoff",
   "aside strong": "Voters by ranking",
   "aside small": "1–99 total",
-  "#reset": "Smallest reversal",
+  "#reset": "Smallest tie-free reversal · 9",
+  "#tie": "Three-way tie · 3",
   "#same": "Same winner",
   "#play": "▶ Trace votes",
   "#save": "Export JSON",
@@ -214,7 +253,7 @@ function translate() {
     "아무도 마음을<br>바꾸지 않았는데",
     "Same preferences.",
   );
-  draw(t);
+  refresh();
 }
 $("language").onclick = () => {
   english = !english;

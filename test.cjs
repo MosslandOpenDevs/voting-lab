@@ -1,8 +1,19 @@
 const { count, sample, profiles, smallest } = require("./voting");
 const assert = require("node:assert/strict");
 let tested = 0;
-for (let n = 1; n <= 9; n++)
+// Stars and bars: C(n + 5, 5) distinct frequency vectors.
+for (let n = 1; n <= 9; n++) {
+  const seen = new Set();
   for (const w of profiles(n)) {
+    assert.equal(w.length, 6);
+    assert.ok(w.every((x) => Number.isInteger(x) && x >= 0));
+    assert.equal(
+      w.reduce((a, b) => a + b),
+      n,
+    );
+    const key = w.join(",");
+    assert.ok(!seen.has(key), "Duplicate profile " + key);
+    seen.add(key);
     const [a, b, c, d, e, f] = w;
     const A = a + d,
       B = b + e,
@@ -24,7 +35,23 @@ for (let n = 1; n <= 9; n++)
     }
     tested++;
   }
+  assert.equal(
+    seen.size,
+    ((n + 1) * (n + 2) * (n + 3) * (n + 4) * (n + 5)) / 120,
+  );
+}
 assert.equal(tested, 5004);
+const tie = smallest({ allowTies: true });
+assert.deepEqual(tie, [1, 1, 1, 0, 0, 0]);
+assert.equal(count(tie, "plurality").winner, "A");
+assert.deepEqual(count(tie, "runoff"), {
+  rule: "runoff",
+  winner: "B",
+  rounds: [
+    { A: 1, B: 1, C: 1 },
+    { A: 1, B: 2 },
+  ],
+});
 for (const w of [
   [],
   sample.map(() => 0),

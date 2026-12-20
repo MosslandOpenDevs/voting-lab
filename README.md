@@ -25,7 +25,7 @@ Imagine a DAO choosing one of three grant programs. Four members rank tools (A) 
 | Plurality | 4 | 3 | 2 | A |
 | Top-two runoff | 4 | 5 | Eliminated | B |
 
-Plurality counts first choices. The runoff always keeps the two leaders and credits each ballot to the higher-ranked finalist. Both events supporters prefer documentation to tools. That explains the two orange dots.
+Plurality counts first choices. The runoff always keeps the two leaders and credits each ballot to the higher-ranked finalist. Both voters who ranked events first prefer documentation to tools. That explains the two orange dots.
 
 **Assumptions.** Ties favor A, then B, then C, including qualification for the runoff. This convention can decide the winner. We assume fixed turnout, complete rankings and one vote per member. No token weights, delegation, strategic voting or changes of mind are modeled. The lab does not collect real votes or establish which rule is fairer.
 
@@ -51,7 +51,13 @@ The runoff includes both rounds.
 {"rule":"runoff","winner":"B","rounds":[{"A":4,"B":3,"C":2},{"A":4,"B":5}]}
 ```
 
-Run **npm test** with Node.js 22. The suite enumerates 5,004 anonymous profiles for 1–9 voters and checks both rules against separate formulas for each possible elimination. All rounds and winners agree. Nine is the smallest reversal when **all counts within each round are distinct**. Allowing ties changes that question.
+Run **npm test** with Node.js 22. The suite enumerates 5,004 anonymous profiles for 1–9 voters and checks both rules against separate formulas for each possible elimination. All rounds and winners agree. Nine is the smallest reversal when **all counts within each round are distinct**. The tests also check that every profile is unique and that the number for each electorate size matches the number of ways to distribute those voters across six rankings.
+
+## What changes when votes tie?
+
+Select **Three-way tie · 3** or call `smallest({ allowTies: true })`. One voter ranks A › B › C, one B › C › A and one C › B › A. All three options receive one first choice. Alphabetical priority gives A the plurality win and sends A and B to the runoff. The C ballot transfers to B, who wins 2–1.
+
+Three voters are enough for a reversal under this tie rule. Select **Smallest tie-free reversal · 9** to return to the example where no tie-break is needed.
 
 See [development instructions](CONTRIBUTING.md) for browser tests, rendering and tool licenses.
 
