@@ -1,0 +1,331 @@
+.movie .axis,
+.movie #dek {
+  display: none;
+}
+.paper {
+  --a: #205ca4;
+  --b: #007465;
+  --c: #b14a19;
+  --ink: #19242c;
+  --line: #d2d8d9;
+  --muted: #53616a;
+  background: white;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.paper main {
+  max-width: 1120px;
+  padding: 24px 36px 42px;
+}
+.paper header {
+  border-bottom: 3px solid var(--ink);
+  color: var(--ink);
+  padding-bottom: 14px;
+  gap: 20px;
+  letter-spacing: 0;
+}
+.paper .mast {
+  margin-right: auto;
+  letter-spacing: 0.04em;
+}
+.paper a,
+.paper small,
+.paper p,
+.paper caption,
+.paper #note {
+  color: var(--muted);
+}
+.paper header small {
+  font-family: system-ui;
+  letter-spacing: 0;
+}
+.paper a,
+.paper #language {
+  font: 600 14px system-ui;
+}
+.paper button,
+.paper input {
+  background: #fff;
+  border: 1px solid #aeb9c1;
+  border-radius: 3px;
+  font-weight: 600;
+}
+.paper button:hover {
+  background: #eef3f7;
+}
+.paper :focus-visible {
+  outline: 3px solid #1c64ac;
+  outline-offset: 3px;
+}
+.paper h1 {
+  font:
+    800 clamp(32px, 4.6vw, 56px)/1.15 Georgia,
+    "Apple SD Gothic Neo",
+    serif;
+  letter-spacing: -0.055em;
+  margin: 30px 0 12px;
+}
+.paper h1 br {
+  display: none;
+}
+.paper #intro {
+  margin-right: 0.22em;
+}
+.paper #dek {
+  margin: 0 0 28px;
+  font-size: 18px;
+  word-break: keep-all;
+}
+.paper article {
+  grid-template-columns: 1.85fr 1fr;
+  gap: 36px;
+}
+.paper section,
+.paper aside {
+  border: none;
+  border-radius: 0;
+  background: white;
+  padding: 0;
+}
+.paper section nav {
+  gap: 0;
+}
+.paper section button {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #97a4ad;
+  color: var(--muted);
+  font-size: 17px;
+}
+.paper section button.active {
+  color: var(--ink);
+  box-shadow: inset 0 -3px var(--ink);
+  background: #f2f5f6;
+}
+.axis,
+.paper .outcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.axis {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 20px;
+}
+.paper #plot {
+  margin: 0;
+}
+.paper .row {
+  height: 80px;
+  border-bottom: 1px solid var(--line);
+  font-size: 28px;
+}
+.paper .row span:last-child {
+  color: var(--ink);
+  font-size: 32px;
+}
+.paper i {
+  display: grid;
+  place-items: center;
+  box-shadow: none;
+  color: white;
+  font: 700 13px system-ui;
+}
+.paper .outcome {
+  padding: 16px 0;
+  gap: 10px;
+}
+.paper #note {
+  margin: 0;
+  font-size: 15px;
+}
+.paper #result {
+  font-size: 22px;
+  text-align: right;
+}
+.paper aside {
+  border-left: 1px solid var(--line);
+  padding-left: 30px;
+}
+.paper aside strong {
+  font-size: 18px;
+}
+.paper aside small {
+  float: right;
+  margin-top: 4px;
+}
+.paper #inputs {
+  margin: 12px 0;
+}
+.paper label {
+  margin: 0;
+  border-top: 1px solid #e4e7e9;
+  padding: 4px 0;
+  justify-content: flex-start;
+  gap: 13px;
+  color: #849098;
+  font: 18px system-ui;
+}
+.paper input {
+  margin-left: auto;
+  text-align: right;
+  font: 600 16px system-ui;
+  padding: 4px;
+}
+.paper .presets button {
+  padding: 8px 2px;
+}
+.paper footer {
+  justify-content: flex-end;
+  margin: 16px 0 26px;
+  gap: 12px;
+}
+.paper footer button {
+  font-size: 14px;
+  padding: 10px 16px;
+}
+.paper #play {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+  margin-right: auto;
+}
+.paper #play:hover {
+  background: var(--a);
+}
+.paper table {
+  border-top: 2px solid var(--ink);
+}
+.paper th,
+.paper td {
+  border-color: var(--line);
+  padding: 12px 0;
+}
+.paper th:first-child {
+  text-align: left;
+}
+.paper td:last-child {
+  font-weight: 800;
+}
+.paper thead th:nth-child(2) {
+  color: var(--a);
+}
+.paper thead th:nth-child(3) {
+  color: var(--b);
+}
+.paper thead th:nth-child(4) {
+  color: var(--c);
+}
+.paper caption {
+  caption-side: bottom;
+  font-size: 14px;
+}
+.paper #rules,
+.paper #legend {
+  margin: 4px 0;
+  font-size: 14px;
+}
+@media (max-width: 900px) {
+  .paper main {
+    padding: 18px 20px;
+  }
+  .paper article {
+    gap: 20px;
+  }
+  .paper aside {
+    padding-left: 16px;
+  }
+}
+@media (max-width: 780px) {
+  .paper main {
+    max-width: 630px;
+    padding: 18px 16px;
+  }
+  .paper header {
+    gap: 12px;
+    font-size: 14px;
+  }
+  .paper .mast {
+    width: 100%;
+  }
+  .paper header small {
+    margin-left: auto;
+    font-size: 12px;
+  }
+  .paper #language {
+    padding: 5px 8px;
+  }
+  .paper h1 {
+    margin-top: 22px;
+    font-size: clamp(28px, 7.6vw, 38px);
+  }
+  .paper #dek {
+    font-size: 16px;
+    margin-bottom: 16px;
+  }
+  .paper .row {
+    height: 68px;
+  }
+  .paper .row span:last-child {
+    font-size: 26px;
+  }
+  .paper section button {
+    font-size: 15px;
+  }
+  .paper aside {
+    border-left: 0;
+    border-top: 2px solid var(--ink);
+    padding: 18px 0 0;
+    margin-top: 20px;
+  }
+  .paper .outcome {
+    flex-wrap: wrap;
+    padding-bottom: 0;
+  }
+  .paper #result {
+    font-size: 18px;
+  }
+  .paper footer {
+    gap: 6px;
+  }
+  .paper footer button {
+    padding: 9px 6px;
+    font-size: 13px;
+  }
+  .paper #play {
+    width: 100%;
+  }
+  .paper footer button:not(#play) {
+    flex: 1;
+  }
+}
+@media print {
+  .paper main {
+    padding: 12px;
+  }
+  .paper h1 {
+    font-size: 30px;
+    margin: 14px 0;
+  }
+  .paper #dek {
+    margin-bottom: 12px;
+  }
+  .paper th,
+  .paper td {
+    padding: 6px;
+  }
+}
+.paper input {
+  color: var(--ink);
+  cursor: text;
+}
+.paper #play {
+  padding: 10px 16px;
+  font-size: 15px;
+}
+@media (max-width: 780px) {
+  .paper #play {
+    margin-top: 16px;
+  }
+}
