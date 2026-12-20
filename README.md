@@ -2,6 +2,12 @@
 
 [한국어 안내](README.ko.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
+[**Compare voting rules**](https://mosslandopendevs.github.io/voting-lab/#en) · [DAO simulator](https://mosslandopendevs.github.io/voting-lab/dao.html#en)
+
+Nine voters keep the same rankings. A wins the first count 4–3–2. Trace the two votes for C to see why B wins the runoff 5–4.
+
+![Ranked ballots and first-choice counts for nine voters](ranked-en.png)
+
 **How much influence should a large holder have?** Compare token voting with equal accounts, square-root weights and a cap. Then switch to ranked ballots to see what happens when the counting rule changes.
 
 Download or clone this repository. Open **dao.html** for the DAO simulator or **index.html** for ranked ballots. Select **English** or append **#en** to either local URL. Both pages work offline without a wallet or build step.

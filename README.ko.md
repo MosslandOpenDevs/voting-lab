@@ -2,6 +2,12 @@
 
 [English](README.md) · [기여 안내](CONTRIBUTING.md) · [MIT 라이선스](LICENSE)
 
+[**투표 방식 비교하기**](https://mosslandopendevs.github.io/voting-lab/) · [DAO 의결권 실험](https://mosslandopendevs.github.io/voting-lab/dao.html)
+
+9명의 선호 순위가 같아도 최다 득표에서는 A가 4표로 이기고 결선에서는 B가 5표로 이깁니다. C를 선택한 두 표가 어디로 이동하는지 확인하세요.
+
+![9명의 선호 순위와 후보별 첫 선택 집계](ranked-ko.png)
+
 **토큰을 많이 가진 계정은 의결권을 얼마나 행사할 수 있을까요?** 저장소를 내려받아 **dao.html**을 열면 DAO 실험을, **index.html**을 열면 순위 투표 실험을 시작합니다. 두 화면 모두 지갑 연결이나 서버 없이 작동합니다.
 
 ![합성 DAO에서 최대 의결권이 토큰 비례 96.2%에서 상한 적용 시 20%로 바뀌는 예시](dao-preview.png)

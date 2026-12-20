@@ -132,8 +132,10 @@ fs.mkdirSync("output", { recursive: true });
       else fs.copyFileSync("output/" + (i - 1) + ".png", file);
     }
     await page.evaluate(() => {
+      document.body.className = "paper";
       english = true;
       translate();
+      refresh(0);
     });
     for (let i = 0; i < 30; i++) {
       const u = Math.max(0, Math.min(1, (i - 8) / 10));

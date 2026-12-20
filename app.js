@@ -1,11 +1,45 @@
 const $ = (id) => document.getElementById(id),
-  colors = ["#ac99ff", "#67f2ce", "#ffab61"],
+  colors = ["var(--a, #ac99ff)", "var(--b, #67f2ce)", "var(--c, #ffab61)"],
   abc = "ABC";
 let w = sample,
   t = 0,
   frame;
 
 let layout;
+function renderHeadline(p, r) {
+  if (document.body.classList.contains("movie")) {
+    $("intro").innerHTML = tr(
+      "아무도 마음을<br>바꾸지 않았는데",
+      "Same preferences.",
+    );
+    $("headline").textContent =
+      p.winner === r.winner
+        ? tr("결과도 같을까요?", "Same winner.")
+        : tr("당선자가 바뀌었습니다.", "Different winners.");
+    return;
+  }
+  const [first, last] = r.rounds;
+  const tied = r.rounds.some(
+    (round) => new Set(Object.values(round)).size < Object.keys(round).length,
+  );
+  const votes = last[r.winner];
+  $("intro").textContent = tr("같은 표,", "Same ballots,");
+  $("headline").textContent =
+    p.winner === r.winner
+      ? tr("같은 당선자", "same winner")
+      : tr("다른 당선자", "different winners");
+  $("dek").textContent =
+    tr(
+      `최다 득표 당선자는 ${p.winner}(${first[p.winner]}표), 결선 당선자는 ${r.winner}(${votes}표)입니다.`,
+      `${p.winner} wins by plurality (${first[p.winner]}). ${r.winner} wins the runoff (${votes}).`,
+    ) +
+    (tied
+      ? tr(
+          " 동률은 A → B → C 순으로 처리합니다.",
+          " Ties favor A, then B, then C.",
+        )
+      : "");
+}
 function prepareLayout() {
   const p = count(w, "plurality"),
     r = count(w, "runoff"),
@@ -14,10 +48,7 @@ function prepareLayout() {
   const total = w.reduce((a, b) => a + b);
   $("total").textContent = total;
   $("unit").textContent = tr("명", total === 1 ? " voter" : " voters");
-  $("headline").textContent =
-    p.winner === r.winner
-      ? tr("결과도 같을까요?", "Same winner.")
-      : tr("당선자가 바뀌었습니다.", "Different winners.");
+  renderHeadline(p, r);
   $("plot").innerHTML = [...abc]
     .map(
       (k, j) =>
@@ -62,6 +93,9 @@ function createDots(a, b, out) {
       if (from !== to) moves[to] = (moves[to] || 0) + 1;
       const dot = document.createElement("i");
 
+      dot.setAttribute("aria-hidden", "true");
+      if (size >= 23 && document.body.classList.contains("paper"))
+        dot.textContent = from;
       const position = (candidate, index) => ({
         left: 50 + step * (index % cols),
         top:
@@ -114,6 +148,8 @@ function renderComparison(p, r, a, b, transfer) {
 function updateStatus(x) {
   const { p, r, a, b, out, transfer } = layout;
   const final = x === 1;
+  $("first").setAttribute("aria-pressed", x === 0);
+  $("second").setAttribute("aria-pressed", x > 0);
   $("first").className = x === 0 ? "active" : "";
   $("second").className = x > 0 ? "active" : "";
   document.querySelectorAll("#plot .row").forEach((row, i) => {
@@ -157,7 +193,9 @@ function set(v) {
     .map(
       (rank, i) =>
         "<label>" +
-        [...rank].join(" › ") +
+        [...rank]
+          .map((k) => `<b style="color:var(--${k.toLowerCase()})">${k}</b>`)
+          .join(" › ") +
         '<input type="number" min="0" max="99" value="' +
         w[i] +
         '"></label>',
@@ -224,6 +262,9 @@ let english = location.hash === "#en";
 const tr = (ko, en) => (english ? en : ko);
 const labels = {
   "#language": "한국어",
+  "#candidate": "Candidate",
+  "#scale": "One dot per vote",
+  "#votes": "Votes",
   "#synthetic": "Synthetic",
 
   "#first": "01  Plurality",
@@ -250,10 +291,6 @@ function translate() {
   $("dao").href = english ? "dao.html#en" : "dao.html";
   for (const { element, ko, en } of translations)
     element.textContent = tr(ko, en);
-  $("intro").innerHTML = tr(
-    "아무도 마음을<br>바꾸지 않았는데",
-    "Same preferences.",
-  );
   refresh();
 }
 $("language").onclick = () => {

@@ -6,60 +6,72 @@
   />
   <title>Voting Lab · Mossland</title>
   <link rel="stylesheet" href="style.css" />
-  <main>
-    <header>
-      MOSSLAND / VOTING LAB <a id="dao" href="dao.html">DAO Lab ↗</a>
-      <button id="language" type="button">English</button
-      ><small
-        ><span id="synthetic">합성 실험</span> · <span id="total"></span
-        ><span id="unit">명</span></small
-      >
-    </header>
-    <h1><span id="intro"></span><br /><span id="headline"></span></h1>
-    <article>
-      <section>
-        <nav>
-          <button id="first">01　최다 득표</button
-          ><button id="second">02　결선 투표</button>
-        </nav>
-        <div id="plot"></div>
-        <div id="note"></div>
-        <div id="result" aria-live="polite"></div>
-      </section>
-      <aside>
-        <strong>선호 순위별 인원</strong>　<small>총 1~99명</small>
-        <div id="inputs"></div>
-        <nav class="presets">
-          <button id="reset">동률 없는 최소 반례 · 9명</button
-          ><button id="tie">3자 동률 · 3명</button
-          ><button id="same">같은 당선자</button>
-        </nav>
-      </aside>
-    </article>
-    <footer>
-      <button id="play">▶ 표 이동 보기</button
-      ><button id="save">현재 방식 JSON ↓</button
-      ><button onclick="print()">비교 카드 인쇄</button>
-    </footer>
-    <table>
-      <caption id="audit"></caption>
-      <thead>
-        <tr>
-          <th>집계 방식</th>
-          <th>A</th>
-          <th>B</th>
-          <th>C</th>
-          <th>당선</th>
-        </tr>
-      </thead>
-      <tbody id="counts"></tbody>
-    </table>
-    <p id="legend"></p>
-    <p id="rules">
-      동률이면 A → B → C 순으로 우선합니다. 결선에서는 상위 두 안건 중 더
-      선호하는 쪽에 한 표를 줍니다.
-    </p>
-  </main>
-  <script src="voting.js"></script>
-  <script src="app.js"></script>
+  <link rel="stylesheet" href="paper.css" />
+  <body class="paper">
+    <main>
+      <header>
+        <span class="mast">MOSSLAND / VOTING LAB</span>
+        <a id="dao" href="dao.html">DAO Lab ↗</a>
+        <button id="language" type="button">English</button
+        ><small
+          ><span id="synthetic">합성 실험</span> · <span id="total"></span
+          ><span id="unit">명</span></small
+        >
+      </header>
+      <h1><span id="intro"></span><br /><span id="headline"></span></h1>
+      <p id="dek"></p>
+      <article>
+        <section>
+          <nav>
+            <button id="first">01　최다 득표</button
+            ><button id="second">02　결선 투표</button>
+          </nav>
+          <div class="axis">
+            <span id="candidate">후보</span
+            ><span id="scale">점 하나당 한 표</span
+            ><span id="votes">득표수</span>
+          </div>
+          <div id="plot"></div>
+          <div class="outcome">
+            <div id="note"></div>
+            <div id="result" aria-live="polite"></div>
+          </div>
+          <button id="play">▶ 표 이동 보기</button>
+        </section>
+        <aside>
+          <strong>선호 순위별 인원</strong>　<small>총 1~99명</small>
+          <div id="inputs"></div>
+          <nav class="presets">
+            <button id="reset">동률 없는 최소 반례 · 9명</button
+            ><button id="tie">3자 동률 · 3명</button
+            ><button id="same">같은 당선자</button>
+          </nav>
+        </aside>
+      </article>
+      <footer>
+        <button id="save">현재 방식 JSON ↓</button
+        ><button onclick="print()">비교 카드 인쇄</button>
+      </footer>
+      <table>
+        <caption id="audit"></caption>
+        <thead>
+          <tr>
+            <th>집계 방식</th>
+            <th>A</th>
+            <th>B</th>
+            <th>C</th>
+            <th>당선</th>
+          </tr>
+        </thead>
+        <tbody id="counts"></tbody>
+      </table>
+      <p id="legend"></p>
+      <p id="rules">
+        동률이면 A → B → C 순으로 우선합니다. 결선에서는 상위 두 안건 중 더
+        선호하는 쪽에 한 표를 줍니다.
+      </p>
+    </main>
+    <script src="voting.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>
