@@ -3,8 +3,8 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "test": "node test.cjs",
-    "test:ui": "node render.cjs --check",
+    "test": "node test.cjs && node dao.test.cjs",
+    "test:ui": "node render.cjs --check && node dao.ui.cjs",
     "render": "node render.cjs"
   },
   "devDependencies": {

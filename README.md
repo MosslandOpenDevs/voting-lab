@@ -2,6 +2,32 @@
 
 [한국어 안내](README.ko.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
+**How much influence should a large holder have?** Compare token voting with equal accounts, square-root weights and a cap. Then switch to ranked ballots to see what happens when the counting rule changes.
+
+Download or clone this repository. Open **dao.html** for the DAO simulator or **index.html** for ranked ballots. Select **English** or append **#en** to either local URL. Both pages work offline without a wallet or build step.
+
+![Synthetic DAO example. The largest account controls 96.2% of token weight and 20% with a cap of 100.](dao-preview.png)
+
+## DAO experiment
+
+One account holds 10,000 simulated tokens and backs A. Four hold 100 each and back B. All five vote.
+
+| Rule for balance x | A | B | Leader |
+|---|---:|---:|---|
+| One per account | 1 | 4 | B |
+| Token weight x | 10,000 | 400 | A |
+| Square root of x | 100 | 40 | A |
+| Minimum of x and 100 | 100 | 400 | B |
+
+- **Whale simulation.** Move account 1 to 400. Token votes tie. At 1,600 the square-root votes tie. Account splitting can change the results. Accounts do not establish unique identities.
+- **Delegation.** Select Delegate example to route accounts 1 and 2 to account 3. Each weight is calculated before delegation. A recipient can control more than the cap. Chains and cycles are rejected. An inactive recipient leaves all delegated weight uncast.
+- **Quorum.** Reset and make account 1 inactive. At 50%, equal accounts meet quorum (4/5), while token votes fall short (400/10,400). Each rule divides cast weight by all eligible weight. Equality meets quorum. A tie or zero votes produces no winner.
+- **Snapshot.** Try synthetic JSON or import a [Hub response](SNAPSHOT.md). Imported voting power may already reflect delegation. The app compares only the supplied votes and disables quorum and delegation in this mode.
+
+The lab models hypothetical rules. It does not execute transactions, authenticate voters or reproduce an official Mossland vote. Square-root weighting is a balance transformation, not a credit-spending mechanism. Calculations use JavaScript numbers and treat relative differences up to 1e-12 as ties.
+
+## Ranked ballot experiment
+
 **Nine voters keep their rankings. A wins by plurality. B wins the runoff.**
 
 Mossland Voting Lab helps DAOs and open-source communities compare decision rules before adopting them. Change the number of voters behind each ranking, trace every ballot and print a comparison for a governance proposal.

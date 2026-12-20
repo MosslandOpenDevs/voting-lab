@@ -247,6 +247,7 @@ const translations = Object.entries(labels).map(([key, en]) => {
 });
 function translate() {
   document.documentElement.lang = tr("ko", "en");
+  $("dao").href = english ? "dao.html#en" : "dao.html";
   for (const { element, ko, en } of translations)
     element.textContent = tr(ko, en);
   $("intro").innerHTML = tr(

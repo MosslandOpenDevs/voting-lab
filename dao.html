@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>DAO · Mossland Voting Lab</title>
+  <link rel="stylesheet" href="style.css" /><link
+    rel="stylesheet"
+    href="dao.css"
+  />
+  <main>
+    <header>
+      MOSSLAND / VOTING LAB <a id="back" href="index.html"></a
+      ><button id="lang"></button>
+    </header>
+    <h1 id="title"></h1>
+    <p id="source"></p>
+    <article>
+      <section>
+        <strong id="chartTitle"></strong>
+        <p id="insight"></p>
+        <div id="bars" aria-live="polite"></div>
+        <p id="key"></p>
+      </section>
+      <aside>
+        <label for="whale" id="whaleLabel"></label
+        ><input id="whale" type="range" min="1" max="20000" value="10000" />
+        <label
+          ><span id="limit"></span
+          ><input
+            id="cap"
+            type="number"
+            min="1"
+            max="1000000000000000"
+            value="100"
+        /></label>
+        <label
+          ><span id="threshold"></span
+          ><input id="quorum" type="number" min="0" max="100" value="50"
+        /></label>
+        <nav>
+          <button id="baseline"></button><button id="delegate"></button>
+        </nav>
+        <p id="tip"></p>
+      </aside>
+    </article>
+    <p id="error" role="alert"></p>
+    <section id="editor">
+      <strong id="ballots"></strong>
+      <div id="rows"></div>
+    </section>
+    <section>
+      <strong id="importTitle"></strong>
+      <p id="help"></p>
+      <input type="file" id="file" accept=".json,application/json" /><button
+        id="fixture"
+      ></button>
+      <p id="privacy"></p>
+    </section>
+  </main>
+  <script src="dao.js"></script>
+  <script src="dashboard.js"></script>
+</html>

@@ -230,3 +230,15 @@ html[lang="en"] .movie section {
   font-size: 14px;
   padding: 9px 4px;
 }
+a {
+  color: #70f4d2;
+  text-underline-offset: 4px;
+}
+.movie #dao {
+  display: none;
+}
+@media print {
+  #dao {
+    display: none;
+  }
+}

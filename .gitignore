@@ -9,3 +9,8 @@ __pycache__/
 output/
 *.log
 .private/
+
+# Local ballot imports
+*.json
+!package.json
+!package-lock.json
