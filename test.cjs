@@ -37,3 +37,11 @@ console.log(
   smallest(),
   ...["plurality", "runoff"].map((r) => JSON.stringify(count(sample, r))),
 );
+assert.deepEqual(smallest(), sample);
+assert.throws(() => count([1, , , , , 0], "plurality"));
+assert.throws(() => count(sample, "unknown"));
+assert.deepEqual(count([33, 33, 33, 0, 0, 0], "runoff").rounds[1], {
+  A: 33,
+  B: 66,
+});
+assert.equal(count([2, 1, 1, 0, 0, 0], "runoff").winner, "A");

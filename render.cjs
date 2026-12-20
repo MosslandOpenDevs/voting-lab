@@ -64,6 +64,22 @@ fs.mkdirSync("output", { recursive: true });
     await page.keyboard.press("Tab");
     assert.equal(await page.innerText("#total"), "10");
     await page.click("#reset");
+    await page.click("#language");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.click("#second");
+    assert.match(await page.innerText("#result"), /Plurality A → Runoff B/);
+    assert.doesNotMatch(
+      (await page.innerText("body")).replace("한국어", ""),
+      /[가-힣]/,
+    );
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await page.click("#language");
+    await page.click("#first");
+    if (process.argv.includes("--check")) return;
     await page.setViewportSize({ width: 540, height: 960 });
     await page.evaluate(() => {
       window.onresize = null;
@@ -85,6 +101,17 @@ fs.mkdirSync("output", { recursive: true });
       if (i === 0 || i === 35 || (i >= 61 && i <= 95) || i === 135)
         await page.screenshot({ path: file });
       else fs.copyFileSync("output/" + (i - 1) + ".png", file);
+    }
+    await page.evaluate(() => {
+      english = true;
+      translate();
+    });
+    for (let i = 0; i < 30; i++) {
+      const u = Math.max(0, Math.min(1, (i - 8) / 10));
+      await page.evaluate((x) => draw(x), u * u * (3 - 2 * u));
+      await page
+        .locator("section")
+        .screenshot({ path: "output/en" + i + ".png" });
     }
   } finally {
     await browser.close();
@@ -115,5 +142,21 @@ fs.mkdirSync("output", { recursive: true });
     "+faststart",
     "output/short.mp4",
   );
+  execFileSync("ffmpeg", [
+    "-loglevel",
+    "error",
+    "-y",
+    "-threads",
+    "1",
+    "-filter_complex_threads",
+    "1",
+    "-framerate",
+    "5",
+    "-i",
+    "output/en%d.png",
+    "-filter_complex",
+    "split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none",
+    "output/overview.gif",
+  ]);
   run("-ss", "5", "-t", "6", "-vf", "scale=324:-1", "output/preview.gif");
 })();

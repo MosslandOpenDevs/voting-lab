@@ -1,5 +1,13 @@
 {
-  "dependencies": {
+  "name": "voting-lab",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node test.cjs",
+    "test:ui": "node render.cjs --check",
+    "render": "node render.cjs"
+  },
+  "devDependencies": {
     "playwright-core": "^1.66.1"
   }
 }

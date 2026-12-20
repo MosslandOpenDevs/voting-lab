@@ -5,7 +5,7 @@ function count(weights, rule) {
     !["plurality", "runoff"].includes(rule) ||
     !Array.isArray(weights) ||
     weights.length !== 6 ||
-    !weights.every((n) => Number.isSafeInteger(n) && n >= 0) ||
+    !Array.from(weights).every((n) => Number.isSafeInteger(n) && n >= 0) ||
     weights.reduce((a, b) => a + b, 0) > 99 ||
     !weights.some(Boolean)
   )

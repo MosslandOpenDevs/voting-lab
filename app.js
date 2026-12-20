@@ -1,0 +1,224 @@
+const $ = (id) => document.getElementById(id),
+  colors = ["#ac99ff", "#67f2ce", "#ffab61"],
+  abc = "ABC";
+let w = sample,
+  t = 0,
+  frame;
+function draw(x) {
+  t = x;
+  const p = count(w, "plurality"),
+    r = count(w, "runoff"),
+    [a, b] = r.rounds;
+  const out = [...abc].find((k) => !(k in b)),
+    final = x === 1;
+  $("total").textContent = w.reduce((a, b) => a + b);
+  $("headline").textContent =
+    p.winner === r.winner
+      ? tr("결과도 같을까요?", "Same winner.")
+      : tr("당선자가 바뀌었습니다.", "Different winners.");
+  $("first").className = x === 0 ? "active" : "";
+  $("second").className = x > 0 ? "active" : "";
+  $("plot").innerHTML = [...abc]
+    .map(
+      (k, j) =>
+        '<div class="row" style="color:' +
+        colors[j] +
+        '"><span>' +
+        k +
+        "</span><span>" +
+        ((final ? b : a)[k] ?? "–") +
+        "</span></div>",
+    )
+    .join("");
+  const start = { A: 0, B: 0, C: 0 },
+    end = { ...a },
+    moves = {};
+  const width = $("plot").clientWidth - 100,
+    h = $("plot").clientHeight / 3;
+  const maximum = Math.max(...Object.values(b));
+  const rows =
+    maximum <= 9
+      ? 1
+      : Math.min(
+          maximum,
+          Math.max(1, Math.round(Math.sqrt((maximum * (h - 16)) / width))),
+        );
+  const cols = Math.ceil(maximum / rows);
+  const step = Math.min(64, width / cols, (h - 16) / rows),
+    size = step * 0.78;
+  ranks.forEach((rank, j) => {
+    const from = rank[0],
+      to = from === out ? rank[1] : from;
+    for (let i = 0; i < w[j]; i++) {
+      const s = start[from]++,
+        e = from === to ? s : end[to]++;
+      if (from !== to) moves[to] = (moves[to] || 0) + 1;
+      const dot = document.createElement("i");
+      Object.assign(dot.style, {
+        width: size + "px",
+        height: size + "px",
+        left: 50 + step * ((s % cols) * (1 - x) + (e % cols) * x) + "px",
+        top:
+          h *
+            (abc.indexOf(from) +
+              0.5 +
+              (abc.indexOf(to) - abc.indexOf(from)) * x) -
+          size / 2 +
+          step *
+            (Math.floor(s / cols) * (1 - x) +
+              Math.floor(e / cols) * x -
+              (rows - 1) / 2) +
+          "px",
+        background: colors[abc.indexOf(from)],
+      });
+      $("plot").append(dot);
+    }
+  });
+  const transfer =
+    Object.entries(moves)
+      .map(([k, n]) => out + " → " + k + "　" + n + tr("표", ""))
+      .join("  /  ") || tr("이동 없음", "No transfers");
+  $("note").textContent = x
+    ? transfer
+    : tr("첫 번째 선호만 집계", "First choices only");
+  $("result").textContent =
+    x === 0
+      ? p.winner + tr(" 당선", " wins")
+      : final
+        ? tr("최다 ", "Plurality ") +
+          p.winner +
+          tr("  →  결선 ", " → Runoff ") +
+          r.winner +
+          tr(" 당선", "")
+        : out + tr(" 제외 · 다음 선호로 이동", " eliminated");
+  $("audit").textContent = ranks.map((v, i) => v + " × " + w[i]).join(" · ");
+  $("counts").innerHTML = [
+    [p, a, tr("최다 득표", "Plurality")],
+    [r, b, tr("결선", "Runoff")],
+  ]
+    .map(
+      ([result, totals, label]) =>
+        "<tr><th scope='row'>" +
+        label +
+        "</th>" +
+        [...abc]
+          .map((k) => "<td>" + (totals[k] ?? tr("제외", "Out")) + "</td>")
+          .join("") +
+        "<td>" +
+        result.winner +
+        "</td></tr>",
+    )
+    .join("");
+  $("legend").textContent =
+    tr(
+      "점 색은 첫 선택을 나타냅니다. 결선 표 이동 · ",
+      "Colors show first choices. Runoff transfers · ",
+    ) + transfer;
+}
+function set(v) {
+  cancelAnimationFrame(frame);
+  w = v;
+  $("inputs").innerHTML = ranks
+    .map(
+      (rank, i) =>
+        "<label>" +
+        [...rank].join(" › ") +
+        '<input type="number" min="0" max="99" value="' +
+        w[i] +
+        '"></label>',
+    )
+    .join("");
+  draw(0);
+}
+$("inputs").onchange = () => {
+  try {
+    const v = Array.from(
+      document.querySelectorAll("input"),
+      (el) => el.valueAsNumber,
+    );
+    count(v, "plurality");
+    cancelAnimationFrame(frame);
+    w = v;
+    draw(0);
+  } catch {
+    alert(
+      tr(
+        "음이 아닌 정수로 총 1~99명을 입력하세요.",
+        "Enter whole numbers of zero or more, totaling 1–99.",
+      ),
+    );
+    set(w);
+  }
+};
+$("reset").onclick = () => set(smallest());
+$("same").onclick = () => set([5, 3, 1, 0, 0, 0]);
+$("first").onclick = () => {
+  cancelAnimationFrame(frame);
+  draw(0);
+};
+$("play").onclick = $("second").onclick = () => {
+  cancelAnimationFrame(frame);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return draw(1);
+  const start = performance.now();
+  function tick() {
+    const u = Math.min(1, (performance.now() - start) / 1600);
+    draw(u * u * (3 - 2 * u));
+    if (u < 1) frame = requestAnimationFrame(tick);
+  }
+  tick();
+};
+$("save").onclick = () => {
+  const link = document.createElement("a"),
+    rule = t ? "runoff" : "plurality";
+  link.download = rule + ".json";
+  link.href =
+    "data:application/json," +
+    encodeURIComponent(JSON.stringify(count(w, rule)));
+  link.click();
+};
+window.onbeforeprint = () => {
+  cancelAnimationFrame(frame);
+  draw(1);
+};
+window.onafterprint = () => draw(t);
+window.onresize = () => draw(t);
+let english = location.hash === "#en";
+const tr = (ko, en) => (english ? en : ko);
+const labels = {
+  "#language": "한국어",
+  "#synthetic": "Synthetic",
+  "#unit": " voters",
+  "#first": "01  Plurality",
+  "#second": "02  Runoff",
+  "aside strong": "Voters by ranking",
+  "aside small": "1–99 total",
+  "#reset": "Smallest reversal",
+  "#same": "Same winner",
+  "#play": "▶ Trace votes",
+  "#save": "Export JSON",
+  "footer button:last-child": "Print comparison",
+  "thead th:first-child": "Rule",
+  "thead th:last-child": "Winner",
+  "#rules":
+    "Ties favor A, then B, then C. Each voter supports their preferred option among the top two in the runoff.",
+};
+const translations = Object.entries(labels).map(([key, en]) => {
+  const element = document.querySelector(key);
+  return { element, ko: element.textContent, en };
+});
+function translate() {
+  document.documentElement.lang = tr("ko", "en");
+  for (const { element, ko, en } of translations)
+    element.textContent = tr(ko, en);
+  $("intro").innerHTML = tr(
+    "아무도 마음을<br>바꾸지 않았는데",
+    "Same preferences.",
+  );
+  draw(t);
+}
+$("language").onclick = () => {
+  english = !english;
+  translate();
+};
+set(sample);
+translate();
