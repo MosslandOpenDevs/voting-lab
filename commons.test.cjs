@@ -87,6 +87,25 @@ const assert = require("node:assert/strict");
     assert.equal(await p.innerText("#aye"), "찬성 357표");
     await p.selectOption("#differences", "2523");
     await p.screenshot({ path: "output/commons-mobile.png", fullPage: true });
+    await p.selectOption("#limit", "75");
+    await p.click("#pin");
+    assert.equal(p.url(), url + "#division=2523&limit=75");
+    await p.click("#next");
+    await p.selectOption("#limit", "90");
+    await p.reload();
+    assert.match(await p.innerText("#clock"), /2523/);
+    assert.equal(await p.inputValue("#limit"), "75");
+    assert.equal(await p.innerText("#switchLimit"), "3표");
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await p.goto(url + "#division=0&limit=101");
+    await p.reload();
+    assert.match(await p.innerText("#pinStatus"), /잘못된/);
+    assert.equal(await p.inputValue("#limit"), "80");
+    assert.equal(requests.length, 0);
     await p.evaluate(() => {
       const sample = (a, n) => [{ ...savedVotes[0], AyeCount: a, NoCount: n }];
       load(sample(5, 5), "합성 동률");
@@ -104,6 +123,7 @@ const assert = require("node:assert/strict");
       }
     });
     assert.ok(await p.isDisabled("#differences"));
+    assert.ok(await p.isHidden("#bookmark"));
     assert.match(await p.innerText("#majority"), /동률/);
     assert.equal(await p.innerText("#flipHalfAfter"), "찬성 6 · 반대 4 → 가결");
     assert.deepEqual(await p.locator("tbody td").allTextContents(), [
@@ -126,6 +146,7 @@ const assert = require("node:assert/strict");
       await p.waitForFunction(() => !document.querySelector("#fetch").disabled);
       console.log(await p.innerText("#source"), await p.innerText("#status"));
       assert.match(await p.innerText("#source"), /공식 API/);
+      console.log(await p.innerText("#coverage"));
       assert.deepEqual(requests, [
         "https://commonsvotes-api.parliament.uk/data/divisions.json/search?take=16",
       ]);
@@ -137,6 +158,39 @@ const assert = require("node:assert/strict");
       );
       await p.click("#saved");
     }
+    const endpoint = "https://commonsvotes-api.parliament.uk/**";
+    const checkResponse = async (records) => {
+      await p.route(endpoint, (route) => route.fulfill({ json: records }), {
+        times: 1,
+      });
+      await p.click("#fetch");
+      await p.waitForFunction(() => !document.querySelector("#fetch").disabled);
+    };
+    const [first, second] = await p.evaluate(() => savedVotes.slice(0, 2));
+    const unknown = { ...first, DivisionId: 999999 };
+    await checkResponse([
+      unknown,
+      second,
+      { ...first, AyeCount: 274, NoCount: 3 },
+    ]);
+    assert.match(
+      await p.innerText("#coverage"),
+      /동일 ID 2건 · 비교 불가 1건 · 찬반 차이 1건/,
+    );
+    assert.equal(
+      await p.innerText("#changes li"),
+      "ID 2537 · 찬성 275 → 274 · 반대 2 → 3",
+    );
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await checkResponse([unknown]);
+    assert.match(await p.innerText("#coverage"), /대조할 집계 없음/);
+    assert.equal(await p.locator("#changes li").count(), 0);
+    await p.click("#saved");
+    assert.ok(await p.isHidden("#audit"));
     await p.route("https://commonsvotes-api.parliament.uk/**", (r) =>
       r.abort(),
     );

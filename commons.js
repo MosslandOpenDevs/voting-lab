@@ -133,9 +133,32 @@ function jump(i) {
   index = i;
   draw();
 }
+function compareSaved(records) {
+  const saved = new Map(savedVotes.map((v) => [v.DivisionId, v]));
+  const changes = [];
+  let matched = 0;
+  for (const { id, a, n } of records) {
+    const old = saved.get(id);
+    if (!old) continue;
+    matched++;
+    if (old.AyeCount !== a || old.NoCount !== n) {
+      const entry = document.createElement("li");
+      entry.textContent = `ID ${id} · 찬성 ${old.AyeCount} → ${a} · 반대 ${old.NoCount} → ${n}`;
+      changes.push(entry);
+    }
+  }
+  byId("coverage").textContent =
+    `저장본 대비 · 동일 ID ${matched}건 · 비교 불가 ${records.length - matched}건 · ` +
+    (matched ? `찬반 차이 ${changes.length}건` : "대조할 집계 없음");
+  byId("changes").replaceChildren(...changes);
+  byId("audit").open = changes.length > 0;
+  byId("audit").hidden = false;
+}
 function load(data, source) {
   const fresh = normalize(data);
   stop();
+  byId("bookmark").hidden = data !== savedVotes;
+  byId("audit").hidden = true;
   rows = fresh;
   index = 0;
   byId("source").textContent = source;
@@ -203,6 +226,7 @@ byId("fetch").onclick = async () => {
         new Date().toISOString().slice(0, 19).replace("T", " ") +
         " UTC",
     );
+    compareSaved(rows);
     byId("status").textContent = "조회 완료 · 자동 갱신 없음";
   } catch {
     byId("status").textContent = "연결 실패 또는 응답 오류 · 이전 기록 유지";
@@ -210,5 +234,33 @@ byId("fetch").onclick = async () => {
     byId("saved").disabled = byId("fetch").disabled = false;
   }
 };
+function restoreBookmark() {
+  if (!location.hash) return;
+  const params = new URLSearchParams(location.hash.slice(1));
+  const target = rows.findIndex((r) => String(r.id) === params.get("division"));
+  const limit = params.get("limit");
+  if (
+    target < 0 ||
+    !Array.from(byId("limit").options).some((o) => o.value === limit)
+  ) {
+    byId("pinStatus").textContent =
+      "저장본에 없는 안건 또는 잘못된 기준입니다.";
+    return;
+  }
+  byId("limit").value = limit;
+  jump(target);
+  byId("pinStatus").textContent =
+    "새로고침 시 ID " + rows[target].id + " · " + limit + "%로 돌아옵니다.";
+}
+byId("pin").onclick = () => {
+  stop();
+  const params = new URLSearchParams({
+    division: rows[index].id,
+    limit: byId("limit").value,
+  });
+  window.history.replaceState(null, "", "#" + params);
+  restoreBookmark();
+};
 reset();
+restoreBookmark();
 motion();
