@@ -136,6 +136,29 @@ const assert = require("node:assert/strict");
     await p.selectOption("#transitions", "2531");
     assert.match(await transition(), /2530 → 2531 .*80% 부결 → 가결/);
     await p.selectOption("#differences", "2523");
+    await p.selectOption("#base", "75");
+    assert.deepEqual(await counts(), ["1건", "1건", "0건", "1건", "2건"]);
+    assert.match(
+      await p.innerText("#differences option:last-child"),
+      /가결 → 부결 · ID 2524/,
+    );
+    await p.selectOption("#base", "90");
+    assert.match(
+      await p.innerText("#differences option:last-child"),
+      /부결 → 가결 · ID 2531/,
+    );
+    await p.click("#pin");
+    await p.reload();
+    assert.equal(await p.inputValue("#base"), "90");
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await p.selectOption("#base", "80");
+    assert.ok(await p.isDisabled("#differences"));
+    await p.selectOption("#base", "");
+    assert.deepEqual(await counts(), savedCounts);
     await p.screenshot({ path: "output/commons-mobile.png", fullPage: true });
     await p.click('#outcomes button[value="-1"]');
     await p.selectOption("#budget", "5");
