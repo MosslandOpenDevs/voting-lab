@@ -2,25 +2,11 @@
 
 [English](README.md) · [기여 안내](CONTRIBUTING.md) · [MIT 라이선스](LICENSE)
 
-[**투표 방식 비교하기**](https://mosslandopendevs.github.io/voting-lab/) · [DAO 의결권 실험](https://mosslandopendevs.github.io/voting-lab/dao.html) · [영국 하원 표결 재생](https://mosslandopendevs.github.io/voting-lab/commons.html)
+[**투표 방식 비교하기**](https://mosslandopendevs.github.io/voting-lab/) · [DAO 의결권 실험](https://mosslandopendevs.github.io/voting-lab/dao.html)
 
 9명의 선호 순위가 같아도 최다 득표에서는 A가 4표로 이기고 결선에서는 B가 5표로 이깁니다. C를 선택한 두 표가 어디로 이동하는지 확인하세요.
 
 ![9명의 선호 순위와 후보별 첫 선택 집계](ranked-ko.png)
-
-## 가결 기준을 높이면 어떤 안건의 판정이 바뀔까요?
-
-![영국 하원 표결 ID 2523의 단순 과반과 80% 기준 비교](commons-preview.png)
-
-로컬에서는 `commons.html`을 여세요. 저장한 영국 하원 표결 16건 중 80% 기준에서 판정이 달라지는 두 건(ID 2523, 2524)을 **판정이 다른 안건 바로가기**로 선택할 수 있습니다. 60%로 바꾸면 해당 안건이 없습니다. ID 2523은 반대 25표를 찬성으로 옮기면 80%에 도달합니다. 찬성표만 새로 추가하면 총표도 늘어나므로 124표가 필요합니다.
-
-실제 찬반 집계에 가상 기준을 적용합니다. 동률은 과반 미달로 처리하며 기권, 의장 결정과 실제 추가 참여 가능 인원은 반영하지 않습니다. 서로 다른 안건을 시간순으로 재생합니다. **최신 집계 조회**를 누를 때만 [공식 API](https://commonsvotes-api.parliament.uk/data/divisions.json/search?take=16)를 조회하며 의원별 기록은 저장하지 않습니다.
-
-[브라우저 설정](CONTRIBUTING.md) 후 `node commons.test.cjs`로 검사하세요. 공식 API 확인에는 `--online`을 추가하세요.
-
-Contains Parliamentary information licensed under the [Open Parliament Licence v3.0](https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/).
-
-## DAO Lab
 
 **토큰을 많이 가진 계정은 의결권을 얼마나 행사할 수 있을까요?** 저장소를 내려받아 **dao.html**을 열면 DAO 실험을, **index.html**을 열면 순위 투표 실험을 시작합니다. 두 화면 모두 지갑 연결이나 서버 없이 작동합니다.
 
@@ -89,3 +75,7 @@ Node.js 22에서 **npm test**를 실행하세요. 유권자 순서만 다른 경
 이 동률 규칙에서는 3명이면 당선자가 바뀔 수 있습니다. **동률 없는 최소 반례 · 9명**을 누르면 동률 처리 없이 결과가 바뀌는 사례로 돌아갑니다.
 
 [브라우저 검증과 미디어 재생성](CONTRIBUTING.md) · [투표 이론과 관련 연구](README.md#further-reading)
+
+[UK Parliament · Commons Votes API](https://commonsvotes-api.parliament.uk/data/divisions.json/search?take=16)
+
+Contains Parliamentary information licensed under the [Open Parliament Licence v3.0](https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/).
