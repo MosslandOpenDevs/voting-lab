@@ -5,36 +5,44 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let rows = [],
   index = 0,
   timer = null;
+// Only expose locally defined diagnostics, never raw response bodies.
+class DivisionError extends Error {}
 function normalize(data) {
-  if (!Array.isArray(data) || !data.length) throw Error("Empty");
+  if (!Array.isArray(data)) throw new DivisionError("배열 형식 오류");
+  if (!data.length) throw new DivisionError("빈 목록");
   const ids = new Set();
   return data
-    .map(
-      ({
+    .map((record, i) => {
+      const {
         DivisionId: id,
         Date: date,
         Title: title,
         AyeCount: a,
         NoCount: n,
-      }) => {
-        if (
-          !Number.isSafeInteger(id) ||
-          id < 1 ||
-          ids.has(id) ||
-          typeof date !== "string" ||
-          !/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(date) ||
-          !Number.isFinite(Date.parse(date)) ||
-          typeof title !== "string" ||
-          !title.trim() ||
-          ![a, n].every((x) => Number.isInteger(x) && x >= 0 && x <= 650) ||
-          a + n === 0 ||
-          a + n > 650
-        )
-          throw Error("Invalid division");
-        ids.add(id);
-        return { id, date, title: title.trim(), a, n, total: a + n };
-      },
-    )
+      } = record ?? {};
+      const fail = (reason) => {
+        throw new DivisionError(`응답 ${i + 1}행 · ${reason}`);
+      };
+      if (!Number.isSafeInteger(id) || id < 1) fail("DivisionId 오류");
+      if (ids.has(id)) fail(`ID ${id} 중복`);
+      if (
+        typeof date !== "string" ||
+        !/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(date) ||
+        !Number.isFinite(Date.parse(date))
+      )
+        fail("Date 오류");
+      if (typeof title !== "string" || !title.trim()) fail("Title 오류");
+      for (const [field, value] of [
+        ["AyeCount", a],
+        ["NoCount", n],
+      ]) {
+        if (!Number.isInteger(value) || value < 0 || value > 650)
+          fail(field + " 오류");
+      }
+      if (a + n === 0 || a + n > 650) fail("찬반 합계 범위 오류");
+      ids.add(id);
+      return { id, date, title: title.trim(), a, n, total: a + n };
+    })
     .sort((x, y) => x.date.localeCompare(y.date) || x.id - y.id)
     .slice(-16);
 }
@@ -219,7 +227,7 @@ byId("fetch").onclick = async () => {
       cache: "no-store",
       signal: AbortSignal.timeout(10000),
     });
-    if (!response.ok) throw Error();
+    if (!response.ok) throw new DivisionError("HTTP " + response.status);
     load(
       await response.json(),
       "공식 API 실측 · 조회 " +
@@ -228,8 +236,16 @@ byId("fetch").onclick = async () => {
     );
     compareSaved(rows);
     byId("status").textContent = "조회 완료 · 자동 갱신 없음";
-  } catch {
-    byId("status").textContent = "연결 실패 또는 응답 오류 · 이전 기록 유지";
+  } catch (error) {
+    const reason =
+      error instanceof DivisionError
+        ? error.message
+        : error.name === "TimeoutError"
+          ? "시간 초과 (10초)"
+          : error instanceof SyntaxError
+            ? "JSON 형식 오류"
+            : "네트워크 또는 브라우저 오류";
+    byId("status").textContent = "조회 실패 · " + reason + " · 이전 기록 유지";
   } finally {
     byId("saved").disabled = byId("fetch").disabled = false;
   }

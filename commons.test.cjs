@@ -159,8 +159,8 @@ const assert = require("node:assert/strict");
       await p.click("#saved");
     }
     const endpoint = "https://commonsvotes-api.parliament.uk/**";
-    const checkResponse = async (records) => {
-      await p.route(endpoint, (route) => route.fulfill({ json: records }), {
+    const checkResponse = async (records, reply = { json: records }) => {
+      await p.route(endpoint, (route) => route.fulfill(reply), {
         times: 1,
       });
       await p.click("#fetch");
@@ -186,7 +186,29 @@ const assert = require("node:assert/strict");
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    const lastGood = await p.innerText("#clock");
+    for (const [payload, reason] of [
+      [{ status: 503, body: "private-body" }, "HTTP 503"],
+      [{ body: "private-body" }, "JSON 형식 오류"],
+      [{ json: [] }, "빈 목록"],
+      [{ json: [first, null] }, "응답 2행 · DivisionId 오류"],
+      [{ json: [second, second] }, "응답 2행 · ID 2536 중복"],
+      [
+        { json: [first, { ...second, NoCount: "private-body" }] },
+        "응답 2행 · NoCount 오류",
+      ],
+      [{ json: [{ ...first, AyeCount: 650 }] }, "응답 1행 · 찬반 합계 범위 오류"],
+    ]) {
+      await checkResponse(null, payload);
+      assert.equal(
+        await p.innerText("#status"),
+        "조회 실패 · " + reason + " · 이전 기록 유지",
+      );
+      assert.equal(await p.innerText("#clock"), lastGood);
+      assert.equal(await p.locator("#changes li").count(), 1);
+    }
     await checkResponse([unknown]);
+    assert.match(await p.innerText("#status"), /조회 완료/);
     assert.match(await p.innerText("#coverage"), /대조할 집계 없음/);
     assert.equal(await p.locator("#changes li").count(), 0);
     await p.click("#saved");
