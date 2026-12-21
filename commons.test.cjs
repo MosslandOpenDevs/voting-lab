@@ -298,6 +298,31 @@ const assert = require("node:assert/strict");
     };
     const [first, second] = await p.evaluate(() => savedVotes.slice(0, 2));
     const unknown = { ...first, DivisionId: 999999 };
+    const recovery = () => p.innerText("#recovery");
+    if (!process.argv.includes("--online")) {
+      await checkResponse([]);
+      await checkResponse([first]);
+      assert.match(await recovery(), /이전 정상 응답 없음/);
+    }
+    await checkResponse([{ ...first, AyeCount: 70, NoCount: 30 }, second]);
+    assert.ok(await p.isHidden("#recovery"));
+    await checkResponse(null, { status: 503 });
+    await checkResponse([]);
+    await p.click("#saved");
+    await checkResponse([{ ...first, AyeCount: 80, NoCount: 20 }, unknown]);
+    assert.match(
+      await recovery(),
+      /연속 실패 2회 · 동일 ID 1건 · 이전에만 1건 · 현재에만 1건/,
+    );
+    await p.selectOption("#limit", "80");
+    assert.match(await recovery(), /80% 모의 판정 변경 1건 · ID 2537/);
+    await p.selectOption("#limit", "90");
+    assert.match(await recovery(), /90% 모의 판정 변경 0건/);
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
     await checkResponse([{ ...unknown, AyeCount: 1, NoCount: 99 }, first]);
     assert.ok(await p.isDisabled("#transitions"));
     await p.click("#next");
@@ -377,6 +402,7 @@ const assert = require("node:assert/strict");
       assert.equal(await p.locator("#changes li").count(), 1);
     }
     await checkResponse([unknown]);
+    assert.match(await recovery(), /판정 비교 불가/);
     assert.match(await p.innerText("#status"), /조회 완료/);
     assert.match(await p.innerText("#coverage"), /대조할 집계 없음/);
     assert.doesNotMatch(await p.innerText("#coverage"), /모의 판정 변경/);
