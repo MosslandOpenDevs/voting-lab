@@ -299,7 +299,17 @@
     <div id="thresholds" role="group" aria-labelledby="thresholdLabel"></div>
     <label for="differences">판정이 다른 안건 바로가기</label>
     <select id="differences"></select>
-    <label for="margins">전체 안건 · 반전 최소 이동순</label>
+    <div class="line" style="margin-top:12px">
+      <label for="margins">반전 최소 이동순</label>
+      <select id="budget" aria-label="최대 이동 표 수">
+        <option value="">전체</option>
+        <option value="1">1표 이내</option>
+        <option value="5">5표 이내</option>
+        <option value="10">10표 이내</option>
+        <option value="25">25표 이내</option>
+      </select>
+      <span id="marginCount" role="status"></span>
+    </div>
     <select id="margins"></select>
     <div id="history" aria-label="시간순 표결별 찬성률"></div>
     <div class="line">

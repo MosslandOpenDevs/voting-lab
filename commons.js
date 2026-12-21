@@ -126,12 +126,15 @@ function draw() {
   byId("addHalf").textContent = added(addHalf);
   byId("addLimit").textContent = added(addLimit);
   const margins = byId("margins");
-  if (margins.dataset.limit !== String(limit)) {
+  const budget = byId("budget").value;
+  const key = limit + ":" + budget;
+  if (margins.dataset.limit !== key) {
     const ranked = rows
       .map((r) => ({
         row: r,
         delta: reversal(r.a, cutoffs(r.total, limit)[1]),
       }))
+      .filter(({ delta }) => !budget || Math.abs(delta) <= Number(budget))
       .sort(
         (x, y) => Math.abs(x.delta) - Math.abs(y.delta) || x.row.id - y.row.id,
       );
@@ -144,9 +147,17 @@ function draw() {
         );
       }),
     );
-    margins.dataset.limit = String(limit);
+    byId("marginCount").textContent = ranked.length + " / " + rows.length + "건";
+    margins.disabled = !ranked.length;
+    if (budget) {
+      const prompt = new Option(ranked.length ? "안건 선택" : "해당 안건 없음", "");
+      prompt.disabled = true;
+      margins.prepend(prompt);
+    }
+    margins.dataset.limit = key;
   }
   margins.value = String(row.id);
+  if (margins.selectedIndex < 0) margins.value = "";
   const differences = byId("differences");
   const matches = differencesByLimit.get(limit);
   const changed = matches.length;
@@ -245,7 +256,7 @@ byId("margins").onchange = byId("differences").onchange = (event) => {
   if (target >= 0) jump(target);
   else draw();
 };
-byId("limit").onchange = () => jump(index);
+byId("budget").onchange = byId("limit").onchange = () => jump(index);
 byId("play").onclick = () => {
   if (timer) return stop();
   if (index === rows.length - 1) jump(0);
