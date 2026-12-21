@@ -2,11 +2,25 @@
 
 [한국어 안내](README.ko.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
-[**Compare voting rules**](https://mosslandopendevs.github.io/voting-lab/#en) · [DAO simulator](https://mosslandopendevs.github.io/voting-lab/dao.html#en)
+[**Compare voting rules**](https://mosslandopendevs.github.io/voting-lab/#en) · [DAO simulator](https://mosslandopendevs.github.io/voting-lab/dao.html#en) · [UK Commons replay (Korean UI)](https://mosslandopendevs.github.io/voting-lab/commons.html)
 
 Nine voters keep the same rankings. A wins the first count 4–3–2. Trace the two votes for C to see why B wins the runoff 5–4.
 
 ![Ranked ballots and first-choice counts for nine voters](ranked-en.png)
+
+## When does a higher threshold change the result?
+
+![Mossland Voting Lab comparing UK Commons division 2523 under a majority and an 80% threshold](commons-preview.png)
+
+Open `commons.html` locally. The saved sample contains 16 UK House of Commons divisions. At 80%, use **판정이 다른 안건 바로가기** to jump to IDs 2523 and 2524. At 60%, no decisions differ in this sample. For division 2523, moving 25 votes from No to Aye reaches 80%. Adding only new Ayes takes 124 because the denominator grows.
+
+These are simulations using published totals. A tie misses a strict majority. The model excludes abstentions and does not model the Speaker’s casting vote or actual member availability. Replay follows separate divisions in time order. **최신 집계 조회** requests the latest records once from the [Commons Votes API](https://commonsvotes-api.parliament.uk/data/divisions.json/search?take=16). No individual voting records are stored.
+
+Run `node commons.test.cjs` with the browser setup in [Contributing](CONTRIBUTING.md). Add `--online` to check the official endpoint.
+
+Contains Parliamentary information licensed under the [Open Parliament Licence v3.0](https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/).
+
+## DAO Lab
 
 **How much influence should a large holder have?** Compare token voting with equal accounts, square-root weights and a cap. Then switch to ranked ballots to see what happens when the counting rule changes.
 
