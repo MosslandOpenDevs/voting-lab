@@ -244,6 +244,36 @@ function draw() {
       button.querySelector("b").textContent = groups.get(sign).length;
     }
     const ranked = groups.get(outcome);
+    const days = new Map();
+    const selected = new Set(ranked.map(({ row }) => row.id));
+    for (const r of rows) {
+      const date = r.date.slice(0, 10);
+      if (!days.has(date)) days.set(date, { total: 0, count: 0 });
+      const day = days.get(date);
+      day.total++;
+      if (selected.has(r.id)) day.count++;
+    }
+    byId("dailyMargins").replaceChildren(
+      ...Array.from(days, ([date, { count, total }]) => {
+        const line = document.createElement("div");
+        const meter = document.createElement("meter");
+        meter.max = total;
+        meter.value = count;
+        meter.setAttribute("aria-hidden", "true");
+        line.append(
+          date + " ",
+          meter,
+          " " +
+            count +
+            "/" +
+            total +
+            "건 · " +
+            Math.round((100 * count) / total) +
+            "%",
+        );
+        return line;
+      }),
+    );
     margins.replaceChildren(
       ...ranked.map(({ row: r, delta }) => {
         const direction = delta > 0 ? "반대 → 찬성" : "찬성 → 반대";

@@ -170,6 +170,31 @@ const assert = require("node:assert/strict");
     assert.ok(await p.isDisabled("#margins"));
     await p.click('#outcomes button[value="0"]');
     assert.equal(await p.innerText("#marginCount"), "1 / 16건");
+    await p.click("details:has(#dailyMargins) summary");
+    const daily = p.locator("#dailyMargins meter");
+    const dailyCounts = () =>
+      daily.evaluateAll((ms) => ms.map((m) => [m.value, m.max]));
+    assert.deepEqual(await dailyCounts(), [
+      [0, 3],
+      [0, 3],
+      [0, 3],
+      [1, 7],
+    ]);
+    assert.match(await p.innerText("#dailyMargins"), /12-16.*1\/7건 · 14%/);
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await p.click('#outcomes button[value="-1"]');
+    assert.deepEqual(await dailyCounts(), [
+      [0, 3],
+      [0, 3],
+      [0, 3],
+      [0, 7],
+    ]);
+    await p.click('#outcomes button[value="0"]');
+    await p.click("details:has(#dailyMargins) summary");
     assert.equal(await p.inputValue("#margins"), "");
     await p.selectOption("#margins", "2531");
     assert.match(await p.innerText("#clock"), /2531/);
