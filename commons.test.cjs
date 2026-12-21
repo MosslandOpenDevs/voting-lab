@@ -366,7 +366,7 @@ const assert = require("node:assert/strict");
       /동일 ID 2건 · 비교 불가 1건 · 찬반 차이 1건/,
     );
     assert.equal(
-      (await p.innerText("#changes li")).split("\n찬성률")[0],
+      (await p.innerText("#changes li")).split("\n90% 반전")[0],
       "ID 2537 · 찬성 275 → 274 · 반대 2 → 3\n과반 유지 · 90% 유지",
     );
     assert.ok(
@@ -387,10 +387,18 @@ const assert = require("node:assert/strict");
     const topChange = p.locator("#changes li").first();
     assert.match(await topChange.innerText(), /ID 2537 · 찬성/);
     assert.match(await topChange.innerText(), /-24\.28%p/);
+    assert.match(
+      await topChange.innerText(),
+      /90% 반전 최소 이동 · 저장본 찬성→반대 26표 \/ 조회본 반대→찬성 15표/,
+    );
     await topChange.locator("button").click();
     assert.match(await p.innerText("#clock"), /2537/);
     await p.selectOption("#limit", "75");
     assert.match(await topChange.innerText(), /ID 2536 · 찬성/);
+    assert.match(
+      await p.locator("#changes li").last().innerText(),
+      /75% 반전 최소 이동 · 저장본 찬성→반대 68표 \/ 조회본 찬성→반대 1표/,
+    );
     assert.match(await p.innerText("#coverage"), /과반 1건 \/ 75% 0건/);
     assert.ok(
       await p.evaluate(
