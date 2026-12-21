@@ -284,6 +284,12 @@ const assert = require("node:assert/strict");
     );
     await checkResponse([{ ...first, AyeCount: 50, NoCount: 50 }]);
     assert.match(await p.innerText("#changes"), /과반 가결 → 부결/);
+    assert.match(await p.innerText("#coverage"), /저장본 중 미대조 15건/);
+    const scope = await p.innerText("#scope");
+    assert.match(scope, /16건 중 1건 수신/);
+    assert.ok(scope.includes(first.Date.slice(0, 16).replace("T", " ")));
+    assert.ok(await p.isDisabled("#play"));
+    assert.match(await p.innerText("#summary"), /표시 중인 1건/);
     const lastGood = await p.innerText("#clock");
     for (const [payload, reason] of [
       [{ status: 503, body: "private-body" }, "HTTP 503"],
@@ -306,16 +312,23 @@ const assert = require("node:assert/strict");
         "조회 실패 · " + reason + " · 이전 기록 유지",
       );
       assert.equal(await p.innerText("#clock"), lastGood);
+      assert.equal(await p.innerText("#scope"), scope);
       assert.equal(await p.locator("#changes li").count(), 1);
     }
     await checkResponse([unknown]);
     assert.match(await p.innerText("#status"), /조회 완료/);
     assert.match(await p.innerText("#coverage"), /대조할 집계 없음/);
     assert.doesNotMatch(await p.innerText("#coverage"), /모의 판정 변경/);
+    assert.match(await p.innerText("#coverage"), /저장본 중 미대조 16건/);
     assert.equal(await p.innerText("#marginCount"), "1 / 1건");
     assert.equal(await p.locator("#margins option").count(), 1);
     assert.equal(await p.inputValue("#margins"), "999999");
     assert.equal(await p.locator("#changes li").count(), 0);
+    await checkResponse(await p.evaluate(() => savedVotes));
+    assert.match(await p.innerText("#coverage"), /저장본 중 미대조 0건/);
+    assert.doesNotMatch(await p.innerText("#scope"), /수신분만/);
+    assert.ok(await p.isEnabled("#play"));
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await p.click("#saved");
     assert.ok(await p.isHidden("#audit"));
     assert.deepEqual(await counts(), savedCounts);
