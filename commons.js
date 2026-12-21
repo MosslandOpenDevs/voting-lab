@@ -347,6 +347,10 @@ function compareSaved(records) {
   const audit = byId("audit");
   let majorityChanges = 0,
     thresholdChanges = 0;
+  const switchMargin = ({ a, total }) => {
+    const delta = reversal(a, cutoffs(total, limit)[1]);
+    return (delta > 0 ? "반대→찬성 " : "찬성→반대 ") + Math.abs(delta) + "표";
+  };
   let matched = 0;
   for (const [position, { id, a, n, date }] of records.entries()) {
     const old = saved.get(id);
@@ -366,7 +370,9 @@ function compareSaved(records) {
       if (wasPassing !== nowPassing) thresholdChanges++;
       const detail = document.createElement("div");
       detail.textContent = `과반 ${movement(wasMajority, a > n)} · ${limit}% ${movement(wasPassing, nowPassing)}`;
-      entry.append(detail);
+      const comparison = document.createElement("div");
+      comparison.textContent = `${limit}% 반전 최소 이동 · 저장본 ${switchMargin(before)} / 조회본 ${switchMargin(after)}`;
+      entry.append(detail, comparison);
       const shift = 100 * (a / after.total - before.a / before.total);
       const open = document.createElement("button");
       open.textContent =
