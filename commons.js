@@ -150,9 +150,39 @@ function updateTransitions(limit) {
   menu.value = String(rows[index].id);
   if (menu.selectedIndex < 0) menu.value = "";
 }
+// Compare only validated API responses within this tab, never the bundled sample.
+let lastSuccess = null,
+  failures = 0,
+  recovery = null;
+function showRecovery(limit) {
+  const panel = byId("recovery");
+  panel.hidden = !recovery;
+  if (!recovery) return;
+  const { previous, attempts } = recovery;
+  const prefix = `조회 재개 · 연속 실패 ${attempts}회 · `;
+  if (!previous) {
+    panel.textContent = prefix + "이전 정상 응답 없음";
+    return;
+  }
+  const common = rows.filter((row) => previous.has(row.id));
+  const changed = common.filter(
+    (row) => passes(previous.get(row.id), limit) !== passes(row, limit),
+  );
+  const coverage = `동일 ID ${common.length}건 · 이전에만 ${previous.size - common.length}건 · 현재에만 ${rows.length - common.length}건`;
+  panel.textContent =
+    prefix +
+    coverage +
+    (common.length
+      ? ` · ${limit}% 모의 판정 변경 ${changed.length}건` +
+        (changed.length
+          ? " · ID " + changed.map((row) => row.id).join(", ")
+          : "")
+      : " · 판정 비교 불가");
+}
 function draw() {
   const row = rows[index],
     limit = Number(byId("limit").value);
+  showRecovery(limit);
   const audit = byId("audit");
   if (!audit.hidden && audit.dataset.limit !== String(limit))
     compareSaved(rows);
@@ -339,6 +369,7 @@ base.onchange = () => {
 };
 function load(data, source) {
   const fresh = normalize(data);
+  recovery = null;
   stop();
   byId("bookmark").hidden = data !== savedVotes;
   byId("audit").hidden = true;
@@ -428,8 +459,15 @@ byId("fetch").onclick = async () => {
         " UTC",
     );
     compareSaved(rows);
+    if (failures) recovery = { previous: lastSuccess, attempts: failures };
+    lastSuccess = new Map(rows.map((row) => [row.id, row]));
+    failures = 0;
+    showRecovery(Number(byId("limit").value));
     byId("status").textContent = "조회 완료 · 자동 갱신 없음";
   } catch (error) {
+    failures++;
+    recovery = null;
+    byId("recovery").hidden = true;
     const reason =
       error instanceof DivisionError
         ? error.message
