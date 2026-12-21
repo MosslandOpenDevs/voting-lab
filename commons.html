@@ -263,6 +263,17 @@
     #thresholds b {
       display: block;
     }
+    #outcomes {
+      display: flex;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    #outcomes button {
+      flex: 1;
+      padding: 8px 0;
+      font-size: 14px;
+    }
+    #outcomes [aria-pressed="true"],
     #thresholds [aria-pressed="true"] {
       background: #143950;
       color: white;
@@ -299,7 +310,7 @@
     <div id="thresholds" role="group" aria-labelledby="thresholdLabel"></div>
     <label for="differences">판정이 다른 안건 바로가기</label>
     <select id="differences"></select>
-    <div class="line" style="margin-top:12px">
+    <div class="line" style="margin-top: 12px">
       <label for="margins">반전 최소 이동순</label>
       <select id="budget" aria-label="최대 이동 표 수">
         <option value="">전체</option>
@@ -309,6 +320,11 @@
         <option value="25">25표 이내</option>
       </select>
       <span id="marginCount" role="status"></span>
+    </div>
+    <div id="outcomes" role="group" aria-label="판정 반전 방향">
+      <button value="0" aria-pressed="true">전체 <b></b></button>
+      <button value="-1" aria-pressed="false">가결→부결 <b></b></button>
+      <button value="1" aria-pressed="false">부결→가결 <b></b></button>
     </div>
     <select id="margins"></select>
     <div id="history" aria-label="시간순 표결별 찬성률"></div>
