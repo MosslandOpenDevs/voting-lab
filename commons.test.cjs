@@ -410,7 +410,17 @@ const assert = require("node:assert/strict");
       { ...second, AyeCount: 80, NoCount: 278 },
     ]);
     assert.match(await topChange.innerText(), /ID 2537 · 찬성/);
+    // Reaching a tie from below does not change a strict-majority result.
+    await checkResponse([{ ...second, AyeCount: 325, NoCount: 325 }]);
+    assert.match(
+      await topChange.innerText(),
+      /과반 유지 · 75% 유지 · 찬반 비동률 → 동률/,
+    );
+    assert.match(await p.innerText("#coverage"), /과반 0건 \/ 75% 0건/);
+    await checkResponse([{ ...second, AyeCount: 324, NoCount: 325 }]);
+    assert.doesNotMatch(await topChange.innerText(), /동률/);
     await checkResponse([{ ...first, AyeCount: 50, NoCount: 50 }]);
+    assert.match(await topChange.innerText(), /찬반 비동률 → 동률/);
     assert.match(await p.innerText("#changes"), /과반 가결 → 부결/);
     assert.match(await p.innerText("#coverage"), /저장본 중 미대조 15건/);
     const scope = await p.innerText("#scope");

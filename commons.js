@@ -370,6 +370,12 @@ function compareSaved(records) {
       if (wasPassing !== nowPassing) thresholdChanges++;
       const detail = document.createElement("div");
       detail.textContent = `과반 ${movement(wasMajority, a > n)} · ${limit}% ${movement(wasPassing, nowPassing)}`;
+      const tiedBefore = old.AyeCount === old.NoCount;
+      const tiedAfter = a === n;
+      if (tiedBefore || tiedAfter) {
+        const boundary = (tied) => (tied ? "동률" : "비동률");
+        detail.textContent += ` · 찬반 ${boundary(tiedBefore)} → ${boundary(tiedAfter)}`;
+      }
       const comparison = document.createElement("div");
       comparison.textContent = `${limit}% 반전 최소 이동 · 저장본 ${switchMargin(before)} / 조회본 ${switchMargin(after)}`;
       entry.append(detail, comparison);
