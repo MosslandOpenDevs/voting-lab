@@ -348,7 +348,7 @@ function compareSaved(records) {
   let majorityChanges = 0,
     thresholdChanges = 0;
   let matched = 0;
-  for (const { id, a, n } of records) {
+  for (const [position, { id, a, n, date }] of records.entries()) {
     const old = saved.get(id);
     if (!old) continue;
     matched++;
@@ -367,7 +367,24 @@ function compareSaved(records) {
       const detail = document.createElement("div");
       detail.textContent = `과반 ${movement(wasMajority, a > n)} · ${limit}% ${movement(wasPassing, nowPassing)}`;
       entry.append(detail);
-      changes.push(entry);
+      const shift = 100 * (a / after.total - before.a / before.total);
+      const open = document.createElement("button");
+      open.textContent =
+        date.slice(0, 16).replace("T", " ") + " · ID " + id + " 보기";
+      open.onclick = () => {
+        jump(position);
+        byId("timeline").scrollIntoView({ block: "start" });
+      };
+      entry.append(
+        "찬성률 변화 " + (shift > 0 ? "+" : "") + shift.toFixed(2) + "%p ",
+        open,
+      );
+      changes.push({
+        entry,
+        threshold: wasPassing !== nowPassing,
+        majority: wasMajority !== a > n,
+        magnitude: Math.abs(shift),
+      });
     }
   }
   byId("coverage").textContent =
@@ -375,7 +392,14 @@ function compareSaved(records) {
     (matched ? `찬반 차이 ${changes.length}건` : "대조할 집계 없음");
   byId("coverage").textContent +=
     ` · 저장본 중 미대조 ${savedVotes.length - matched}건`;
-  byId("changes").replaceChildren(...changes);
+  changes.sort(
+    (x, y) =>
+      y.threshold - x.threshold ||
+      y.majority - x.majority ||
+      y.magnitude - x.magnitude,
+  );
+  byId("changes").replaceChildren(...changes.map((c) => c.entry));
+  byId("reviewOrder").hidden = !changes.length;
   if (matched) {
     byId("coverage").textContent +=
       ` · 모의 판정 변경: 과반 ${majorityChanges}건 / ${limit}% ${thresholdChanges}건`;

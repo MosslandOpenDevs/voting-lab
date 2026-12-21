@@ -366,7 +366,7 @@ const assert = require("node:assert/strict");
       /동일 ID 2건 · 비교 불가 1건 · 찬반 차이 1건/,
     );
     assert.equal(
-      await p.innerText("#changes li"),
+      (await p.innerText("#changes li")).split("\n찬성률")[0],
       "ID 2537 · 찬성 275 → 274 · 반대 2 → 3\n과반 유지 · 90% 유지",
     );
     assert.ok(
@@ -384,13 +384,24 @@ const assert = require("node:assert/strict");
     assert.match(await p.innerText("#coverage"), /과반 1건 \/ 90% 1건/);
     assert.match(await p.innerText("#changes"), /90% 가결 → 부결/);
     assert.match(await p.innerText("#changes"), /과반 부결 → 가결/);
+    const topChange = p.locator("#changes li").first();
+    assert.match(await topChange.innerText(), /ID 2537 · 찬성/);
+    assert.match(await topChange.innerText(), /-24\.28%p/);
+    await topChange.locator("button").click();
+    assert.match(await p.innerText("#clock"), /2537/);
     await p.selectOption("#limit", "75");
+    assert.match(await topChange.innerText(), /ID 2536 · 찬성/);
     assert.match(await p.innerText("#coverage"), /과반 1건 \/ 75% 0건/);
     assert.ok(
       await p.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    await checkResponse([
+      { ...first, AyeCount: 80, NoCount: 20 },
+      { ...second, AyeCount: 80, NoCount: 278 },
+    ]);
+    assert.match(await topChange.innerText(), /ID 2537 · 찬성/);
     await checkResponse([{ ...first, AyeCount: 50, NoCount: 50 }]);
     assert.match(await p.innerText("#changes"), /과반 가결 → 부결/);
     assert.match(await p.innerText("#coverage"), /저장본 중 미대조 15건/);
@@ -436,6 +447,7 @@ const assert = require("node:assert/strict");
     assert.equal(await p.locator("#margins option").count(), 1);
     assert.equal(await p.inputValue("#margins"), "999999");
     assert.equal(await p.locator("#changes li").count(), 0);
+    assert.ok(await p.isHidden("#reviewOrder"));
     await checkResponse(await p.evaluate(() => savedVotes));
     assert.match(await p.innerText("#coverage"), /저장본 중 미대조 0건/);
     assert.doesNotMatch(await p.innerText("#scope"), /수신분만/);
