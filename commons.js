@@ -336,8 +336,16 @@ function restoreBookmark() {
   const params = new URLSearchParams(location.hash.slice(1));
   const target = rows.findIndex((r) => String(r.id) === params.get("division"));
   const limit = params.get("limit");
+  const budget = params.get("budget") ?? "";
+  const direction = params.get("outcome") ?? "0";
+  const button = Array.from(outcomeButtons).find((b) => b.value === direction);
   if (
     target < 0 ||
+    !button ||
+    !Array.from(byId("budget").options).some((o) => o.value === budget) ||
+    ["division", "limit", "budget", "outcome"].some(
+      (k) => params.getAll(k).length > 1,
+    ) ||
     !Array.from(byId("limit").options).some((o) => o.value === limit)
   ) {
     byId("pinStatus").textContent =
@@ -345,9 +353,17 @@ function restoreBookmark() {
     return;
   }
   byId("limit").value = limit;
+  byId("budget").value = budget;
+  outcome = Number(direction);
   jump(target);
-  byId("pinStatus").textContent =
-    "새로고침 시 ID " + rows[target].id + " · " + limit + "%로 돌아옵니다.";
+  byId("pinStatus").textContent = [
+    "새로고침 시 ID " + rows[target].id,
+    limit + "%",
+    budget && byId("budget").selectedOptions[0].textContent,
+    outcome && button.firstChild.textContent.trim(),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 byId("pin").onclick = () => {
   stop();
@@ -355,6 +371,8 @@ byId("pin").onclick = () => {
     division: rows[index].id,
     limit: byId("limit").value,
   });
+  if (byId("budget").value) params.set("budget", byId("budget").value);
+  if (outcome) params.set("outcome", String(outcome));
   window.history.replaceState(null, "", "#" + params);
   restoreBookmark();
 };

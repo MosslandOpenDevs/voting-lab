@@ -152,6 +152,34 @@ const assert = require("node:assert/strict");
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    await p.selectOption("#budget", "5");
+    await p.click('#outcomes button[value="1"]');
+    await p.click("#pin");
+    assert.equal(p.url(), url + "#division=2523&limit=75&budget=5&outcome=1");
+    await p.selectOption("#budget", "");
+    await p.click('#outcomes button[value="-1"]');
+    await p.reload();
+    assert.equal(await p.inputValue("#budget"), "5");
+    assert.equal(await p.inputValue("#margins"), "2523");
+    assert.equal(await p.innerText("#marginCount"), "1 / 16건");
+    assert.match(await p.innerText("#pinStatus"), /5표 이내 · 부결→가결/);
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await p.click('#outcomes button[value="-1"]');
+    await p.click("#pin");
+    await p.reload();
+    assert.ok(await p.isDisabled("#margins"));
+    assert.match(await p.innerText("#clock"), /2523/);
+    for (const bad of ["budget=2", "outcome=7", "budget=5&budget=10"]) {
+      await p.goto(url + "#division=2523&limit=75&" + bad);
+      await p.reload();
+      assert.match(await p.innerText("#pinStatus"), /잘못된/);
+      assert.equal(await p.inputValue("#limit"), "80");
+      assert.equal(await p.inputValue("#budget"), "");
+    }
     await p.goto(url + "#division=0&limit=101");
     await p.reload();
     assert.match(await p.innerText("#pinStatus"), /잘못된/);
