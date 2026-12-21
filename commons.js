@@ -79,10 +79,25 @@ function requiredVotes({ a, n, total }, limit) {
     ],
   ];
 }
+const passes = (row, limit) => 100 * row.a >= limit * row.total;
+const thresholdButtons = Array.from(byId("limit").options, (option) => {
+  const button = document.createElement("button");
+  button.value = option.value;
+  button.append(option.textContent, document.createElement("b"));
+  button.onclick = () => {
+    byId("limit").value = button.value;
+    jump(index);
+  };
+  byId("thresholds").append(button);
+  return button;
+});
+let differencesByLimit;
 function draw() {
   const row = rows[index],
     limit = Number(byId("limit").value);
-  const passes = (r) => 100 * r.a >= limit * r.total;
+  for (const button of thresholdButtons) {
+    button.setAttribute("aria-pressed", Number(button.value) === limit);
+  }
   byId("counter").textContent = index + 1 + " / " + rows.length;
   byId("clock").textContent =
     row.date.slice(0, 16).replace("T", " ") + " · ID " + row.id;
@@ -99,7 +114,7 @@ function draw() {
   );
   byId("majority").textContent =
     row.a === row.n ? "동률 · 과반 미달" : switchHalf ? "부결" : "가결";
-  byId("decision").textContent = passes(row) ? "가결" : "부결";
+  byId("decision").textContent = passes(row, limit) ? "가결" : "부결";
   const [half, selected] = cutoffs(row.total, limit);
   showReversal("flipHalf", row, half);
   showReversal("flipLimit", row, selected);
@@ -111,7 +126,7 @@ function draw() {
   byId("addHalf").textContent = added(addHalf);
   byId("addLimit").textContent = added(addLimit);
   const differences = byId("differences");
-  const matches = rows.filter((r) => r.a > r.n !== passes(r));
+  const matches = differencesByLimit.get(limit);
   const changed = matches.length;
   differences.replaceChildren(
     new Option(
@@ -168,6 +183,13 @@ function load(data, source) {
   byId("bookmark").hidden = data !== savedVotes;
   byId("audit").hidden = true;
   rows = fresh;
+  differencesByLimit = new Map();
+  for (const button of thresholdButtons) {
+    const limit = Number(button.value);
+    const different = rows.filter((r) => r.a > r.n !== passes(r, limit));
+    differencesByLimit.set(limit, different);
+    button.lastElementChild.textContent = different.length + "건";
+  }
   index = 0;
   byId("source").textContent = source;
   byId("history").replaceChildren();

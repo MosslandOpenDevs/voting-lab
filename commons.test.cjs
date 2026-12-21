@@ -20,6 +20,9 @@ const assert = require("node:assert/strict");
     assert.equal(requests.length, 0);
     assert.match(await p.innerText("#source"), /저장본/);
     assert.equal(await p.locator("#history button").count(), 16);
+    const counts = () => p.locator("#thresholds b").allTextContents();
+    const savedCounts = ["0건", "0건", "1건", "2건", "3건"];
+    assert.deepEqual(await counts(), savedCounts);
     const cases = await p.evaluate(() => {
       let checked = 0;
       for (let total = 1; total <= 650; total++) {
@@ -87,7 +90,17 @@ const assert = require("node:assert/strict");
     assert.equal(await p.innerText("#aye"), "찬성 357표");
     await p.selectOption("#differences", "2523");
     await p.screenshot({ path: "output/commons-mobile.png", fullPage: true });
+    await p.click('#thresholds button[value="90"]');
+    assert.equal(await p.inputValue("#limit"), "90");
+    assert.equal(await p.locator("#differences option").count(), 4);
+    assert.match(await p.innerText("#clock"), /2523/);
     await p.selectOption("#limit", "75");
+    assert.equal(
+      await p
+        .locator('#thresholds [aria-pressed="true"]')
+        .getAttribute("value"),
+      "75",
+    );
     await p.click("#pin");
     assert.equal(p.url(), url + "#division=2523&limit=75");
     await p.click("#next");
@@ -186,6 +199,7 @@ const assert = require("node:assert/strict");
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    assert.deepEqual(await counts(), Array(5).fill("0건"));
     const lastGood = await p.innerText("#clock");
     for (const [payload, reason] of [
       [{ status: 503, body: "private-body" }, "HTTP 503"],
@@ -197,7 +211,10 @@ const assert = require("node:assert/strict");
         { json: [first, { ...second, NoCount: "private-body" }] },
         "응답 2행 · NoCount 오류",
       ],
-      [{ json: [{ ...first, AyeCount: 650 }] }, "응답 1행 · 찬반 합계 범위 오류"],
+      [
+        { json: [{ ...first, AyeCount: 650 }] },
+        "응답 1행 · 찬반 합계 범위 오류",
+      ],
     ]) {
       await checkResponse(null, payload);
       assert.equal(
@@ -213,6 +230,7 @@ const assert = require("node:assert/strict");
     assert.equal(await p.locator("#changes li").count(), 0);
     await p.click("#saved");
     assert.ok(await p.isHidden("#audit"));
+    assert.deepEqual(await counts(), savedCounts);
     await p.route("https://commonsvotes-api.parliament.uk/**", (r) =>
       r.abort(),
     );
