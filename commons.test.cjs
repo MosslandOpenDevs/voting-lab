@@ -52,6 +52,11 @@ const assert = require("node:assert/strict");
       return checked;
     });
     assert.equal(cases, 2122250);
+    const transitions = () =>
+      p
+        .locator("#transitions option")
+        .evaluateAll((opts) => opts.slice(1).map((o) => o.value));
+    assert.deepEqual(await transitions(), ["2531", "2532", "2537"]);
     await p.click("#play");
     await p.waitForFunction(() => index === 1);
     await p.click("#play");
@@ -63,6 +68,14 @@ const assert = require("node:assert/strict");
     );
     await p.selectOption("#limit", "60");
     assert.match(await transition(), /60% 부결 → 가결/);
+    assert.deepEqual(await transitions(), [
+      "2523",
+      "2525",
+      "2531",
+      "2532",
+      "2537",
+    ]);
+    assert.equal(await p.inputValue("#transitions"), "2523");
     await p.selectOption("#limit", "80");
     assert.equal(await p.innerText("#majority"), "가결");
     assert.equal(await p.innerText("#flipHalf"), "찬성 → 반대 106표");
@@ -117,6 +130,11 @@ const assert = require("node:assert/strict");
     await p.selectOption("#differences", "2524");
     assert.equal(await p.innerText("#aye"), "찬성 357표");
     assert.match(await transition(), /2523 → 2524/);
+    await p.selectOption("#differences", "2523");
+    await p.selectOption("#transitions", "2532");
+    assert.match(await transition(), /2531 → 2532 .*80% 가결 → 부결/);
+    await p.selectOption("#transitions", "2531");
+    assert.match(await transition(), /2530 → 2531 .*80% 부결 → 가결/);
     await p.selectOption("#differences", "2523");
     await p.screenshot({ path: "output/commons-mobile.png", fullPage: true });
     await p.click('#outcomes button[value="-1"]');
@@ -257,10 +275,12 @@ const assert = require("node:assert/strict");
     };
     const [first, second] = await p.evaluate(() => savedVotes.slice(0, 2));
     const unknown = { ...first, DivisionId: 999999 };
-    await checkResponse([unknown, first]);
+    await checkResponse([{ ...unknown, AyeCount: 1, NoCount: 99 }, first]);
+    assert.ok(await p.isDisabled("#transitions"));
     await p.click("#next");
     assert.match(await transition(), /선후 비교 보류/);
     await checkResponse([first, second]);
+    assert.deepEqual(await transitions(), ["2537"]);
     await p.click("#next");
     assert.match(await transition(), /2536 → 2537/);
     await checkResponse([
@@ -307,6 +327,7 @@ const assert = require("node:assert/strict");
     assert.ok(await p.isDisabled("#play"));
     assert.match(await p.innerText("#summary"), /표시 중인 1건/);
     assert.match(await transition(), /이전 비교 없음/);
+    assert.ok(await p.isDisabled("#transitions"));
     const lastGood = await p.innerText("#clock");
     for (const [payload, reason] of [
       [{ status: 503, body: "private-body" }, "HTTP 503"],
