@@ -103,6 +103,9 @@ for (const button of outcomeButtons) {
 function draw() {
   const row = rows[index],
     limit = Number(byId("limit").value);
+  const audit = byId("audit");
+  if (!audit.hidden && audit.dataset.limit !== String(limit))
+    compareSaved(rows);
   for (const button of thresholdButtons) {
     button.setAttribute("aria-pressed", Number(button.value) === limit);
   }
@@ -217,6 +220,10 @@ function jump(i) {
 function compareSaved(records) {
   const saved = new Map(savedVotes.map((v) => [v.DivisionId, v]));
   const changes = [];
+  const limit = Number(byId("limit").value);
+  const audit = byId("audit");
+  let majorityChanges = 0,
+    thresholdChanges = 0;
   let matched = 0;
   for (const { id, a, n } of records) {
     const old = saved.get(id);
@@ -225,6 +232,18 @@ function compareSaved(records) {
     if (old.AyeCount !== a || old.NoCount !== n) {
       const entry = document.createElement("li");
       entry.textContent = `ID ${id} · 찬성 ${old.AyeCount} → ${a} · 반대 ${old.NoCount} → ${n}`;
+      const before = { a: old.AyeCount, total: old.AyeCount + old.NoCount };
+      const after = { a, total: a + n };
+      const movement = (from, to) =>
+        from === to ? "유지" : from ? "가결 → 부결" : "부결 → 가결";
+      const wasMajority = old.AyeCount > old.NoCount;
+      const wasPassing = passes(before, limit);
+      const nowPassing = passes(after, limit);
+      if (wasMajority !== a > n) majorityChanges++;
+      if (wasPassing !== nowPassing) thresholdChanges++;
+      const detail = document.createElement("div");
+      detail.textContent = `과반 ${movement(wasMajority, a > n)} · ${limit}% ${movement(wasPassing, nowPassing)}`;
+      entry.append(detail);
       changes.push(entry);
     }
   }
@@ -232,8 +251,13 @@ function compareSaved(records) {
     `저장본 대비 · 동일 ID ${matched}건 · 비교 불가 ${records.length - matched}건 · ` +
     (matched ? `찬반 차이 ${changes.length}건` : "대조할 집계 없음");
   byId("changes").replaceChildren(...changes);
-  byId("audit").open = changes.length > 0;
-  byId("audit").hidden = false;
+  if (matched) {
+    byId("coverage").textContent +=
+      ` · 모의 판정 변경: 과반 ${majorityChanges}건 / ${limit}% ${thresholdChanges}건`;
+  }
+  if (audit.hidden) audit.open = changes.length > 0;
+  audit.dataset.limit = String(limit);
+  audit.hidden = false;
 }
 function load(data, source) {
   const fresh = normalize(data);

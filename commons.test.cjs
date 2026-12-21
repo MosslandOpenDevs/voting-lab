@@ -258,7 +258,7 @@ const assert = require("node:assert/strict");
     );
     assert.equal(
       await p.innerText("#changes li"),
-      "ID 2537 · 찬성 275 → 274 · 반대 2 → 3",
+      "ID 2537 · 찬성 275 → 274 · 반대 2 → 3\n과반 유지 · 90% 유지",
     );
     assert.ok(
       await p.evaluate(
@@ -266,6 +266,24 @@ const assert = require("node:assert/strict");
       ),
     );
     assert.deepEqual(await counts(), Array(5).fill("0건"));
+    // Same ID, different denominator. A 75% tally passes exactly at 75%.
+    await checkResponse([
+      unknown,
+      { ...first, AyeCount: 75, NoCount: 25 },
+      { ...second, AyeCount: 51, NoCount: 49 },
+    ]);
+    assert.match(await p.innerText("#coverage"), /과반 1건 \/ 90% 1건/);
+    assert.match(await p.innerText("#changes"), /90% 가결 → 부결/);
+    assert.match(await p.innerText("#changes"), /과반 부결 → 가결/);
+    await p.selectOption("#limit", "75");
+    assert.match(await p.innerText("#coverage"), /과반 1건 \/ 75% 0건/);
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await checkResponse([{ ...first, AyeCount: 50, NoCount: 50 }]);
+    assert.match(await p.innerText("#changes"), /과반 가결 → 부결/);
     const lastGood = await p.innerText("#clock");
     for (const [payload, reason] of [
       [{ status: 503, body: "private-body" }, "HTTP 503"],
@@ -293,6 +311,7 @@ const assert = require("node:assert/strict");
     await checkResponse([unknown]);
     assert.match(await p.innerText("#status"), /조회 완료/);
     assert.match(await p.innerText("#coverage"), /대조할 집계 없음/);
+    assert.doesNotMatch(await p.innerText("#coverage"), /모의 판정 변경/);
     assert.equal(await p.innerText("#marginCount"), "1 / 1건");
     assert.equal(await p.locator("#margins option").count(), 1);
     assert.equal(await p.inputValue("#margins"), "999999");
