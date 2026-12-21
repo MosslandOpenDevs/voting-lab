@@ -23,6 +23,8 @@ const assert = require("node:assert/strict");
     const counts = () => p.locator("#thresholds b").allTextContents();
     const savedCounts = ["0건", "0건", "1건", "2건", "3건"];
     assert.deepEqual(await counts(), savedCounts);
+    const transition = () => p.innerText("#transition");
+    assert.match(await transition(), /이전 비교 없음/);
     const cases = await p.evaluate(() => {
       let checked = 0;
       for (let total = 1; total <= 650; total++) {
@@ -55,6 +57,13 @@ const assert = require("node:assert/strict");
     await p.click("#play");
     await p.click("#next");
     assert.match(await p.innerText("#clock"), /2523/);
+    assert.match(
+      await transition(),
+      /2522 → 2523 · 찬성률 \+71.9%p · 모의 과반 부결 → 가결 · 80% 부결 → 부결/,
+    );
+    await p.selectOption("#limit", "60");
+    assert.match(await transition(), /60% 부결 → 가결/);
+    await p.selectOption("#limit", "80");
     assert.equal(await p.innerText("#majority"), "가결");
     assert.equal(await p.innerText("#flipHalf"), "찬성 → 반대 106표");
     assert.equal(
@@ -107,6 +116,7 @@ const assert = require("node:assert/strict");
     );
     await p.selectOption("#differences", "2524");
     assert.equal(await p.innerText("#aye"), "찬성 357표");
+    assert.match(await transition(), /2523 → 2524/);
     await p.selectOption("#differences", "2523");
     await p.screenshot({ path: "output/commons-mobile.png", fullPage: true });
     await p.click('#outcomes button[value="-1"]');
@@ -247,6 +257,12 @@ const assert = require("node:assert/strict");
     };
     const [first, second] = await p.evaluate(() => savedVotes.slice(0, 2));
     const unknown = { ...first, DivisionId: 999999 };
+    await checkResponse([unknown, first]);
+    await p.click("#next");
+    assert.match(await transition(), /선후 비교 보류/);
+    await checkResponse([first, second]);
+    await p.click("#next");
+    assert.match(await transition(), /2536 → 2537/);
     await checkResponse([
       unknown,
       second,
@@ -290,6 +306,7 @@ const assert = require("node:assert/strict");
     assert.ok(scope.includes(first.Date.slice(0, 16).replace("T", " ")));
     assert.ok(await p.isDisabled("#play"));
     assert.match(await p.innerText("#summary"), /표시 중인 1건/);
+    assert.match(await transition(), /이전 비교 없음/);
     const lastGood = await p.innerText("#clock");
     for (const [payload, reason] of [
       [{ status: 503, body: "private-body" }, "HTTP 503"],
@@ -328,7 +345,11 @@ const assert = require("node:assert/strict");
     assert.match(await p.innerText("#coverage"), /저장본 중 미대조 0건/);
     assert.doesNotMatch(await p.innerText("#scope"), /수신분만/);
     assert.ok(await p.isEnabled("#play"));
-    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
     await p.click("#saved");
     assert.ok(await p.isHidden("#audit"));
     assert.deepEqual(await counts(), savedCounts);

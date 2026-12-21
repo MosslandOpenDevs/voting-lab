@@ -101,6 +101,20 @@ for (const button of outcomeButtons) {
     jump(index);
   };
 }
+function transitionLabel(previous, current, limit) {
+  if (!previous) return "표시 구간 첫 표결 · 이전 비교 없음";
+  if (previous.date === current.date) return "동일 시각 표결 · 선후 비교 보류";
+  const rate = (r) => (100 * r.a) / r.total;
+  const change = Number((rate(current) - rate(previous)).toFixed(1));
+  const pair = (test) =>
+    [previous, current].map((r) => (test(r) ? "가결" : "부결")).join(" → ");
+  return [
+    `표시 구간 내 서로 다른 표결 · ID ${previous.id} → ${current.id}`,
+    `찬성률 ${change > 0 ? "+" : ""}${change.toFixed(1)}%p`,
+    `모의 과반 ${pair((r) => r.a > r.n)}`,
+    `${limit}% ${pair((r) => passes(r, limit))}`,
+  ].join(" · ");
+}
 function draw() {
   const row = rows[index],
     limit = Number(byId("limit").value);
@@ -114,6 +128,7 @@ function draw() {
   byId("clock").textContent =
     row.date.slice(0, 16).replace("T", " ") + " · ID " + row.id;
   byId("title").textContent = row.title;
+  byId("transition").textContent = transitionLabel(rows[index - 1], row, limit);
   byId("aye").textContent = "찬성 " + row.a + "표";
   byId("no").textContent = "반대 " + row.n + "표";
   const pct = (100 * row.a) / row.total;
@@ -205,7 +220,11 @@ function draw() {
     option.selected = r.id === row.id;
   }
   byId("summary").textContent =
-    "표시 중인 " + rows.length + "건 중 " + changed + "건에서 두 판정이 다릅니다.";
+    "표시 중인 " +
+    rows.length +
+    "건 중 " +
+    changed +
+    "건에서 두 판정이 다릅니다.";
   [...byId("history").children].forEach((button, i) =>
     button.setAttribute("aria-current", i === index),
   );
@@ -282,8 +301,13 @@ function load(data, source) {
   const end = rows.at(-1).date.slice(0, 16).replace("T", " ");
   const period = start === end ? start : start + " ~ " + end;
   const sparse = data !== savedVotes && rows.length < requestedCount;
-  byId("scope").textContent = "표결 시각(영국) " + period + " · " +
-    (sparse ? `요청 상한 ${requestedCount}건 중 ${rows.length}건 수신 · 수신분만 분석` : `${rows.length}건 분석`);
+  byId("scope").textContent =
+    "표결 시각(영국) " +
+    period +
+    " · " +
+    (sparse
+      ? `요청 상한 ${requestedCount}건 중 ${rows.length}건 수신 · 수신분만 분석`
+      : `${rows.length}건 분석`);
   byId("play").disabled = rows.length < 2;
   byId("history").replaceChildren();
   rows.forEach((r, i) => {
