@@ -92,6 +92,14 @@ const thresholdButtons = Array.from(byId("limit").options, (option) => {
   return button;
 });
 let differencesByLimit;
+let outcome = 0;
+const outcomeButtons = byId("outcomes").querySelectorAll("button");
+for (const button of outcomeButtons) {
+  button.onclick = () => {
+    outcome = Number(button.value);
+    jump(index);
+  };
+}
 function draw() {
   const row = rows[index],
     limit = Number(byId("limit").value);
@@ -127,9 +135,9 @@ function draw() {
   byId("addLimit").textContent = added(addLimit);
   const margins = byId("margins");
   const budget = byId("budget").value;
-  const key = limit + ":" + budget;
+  const key = [limit, budget, outcome].join(":");
   if (margins.dataset.limit !== key) {
-    const ranked = rows
+    const withinBudget = rows
       .map((r) => ({
         row: r,
         delta: reversal(r.a, cutoffs(r.total, limit)[1]),
@@ -138,6 +146,19 @@ function draw() {
       .sort(
         (x, y) => Math.abs(x.delta) - Math.abs(y.delta) || x.row.id - y.row.id,
       );
+    const matchesDirection = (sign) =>
+      withinBudget.filter(({ delta }) => Math.sign(delta) === sign);
+    const groups = new Map([
+      [0, withinBudget],
+      [-1, matchesDirection(-1)],
+      [1, matchesDirection(1)],
+    ]);
+    for (const button of outcomeButtons) {
+      const sign = Number(button.value);
+      button.setAttribute("aria-pressed", sign === outcome);
+      button.querySelector("b").textContent = groups.get(sign).length;
+    }
+    const ranked = groups.get(outcome);
     margins.replaceChildren(
       ...ranked.map(({ row: r, delta }) => {
         const direction = delta > 0 ? "반대 → 찬성" : "찬성 → 반대";
@@ -147,10 +168,14 @@ function draw() {
         );
       }),
     );
-    byId("marginCount").textContent = ranked.length + " / " + rows.length + "건";
+    byId("marginCount").textContent =
+      ranked.length + " / " + rows.length + "건";
     margins.disabled = !ranked.length;
-    if (budget) {
-      const prompt = new Option(ranked.length ? "안건 선택" : "해당 안건 없음", "");
+    if (budget || outcome) {
+      const prompt = new Option(
+        ranked.length ? "안건 선택" : "해당 안건 없음",
+        "",
+      );
       prompt.disabled = true;
       margins.prepend(prompt);
     }
