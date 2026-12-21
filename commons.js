@@ -115,6 +115,36 @@ function transitionLabel(previous, current, limit) {
     `${limit}% ${pair((r) => passes(r, limit))}`,
   ].join(" · ");
 }
+function updateTransitions(limit) {
+  const menu = byId("transitions");
+  if (menu.dataset.limit !== String(limit)) {
+    const options = [];
+    for (let i = 1; i < rows.length; i++) {
+      const before = rows[i - 1],
+        after = rows[i];
+      if (
+        before.date === after.date ||
+        passes(before, limit) === passes(after, limit)
+      )
+        continue;
+      const direction = passes(after, limit) ? "부결 → 가결" : "가결 → 부결";
+      options.push(
+        new Option(
+          `${direction} · ID ${before.id} → ${after.id}`,
+          String(after.id),
+        ),
+      );
+    }
+    menu.replaceChildren(
+      new Option(`${limit}% · 시간순 판정 전환 ${options.length}건`, ""),
+      ...options,
+    );
+    menu.disabled = !options.length;
+    menu.dataset.limit = String(limit);
+  }
+  menu.value = String(rows[index].id);
+  if (menu.selectedIndex < 0) menu.value = "";
+}
 function draw() {
   const row = rows[index],
     limit = Number(byId("limit").value);
@@ -128,6 +158,7 @@ function draw() {
   byId("clock").textContent =
     row.date.slice(0, 16).replace("T", " ") + " · ID " + row.id;
   byId("title").textContent = row.title;
+  updateTransitions(limit);
   byId("transition").textContent = transitionLabel(rows[index - 1], row, limit);
   byId("aye").textContent = "찬성 " + row.a + "표";
   byId("no").textContent = "반대 " + row.n + "표";
@@ -287,6 +318,7 @@ function load(data, source) {
   byId("bookmark").hidden = data !== savedVotes;
   byId("audit").hidden = true;
   rows = fresh;
+  delete byId("transitions").dataset.limit;
   delete byId("margins").dataset.limit;
   differencesByLimit = new Map();
   for (const button of thresholdButtons) {
@@ -334,11 +366,14 @@ byId("saved").onclick = () => {
 };
 byId("prev").onclick = () => jump(index - 1);
 byId("next").onclick = () => jump(index + 1);
-byId("margins").onchange = byId("differences").onchange = (event) => {
-  const target = rows.findIndex((r) => r.id === Number(event.target.value));
-  if (target >= 0) jump(target);
-  else draw();
-};
+byId("transitions").onchange =
+  byId("margins").onchange =
+  byId("differences").onchange =
+    (event) => {
+      const target = rows.findIndex((r) => r.id === Number(event.target.value));
+      if (target >= 0) jump(target);
+      else draw();
+    };
 byId("budget").onchange = byId("limit").onchange = () => jump(index);
 byId("play").onclick = () => {
   if (timer) return stop();
