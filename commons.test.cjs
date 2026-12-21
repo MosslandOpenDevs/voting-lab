@@ -70,6 +70,11 @@ const assert = require("node:assert/strict");
         .evaluateAll((os) => os.map((o) => o.value)),
       ["", "2523", "2524"],
     );
+    const nearest = p.locator("#margins option").first();
+    assert.equal(await p.locator("#margins option").count(), 16);
+    assert.match(await nearest.innerText(), /^8표 · 찬성 → 반대 · ID 2531/);
+    await p.selectOption("#margins", "2531");
+    assert.equal(await p.innerText("#flipLimit"), "찬성 → 반대 8표");
     await p.selectOption("#differences", "2524");
     assert.match(await p.innerText("#clock"), /2524/);
     await p.selectOption("#limit", "60");
@@ -94,7 +99,12 @@ const assert = require("node:assert/strict");
     assert.equal(await p.inputValue("#limit"), "90");
     assert.equal(await p.locator("#differences option").count(), 4);
     assert.match(await p.innerText("#clock"), /2523/);
+    assert.match(await nearest.innerText(), /^4표 · 반대 → 찬성 · ID 2531/);
+    await p.selectOption("#margins", "2531");
+    assert.equal(await p.innerText("#flipLimit"), "반대 → 찬성 4표");
     await p.selectOption("#limit", "75");
+    assert.match(await nearest.innerText(), /^3표 · 반대 → 찬성 · ID 2523/);
+    await p.selectOption("#margins", "2523");
     assert.equal(
       await p
         .locator('#thresholds [aria-pressed="true"]')
@@ -227,6 +237,8 @@ const assert = require("node:assert/strict");
     await checkResponse([unknown]);
     assert.match(await p.innerText("#status"), /조회 완료/);
     assert.match(await p.innerText("#coverage"), /대조할 집계 없음/);
+    assert.equal(await p.locator("#margins option").count(), 1);
+    assert.equal(await p.inputValue("#margins"), "999999");
     assert.equal(await p.locator("#changes li").count(), 0);
     await p.click("#saved");
     assert.ok(await p.isHidden("#audit"));

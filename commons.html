@@ -243,7 +243,8 @@
       display: block;
       margin-top: 20px;
     }
-    #differences {
+    #differences,
+    #margins {
       display: block;
       width: 100%;
       min-width: 0;
@@ -298,6 +299,8 @@
     <div id="thresholds" role="group" aria-labelledby="thresholdLabel"></div>
     <label for="differences">판정이 다른 안건 바로가기</label>
     <select id="differences"></select>
+    <label for="margins">전체 안건 · 반전 최소 이동순</label>
+    <select id="margins"></select>
     <div id="history" aria-label="시간순 표결별 찬성률"></div>
     <div class="line">
       <small>과거 → 최근 · 막대 높이는 찬성률</small><span id="clock"></span>
