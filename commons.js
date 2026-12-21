@@ -1,5 +1,6 @@
 const api =
   "https://commonsvotes-api.parliament.uk/data/divisions.json/search?take=16";
+const requestedCount = Number(new URL(api).searchParams.get("take"));
 const byId = (id) => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let rows = [],
@@ -44,7 +45,7 @@ function normalize(data) {
       return { id, date, title: title.trim(), a, n, total: a + n };
     })
     .sort((x, y) => x.date.localeCompare(y.date) || x.id - y.id)
-    .slice(-16);
+    .slice(-requestedCount);
 }
 function stop() {
   clearInterval(timer);
@@ -204,7 +205,7 @@ function draw() {
     option.selected = r.id === row.id;
   }
   byId("summary").textContent =
-    "전체 " + rows.length + "건 중 " + changed + "건에서 두 판정이 다릅니다.";
+    "표시 중인 " + rows.length + "건 중 " + changed + "건에서 두 판정이 다릅니다.";
   [...byId("history").children].forEach((button, i) =>
     button.setAttribute("aria-current", i === index),
   );
@@ -250,6 +251,8 @@ function compareSaved(records) {
   byId("coverage").textContent =
     `저장본 대비 · 동일 ID ${matched}건 · 비교 불가 ${records.length - matched}건 · ` +
     (matched ? `찬반 차이 ${changes.length}건` : "대조할 집계 없음");
+  byId("coverage").textContent +=
+    ` · 저장본 중 미대조 ${savedVotes.length - matched}건`;
   byId("changes").replaceChildren(...changes);
   if (matched) {
     byId("coverage").textContent +=
@@ -275,6 +278,13 @@ function load(data, source) {
   }
   index = 0;
   byId("source").textContent = source;
+  const start = rows[0].date.slice(0, 16).replace("T", " ");
+  const end = rows.at(-1).date.slice(0, 16).replace("T", " ");
+  const period = start === end ? start : start + " ~ " + end;
+  const sparse = data !== savedVotes && rows.length < requestedCount;
+  byId("scope").textContent = "표결 시각(영국) " + period + " · " +
+    (sparse ? `요청 상한 ${requestedCount}건 중 ${rows.length}건 수신 · 수신분만 분석` : `${rows.length}건 분석`);
+  byId("play").disabled = rows.length < 2;
   byId("history").replaceChildren();
   rows.forEach((r, i) => {
     const b = document.createElement("button"),
