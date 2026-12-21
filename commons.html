@@ -250,6 +250,22 @@
       margin-top: 8px;
       text-overflow: ellipsis;
     }
+    #thresholds {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      margin: 6px 0 14px;
+    }
+    #thresholds button {
+      padding: 5px 0;
+    }
+    #thresholds b {
+      display: block;
+    }
+    #thresholds [aria-pressed="true"] {
+      background: #143950;
+      color: white;
+    }
   </style>
   <header>
     MOSSLAND / VOTING LAB <a href="index.html">합성 순위 실험 ↗</a>
@@ -278,6 +294,8 @@
         <button id="prev">← 이전</button> <button id="next">다음 →</button>
       </div>
     </nav>
+    <small id="thresholdLabel">과반과 판정이 다른 안건 수</small>
+    <div id="thresholds" role="group" aria-labelledby="thresholdLabel"></div>
     <label for="differences">판정이 다른 안건 바로가기</label>
     <select id="differences"></select>
     <div id="history" aria-label="시간순 표결별 찬성률"></div>
