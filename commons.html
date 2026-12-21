@@ -315,7 +315,15 @@
         <button id="prev">← 이전</button> <button id="next">다음 →</button>
       </div>
     </nav>
-    <small id="thresholdLabel">과반과 판정이 다른 안건 수</small>
+    <div class="line">
+      <label
+        >비교 기준
+        <select id="base">
+          <option value="">단순 과반</option>
+        </select></label
+      >
+      <small id="thresholdLabel">비교 기준과 판정이 다른 안건 수</small>
+    </div>
     <div id="thresholds" role="group" aria-labelledby="thresholdLabel"></div>
     <label for="differences">판정이 다른 안건 바로가기</label>
     <select id="differences"></select>

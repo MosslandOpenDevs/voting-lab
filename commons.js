@@ -92,6 +92,11 @@ const thresholdButtons = Array.from(byId("limit").options, (option) => {
   byId("thresholds").append(button);
   return button;
 });
+const base = byId("base");
+for (const option of byId("limit").options)
+  base.add(new Option(option.textContent + " 이상", option.value));
+const basePasses = (r) =>
+  base.value ? passes(r, Number(base.value)) : r.a > r.n;
 let differencesByLimit;
 let outcome = 0;
 const outcomeButtons = byId("outcomes").querySelectorAll("button");
@@ -246,12 +251,19 @@ function draw() {
   );
   differences.disabled = !changed;
   for (const r of matches) {
-    const option = new Option("ID " + r.id + " · " + r.title, String(r.id));
+    const change = basePasses(r) ? "가결 → 부결" : "부결 → 가결";
+    const option = new Option(
+      change + " · ID " + r.id + " · " + r.title,
+      String(r.id),
+    );
     differences.add(option);
     option.selected = r.id === row.id;
   }
   byId("summary").textContent =
-    "표시 중인 " +
+    base.selectedOptions[0].textContent +
+    " → " +
+    limit +
+    "% 이상 · 표시 중인 " +
     rows.length +
     "건 중 " +
     changed +
@@ -312,6 +324,19 @@ function compareSaved(records) {
   audit.dataset.limit = String(limit);
   audit.hidden = false;
 }
+function compareThresholds() {
+  differencesByLimit = new Map();
+  for (const button of thresholdButtons) {
+    const limit = Number(button.value);
+    const different = rows.filter((r) => basePasses(r) !== passes(r, limit));
+    differencesByLimit.set(limit, different);
+    button.lastElementChild.textContent = different.length + "건";
+  }
+}
+base.onchange = () => {
+  compareThresholds();
+  jump(index);
+};
 function load(data, source) {
   const fresh = normalize(data);
   stop();
@@ -320,13 +345,7 @@ function load(data, source) {
   rows = fresh;
   delete byId("transitions").dataset.limit;
   delete byId("margins").dataset.limit;
-  differencesByLimit = new Map();
-  for (const button of thresholdButtons) {
-    const limit = Number(button.value);
-    const different = rows.filter((r) => r.a > r.n !== passes(r, limit));
-    differencesByLimit.set(limit, different);
-    button.lastElementChild.textContent = different.length + "건";
-  }
+  compareThresholds();
   index = 0;
   byId("source").textContent = source;
   const start = rows[0].date.slice(0, 16).replace("T", " ");
@@ -429,14 +448,16 @@ function restoreBookmark() {
   const params = new URLSearchParams(location.hash.slice(1));
   const target = rows.findIndex((r) => String(r.id) === params.get("division"));
   const limit = params.get("limit");
+  const baseline = params.get("base") ?? "";
   const budget = params.get("budget") ?? "";
   const direction = params.get("outcome") ?? "0";
   const button = Array.from(outcomeButtons).find((b) => b.value === direction);
   if (
     target < 0 ||
     !button ||
+    !Array.from(base.options).some((o) => o.value === baseline) ||
     !Array.from(byId("budget").options).some((o) => o.value === budget) ||
-    ["division", "limit", "budget", "outcome"].some(
+    ["division", "limit", "budget", "outcome", "base"].some(
       (k) => params.getAll(k).length > 1,
     ) ||
     !Array.from(byId("limit").options).some((o) => o.value === limit)
@@ -445,6 +466,8 @@ function restoreBookmark() {
       "저장본에 없는 안건 또는 잘못된 기준입니다.";
     return;
   }
+  base.value = baseline;
+  compareThresholds();
   byId("limit").value = limit;
   byId("budget").value = budget;
   outcome = Number(direction);
@@ -465,6 +488,7 @@ byId("pin").onclick = () => {
     limit: byId("limit").value,
   });
   if (byId("budget").value) params.set("budget", byId("budget").value);
+  if (base.value) params.set("base", base.value);
   if (outcome) params.set("outcome", String(outcome));
   window.history.replaceState(null, "", "#" + params);
   restoreBookmark();
