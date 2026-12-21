@@ -125,6 +125,28 @@ function draw() {
     count + "표" + (row.total + count > 650 ? " (한도 초과)" : "");
   byId("addHalf").textContent = added(addHalf);
   byId("addLimit").textContent = added(addLimit);
+  const margins = byId("margins");
+  if (margins.dataset.limit !== String(limit)) {
+    const ranked = rows
+      .map((r) => ({
+        row: r,
+        delta: reversal(r.a, cutoffs(r.total, limit)[1]),
+      }))
+      .sort(
+        (x, y) => Math.abs(x.delta) - Math.abs(y.delta) || x.row.id - y.row.id,
+      );
+    margins.replaceChildren(
+      ...ranked.map(({ row: r, delta }) => {
+        const direction = delta > 0 ? "반대 → 찬성" : "찬성 → 반대";
+        return new Option(
+          `${Math.abs(delta)}표 · ${direction} · ID ${r.id} · ${r.title}`,
+          String(r.id),
+        );
+      }),
+    );
+    margins.dataset.limit = String(limit);
+  }
+  margins.value = String(row.id);
   const differences = byId("differences");
   const matches = differencesByLimit.get(limit);
   const changed = matches.length;
@@ -183,6 +205,7 @@ function load(data, source) {
   byId("bookmark").hidden = data !== savedVotes;
   byId("audit").hidden = true;
   rows = fresh;
+  delete byId("margins").dataset.limit;
   differencesByLimit = new Map();
   for (const button of thresholdButtons) {
     const limit = Number(button.value);
@@ -217,7 +240,7 @@ byId("saved").onclick = () => {
 };
 byId("prev").onclick = () => jump(index - 1);
 byId("next").onclick = () => jump(index + 1);
-byId("differences").onchange = (event) => {
+byId("margins").onchange = byId("differences").onchange = (event) => {
   const target = rows.findIndex((r) => r.id === Number(event.target.value));
   if (target >= 0) jump(target);
   else draw();
