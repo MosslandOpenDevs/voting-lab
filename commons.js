@@ -179,6 +179,39 @@ function showRecovery(limit) {
           : "")
       : " · 판정 비교 불가");
 }
+const slider = byId("moveVotes");
+function showTrial(row, half) {
+  const delta = reversal(row.a, half);
+  const minimum = Math.abs(delta);
+  const direction = delta > 0 ? "반대 → 찬성" : "찬성 → 반대";
+  byId("trialTitle").textContent = `ID ${row.id} · 과반 반전 실험`;
+  function plot(label, bar, name, a) {
+    const n = row.total - a;
+    const result = a === n ? "동률 · 과반 미달" : a > n ? "가결" : "부결";
+    byId(label).textContent =
+      `${name} · 찬성 ${a} / 반대 ${n} · ${Math.abs(a - n)}표 차 · ${result}`;
+    byId(bar).style.setProperty("--yes", (100 * a) / row.total + "%");
+  }
+  function update(count) {
+    slider.value = count;
+    plot("trialVotes", "trialBar", "가정", row.a + Math.sign(delta) * count);
+    byId("moveLabel").textContent = `${direction} · ${count}표 이동`;
+    byId("undoMove").disabled = count === 0;
+  }
+  plot("originalVotes", "originalBar", "원본", row.a);
+  slider.max = delta > 0 ? row.n : row.a;
+  slider.oninput = () => {
+    stop();
+    update(slider.valueAsNumber);
+  };
+  byId("toFlip").textContent = `최소 ${minimum}표 이동`;
+  byId("toFlip").onclick = () => {
+    stop();
+    update(minimum);
+  };
+  byId("undoMove").onclick = () => update(0);
+  update(0);
+}
 function draw() {
   const row = rows[index],
     limit = Number(byId("limit").value);
@@ -209,6 +242,7 @@ function draw() {
     row.a === row.n ? "동률 · 과반 미달" : switchHalf ? "부결" : "가결";
   byId("decision").textContent = passes(row, limit) ? "가결" : "부결";
   const [half, selected] = cutoffs(row.total, limit);
+  showTrial(row, half);
   showReversal("flipHalf", row, half);
   showReversal("flipLimit", row, selected);
   byId("threshold").textContent = limit + "% 이상";
@@ -370,6 +404,12 @@ function compareSaved(records) {
       if (wasPassing !== nowPassing) thresholdChanges++;
       const detail = document.createElement("div");
       detail.textContent = `과반 ${movement(wasMajority, a > n)} · ${limit}% ${movement(wasPassing, nowPassing)}`;
+      const tiedBefore = old.AyeCount === old.NoCount;
+      const tiedAfter = a === n;
+      if (tiedBefore || tiedAfter) {
+        const boundary = (tied) => (tied ? "동률" : "비동률");
+        detail.textContent += ` · 찬반 ${boundary(tiedBefore)} → ${boundary(tiedAfter)}`;
+      }
       const comparison = document.createElement("div");
       comparison.textContent = `${limit}% 반전 최소 이동 · 저장본 ${switchMargin(before)} / 조회본 ${switchMargin(after)}`;
       entry.append(detail, comparison);

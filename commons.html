@@ -286,6 +286,61 @@
       color: #16354a;
       word-break: keep-all;
     }
+    #trial {
+      margin: 18px 0;
+      padding: 14px;
+      background: #f1f6f6;
+      border-top: 3px solid #143950;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      word-break: keep-all;
+    }
+    #trialVotes,
+    #originalVotes,
+    #trial p {
+      text-wrap: balance;
+    }
+    .splitVote {
+      height: 14px;
+      margin: 5px 0 12px;
+      background: linear-gradient(
+        to right,
+        #087566 var(--yes),
+        #ad502d var(--yes)
+      );
+      position: relative;
+    }
+    .splitVote::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      height: 100%;
+      border-left: 2px solid white;
+      box-shadow: -1px 0 #143950;
+    }
+    #moveVotes {
+      width: 100%;
+      margin: 0;
+      height: 34px;
+      accent-color: #143950;
+      cursor: pointer;
+    }
+    #trialActions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    #trialActions button {
+      flex: auto;
+      font-size: 14px;
+    }
+    #toFlip {
+      background: #143950;
+      color: white;
+    }
+    #trial p {
+      margin-bottom: 0;
+    }
   </style>
   <header>
     MOSSLAND / VOTING LAB <a href="index.html">합성 순위 실험 ↗</a>
@@ -399,6 +454,23 @@
       ><small id="flipLimitAfter"></small>
     </div>
   </section>
+  <div id="trial">
+    <strong id="trialTitle"></strong>
+    <div id="originalVotes"></div>
+    <div class="splitVote" id="originalBar"></div>
+    <div id="trialVotes" role="status"></div>
+    <div class="splitVote" id="trialBar"></div>
+    <label for="moveVotes" id="moveLabel"></label>
+    <input type="range" id="moveVotes" min="0" step="1" value="0" />
+    <div id="trialActions">
+      <button id="toFlip"></button>
+      <button id="undoMove">원상복귀</button>
+    </div>
+    <p>
+      모의 과반 · 세로선 50% · 동률은 과반 미달<br />찬반 간 이동만 가정 ·
+      기권·불참 제외 · 실제 의장 결정 미반영
+    </p>
+  </div>
   <table>
     <caption>
       가결에 필요한 최소 찬성표 변화
