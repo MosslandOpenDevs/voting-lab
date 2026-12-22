@@ -83,6 +83,41 @@ const assert = require("node:assert/strict");
       await p.innerText("#flipHalfAfter"),
       "찬성 218 · 반대 218 → 동률 · 부결",
     );
+    for (const width of [360, 768, 1200]) {
+      await p.setViewportSize({ width, height: 1000 });
+      assert.match(
+        await p.innerText("#originalVotes"),
+        /324 .*112 · 212표 차 · 가결/,
+      );
+      await p.click("#toFlip");
+      assert.equal(await p.inputValue("#moveVotes"), "106");
+      assert.match(
+        await p.innerText("#trialVotes"),
+        /218 .*218 · 0표 차 · 동률 · 과반 미달/,
+      );
+      assert.ok(
+        await p.evaluate(
+          () =>
+            document.documentElement.scrollWidth <= innerWidth &&
+            document.querySelector("#trial").scrollWidth <=
+              document.querySelector("#trial").clientWidth,
+        ),
+      );
+      await p
+        .locator("#trial")
+        .screenshot({ path: "output/trial-" + width + ".png" });
+      await p.press("#moveVotes", "ArrowLeft");
+      assert.match(await p.innerText("#trialVotes"), /2표 차 · 가결/);
+      await p.press("#moveVotes", "ArrowRight");
+      await p.press("#moveVotes", "ArrowRight");
+      assert.match(await p.innerText("#trialVotes"), /2표 차 · 부결/);
+      await p.click("#undoMove");
+      assert.equal(await p.inputValue("#moveVotes"), "0");
+      assert.match(
+        await p.innerText("#trialVotes"),
+        /324 .*112 · 212표 차 · 가결/,
+      );
+    }
     assert.equal(await p.innerText("#flipLimit"), "반대 → 찬성 25표");
     assert.equal(await p.innerText("#switchLimit"), "25표");
     assert.equal(await p.innerText("#addLimit"), "124표");
@@ -280,6 +315,10 @@ const assert = require("node:assert/strict");
     assert.ok(await p.isDisabled("#differences"));
     assert.ok(await p.isHidden("#bookmark"));
     assert.match(await p.innerText("#majority"), /동률/);
+    await p.click("#toFlip");
+    assert.equal(await p.inputValue("#moveVotes"), "1");
+    assert.match(await p.innerText("#trialVotes"), /6 .*4 · 2표 차 · 가결/);
+    assert.match(await p.innerText("#originalVotes"), /동률/);
     assert.equal(await p.innerText("#flipHalfAfter"), "찬성 6 · 반대 4 → 가결");
     assert.deepEqual(await p.locator("tbody td").allTextContents(), [
       "1표",
