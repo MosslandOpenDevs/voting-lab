@@ -180,11 +180,21 @@ function showRecovery(limit) {
       : " · 판정 비교 불가");
 }
 const slider = byId("moveVotes");
-function showTrial(row, half) {
-  const delta = reversal(row.a, half);
-  const minimum = Math.abs(delta);
-  const direction = delta > 0 ? "반대 → 찬성" : "찬성 → 반대";
-  byId("trialTitle").textContent = `ID ${row.id} · 과반 반전 실험`;
+let trialRow;
+function showTrial(row, half, selected, limit) {
+  const retained = trialRow === row ? slider.valueAsNumber : 0;
+  trialRow = row;
+  byId("trialTitle").textContent =
+    `ID ${row.id} · 과반 / ${limit}% 반전 실험 · 총 ${row.total}표`;
+  const percent = (votes) => (100 * votes) / row.total + "%";
+  const zone = byId("zone");
+  // Each integer tally occupies the interval halfway to its neighbours.
+  zone.firstElementChild.style.left = percent(half - 0.5);
+  zone.firstElementChild.style.width = percent(selected - half);
+  byId("boundary").textContent =
+    half === selected
+      ? "판정 차이 없음 · 찬성 " + half + "표부터 모두 가결"
+      : `판정 불일치 · 찬성 ${half}~${selected - 1}표 (과반만 가결)`;
   function plot(label, bar, name, a) {
     const n = row.total - a;
     const result = a === n ? "동률 · 과반 미달" : a > n ? "가결" : "부결";
@@ -194,23 +204,47 @@ function showTrial(row, half) {
   }
   function update(count) {
     slider.value = count;
-    plot("trialVotes", "trialBar", "가정", row.a + Math.sign(delta) * count);
-    byId("moveLabel").textContent = `${direction} · ${count}표 이동`;
+    const a = row.a + count;
+    plot("trialVotes", "trialBar", "가정", a);
+    zone.lastElementChild.style.left = percent(a);
+    const movement =
+      count === 0
+        ? "원본 · 이동 없음"
+        : (count > 0 ? "반대 → 찬성" : "찬성 → 반대") +
+          " · " +
+          Math.abs(count) +
+          "표 이동";
+    byId("moveLabel").textContent = movement;
+    slider.setAttribute("aria-valuetext", movement);
+    const compare = (name, cutoff) => {
+      const vote = (x) => (x >= cutoff ? "가결" : "부결");
+      return `${name} (찬성 ${cutoff}표부터) · ${vote(row.a)} → ${vote(a)}`;
+    };
+    byId("verdict").textContent =
+      compare("과반", half) + "\n" + compare(limit + "%", selected);
     byId("undoMove").disabled = count === 0;
   }
   plot("originalVotes", "originalBar", "원본", row.a);
-  slider.max = delta > 0 ? row.n : row.a;
+  slider.min = -row.a;
+  slider.max = row.n;
   slider.oninput = () => {
     stop();
     update(slider.valueAsNumber);
   };
-  byId("toFlip").textContent = `최소 ${minimum}표 이동`;
-  byId("toFlip").onclick = () => {
-    stop();
-    update(minimum);
-  };
+  for (const [id, name, cutoff] of [
+    ["toFlip", "과반", half],
+    ["toLimit", limit + "%", selected],
+  ]) {
+    const delta = reversal(row.a, cutoff);
+    byId(id).textContent =
+      name + " 반전 · 찬성 " + (delta > 0 ? "+" : "") + delta + "표";
+    byId(id).onclick = () => {
+      stop();
+      update(delta);
+    };
+  }
   byId("undoMove").onclick = () => update(0);
-  update(0);
+  update(retained);
 }
 function draw() {
   const row = rows[index],
@@ -242,7 +276,7 @@ function draw() {
     row.a === row.n ? "동률 · 과반 미달" : switchHalf ? "부결" : "가결";
   byId("decision").textContent = passes(row, limit) ? "가결" : "부결";
   const [half, selected] = cutoffs(row.total, limit);
-  showTrial(row, half);
+  showTrial(row, half, selected, limit);
   showReversal("flipHalf", row, half);
   showReversal("flipLimit", row, selected);
   byId("threshold").textContent = limit + "% 이상";

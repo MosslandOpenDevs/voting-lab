@@ -318,6 +318,38 @@
       border-left: 2px solid white;
       box-shadow: -1px 0 #143950;
     }
+    #zone {
+      position: relative;
+      height: 10px;
+      background: #c5d2d6;
+      margin: 12px 8px 0;
+    }
+    #zone span {
+      position: absolute;
+      height: 100%;
+      background: #edaf38;
+    }
+    #zone i {
+      position: absolute;
+      width: 2px;
+      height: 18px;
+      top: -4px;
+      background: #143950;
+      transform: translateX(-50%);
+    }
+    #boundary {
+      border-left: 5px solid #edaf38;
+      padding-left: 8px;
+      margin: 8px 0;
+    }
+    #verdict {
+      font-weight: 700;
+      white-space: pre-line;
+      margin-bottom: 8px;
+    }
+    #trialActions button {
+      white-space: nowrap;
+    }
     #moveVotes {
       width: 100%;
       margin: 0;
@@ -460,14 +492,18 @@
     <div class="splitVote" id="originalBar"></div>
     <div id="trialVotes" role="status"></div>
     <div class="splitVote" id="trialBar"></div>
+    <div id="verdict" role="status"></div>
+    <div id="boundary"></div>
     <label for="moveVotes" id="moveLabel"></label>
+    <div id="zone" aria-hidden="true"><span></span><i></i></div>
     <input type="range" id="moveVotes" min="0" step="1" value="0" />
     <div id="trialActions">
       <button id="toFlip"></button>
+      <button id="toLimit"></button>
       <button id="undoMove">원상복귀</button>
     </div>
     <p>
-      모의 과반 · 세로선 50% · 동률은 과반 미달<br />찬반 간 이동만 가정 ·
+      모의 판정 · 세로선 50% · 동률은 과반 미달<br />찬반 간 이동만 가정 ·
       기권·불참 제외 · 실제 의장 결정 미반영
     </p>
   </div>
