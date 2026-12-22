@@ -83,6 +83,7 @@ const assert = require("node:assert/strict");
       await p.innerText("#flipHalfAfter"),
       "찬성 218 · 반대 218 → 동률 · 부결",
     );
+    const original = await p.evaluate(() => JSON.stringify([rows, savedVotes]));
     for (const width of [360, 768, 1200]) {
       await p.setViewportSize({ width, height: 1000 });
       assert.match(
@@ -90,7 +91,7 @@ const assert = require("node:assert/strict");
         /324 .*112 · 212표 차 · 가결/,
       );
       await p.click("#toFlip");
-      assert.equal(await p.inputValue("#moveVotes"), "106");
+      assert.equal(await p.inputValue("#moveVotes"), "-106");
       assert.match(
         await p.innerText("#trialVotes"),
         /218 .*218 · 0표 차 · 동률 · 과반 미달/,
@@ -106,11 +107,29 @@ const assert = require("node:assert/strict");
       await p
         .locator("#trial")
         .screenshot({ path: "output/trial-" + width + ".png" });
-      await p.press("#moveVotes", "ArrowLeft");
+      assert.match(await p.innerText("#verdict"), /과반 .*가결 → 부결/);
+      assert.match(await p.innerText("#boundary"), /219~348/);
+      assert.match(await p.innerText("#moveLabel"), /찬성 → 반대/);
+      await p.press("#moveVotes", "ArrowRight");
       assert.match(await p.innerText("#trialVotes"), /2표 차 · 가결/);
-      await p.press("#moveVotes", "ArrowRight");
-      await p.press("#moveVotes", "ArrowRight");
+      await p.press("#moveVotes", "ArrowLeft");
+      await p.press("#moveVotes", "ArrowLeft");
       assert.match(await p.innerText("#trialVotes"), /2표 차 · 부결/);
+      await p.click("#toLimit");
+      assert.equal(await p.inputValue("#moveVotes"), "25");
+      assert.match(await p.innerText("#moveLabel"), /반대 → 찬성/);
+      assert.match(await p.innerText("#trialVotes"), /349 .*87 /);
+      assert.match(await p.innerText("#verdict"), /80% .*부결 → 가결/);
+      await p.press("#moveVotes", "ArrowLeft");
+      assert.match(await p.innerText("#verdict"), /80% .*부결 → 부결/);
+      await p.selectOption("#limit", "75");
+      assert.equal(await p.inputValue("#moveVotes"), "24");
+      assert.match(await p.innerText("#verdict"), /75% .*부결 → 가결/);
+      await p.selectOption("#limit", "80");
+      assert.equal(
+        await p.evaluate(() => JSON.stringify([rows, savedVotes])),
+        original,
+      );
       await p.click("#undoMove");
       assert.equal(await p.inputValue("#moveVotes"), "0");
       assert.match(
@@ -319,6 +338,18 @@ const assert = require("node:assert/strict");
     assert.equal(await p.inputValue("#moveVotes"), "1");
     assert.match(await p.innerText("#trialVotes"), /6 .*4 · 2표 차 · 가결/);
     assert.match(await p.innerText("#originalVotes"), /동률/);
+    await p.click("#toLimit");
+    assert.match(await p.innerText("#trialVotes"), /8 .*2 /);
+    await p.evaluate(() =>
+      load([{ ...savedVotes[0], AyeCount: 1, NoCount: 0 }], "경계"),
+    );
+    assert.equal(await p.inputValue("#moveVotes"), "0");
+    assert.match(await p.innerText("#boundary"), /판정 차이 없음/);
+    await p.click("#toLimit");
+    assert.match(await p.innerText("#trialVotes"), /0 .*1 /);
+    await p.evaluate(() =>
+      load([{ ...savedVotes[0], AyeCount: 5, NoCount: 5 }], "합성 동률"),
+    );
     assert.equal(await p.innerText("#flipHalfAfter"), "찬성 6 · 반대 4 → 가결");
     assert.deepEqual(await p.locator("tbody td").allTextContents(), [
       "1표",
