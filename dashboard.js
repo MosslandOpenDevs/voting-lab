@@ -136,6 +136,10 @@ function render() {
   }
   update();
 }
+function showInvalidResult() {
+  el("insight").textContent = "";
+  el("bars").textContent = el("error").textContent;
+}
 function update() {
   el("bars").replaceChildren();
   el("insight").textContent = "";
@@ -153,7 +157,7 @@ function update() {
       "잔액 1~20,000, 상한 1~10¹⁵, 정족수 0~100의 정수를 입력하세요.",
       "Use integer balances 1–20,000, cap 1–10¹⁵ and quorum 0–100.",
     );
-    return;
+    return showInvalidResult();
   }
   let results;
   try {
@@ -168,7 +172,7 @@ function update() {
       "연쇄·순환 위임은 지원하지 않습니다. 직접 투표하는 계정에 위임하세요.",
       "Delegate only to a self-voting account. Chains and cycles are unsupported.",
     );
-    return;
+    return showInvalidResult();
   }
   const share = (r) => (r.total ? r.largest.toFixed(1) + "%" : "—");
   el("insight").textContent =
