@@ -1,5 +1,11 @@
 # Mossland Voting Lab
 
+<!-- opendevs-badges:start -->
+[![Voting Lab checks](https://github.com/MosslandOpenDevs/voting-lab/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/MosslandOpenDevs/voting-lab/actions/workflows/test.yml?query=branch%3Amain)
+[![Website: voting-lab](https://img.shields.io/badge/Website-voting--lab-2563eb?style=flat)](https://mosslandopendevs.github.io/voting-lab/)
+[![License (code): MIT](https://img.shields.io/badge/License%20%28code%29-MIT-64748b?style=flat)](https://github.com/MosslandOpenDevs/voting-lab/blob/main/LICENSE)
+<!-- opendevs-badges:end -->
+
 [English](README.md) · [기여 안내](CONTRIBUTING.md) · [MIT 라이선스](LICENSE)
 
 [**투표 방식 비교하기**](https://mosslandopendevs.github.io/voting-lab/) · [DAO 의결권 실험](https://mosslandopendevs.github.io/voting-lab/dao.html)
