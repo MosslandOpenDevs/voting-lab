@@ -622,14 +622,18 @@ function restoreBookmark() {
   const limit = params.get("limit");
   const baseline = params.get("base") ?? "";
   const budget = params.get("budget") ?? "";
+  const move = params.get("move") ?? "0";
   const direction = params.get("outcome") ?? "0";
   const button = Array.from(outcomeButtons).find((b) => b.value === direction);
   if (
     target < 0 ||
+    !/^(0|-?[1-9]\d{0,2})$/.test(move) ||
+    Number(move) < -rows[target].a ||
+    Number(move) > rows[target].n ||
     !button ||
     !Array.from(base.options).some((o) => o.value === baseline) ||
     !Array.from(byId("budget").options).some((o) => o.value === budget) ||
-    ["division", "limit", "budget", "outcome", "base"].some(
+    ["division", "limit", "budget", "outcome", "base", "move"].some(
       (k) => params.getAll(k).length > 1,
     ) ||
     !Array.from(byId("limit").options).some((o) => o.value === limit)
@@ -644,8 +648,11 @@ function restoreBookmark() {
   byId("budget").value = budget;
   outcome = Number(direction);
   jump(target);
+  slider.value = move;
+  slider.oninput();
   byId("pinStatus").textContent = [
     "새로고침 시 ID " + rows[target].id,
+    byId("moveLabel").textContent,
     limit + "%",
     budget && byId("budget").selectedOptions[0].textContent,
     outcome && button.firstChild.textContent.trim(),
@@ -662,6 +669,7 @@ byId("pin").onclick = () => {
   if (byId("budget").value) params.set("budget", byId("budget").value);
   if (base.value) params.set("base", base.value);
   if (outcome) params.set("outcome", String(outcome));
+  if (slider.valueAsNumber) params.set("move", slider.value);
   window.history.replaceState(null, "", "#" + params);
   restoreBookmark();
 };
