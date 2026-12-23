@@ -1,5 +1,11 @@
 # Mossland Voting Lab
 
+<!-- opendevs-badges:start -->
+[![Voting Lab checks](https://github.com/MosslandOpenDevs/voting-lab/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/MosslandOpenDevs/voting-lab/actions/workflows/test.yml?query=branch%3Amain)
+[![Website: voting-lab](https://img.shields.io/badge/Website-voting--lab-2563eb?style=flat)](https://mosslandopendevs.github.io/voting-lab/)
+[![License (code): MIT](https://img.shields.io/badge/License%20%28code%29-MIT-64748b?style=flat)](https://github.com/MosslandOpenDevs/voting-lab/blob/main/LICENSE)
+<!-- opendevs-badges:end -->
+
 [English](README.md) · [기여 안내](CONTRIBUTING.md) · [MIT 라이선스](LICENSE)
 
 [**투표 방식 비교하기**](https://mosslandopendevs.github.io/voting-lab/) · [DAO 의결권 실험](https://mosslandopendevs.github.io/voting-lab/dao.html)
@@ -83,3 +89,5 @@ Contains Parliamentary information licensed under the [Open Parliament Licence v
 ---
 
 작성 방식: **AI 보조 · 사람 검토** · [AI 생성 콘텐츠 표시 정책 v1.0](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)
+
+> 초안 PR 변경분 (2026년 12월 배지 블록): **AI 보조 · 발행 전 사람 검토 예정** (사람 검토 완료 후 병합 전에 이 임시 초안 안내를 제거합니다).
