@@ -112,5 +112,3 @@ Contains Parliamentary information licensed under the [Open Parliament Licence v
 ---
 
 Authoring: **AI-assisted · human-reviewed** · [AI-Generated Content Labelling Policy v1.0](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)
-
-> Draft PR update (December 2026 badge block): **AI-assisted · human review pending before publication** (remove this temporary draft notice after human review and before merge).

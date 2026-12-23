@@ -89,5 +89,3 @@ Contains Parliamentary information licensed under the [Open Parliament Licence v
 ---
 
 작성 방식: **AI 보조 · 사람 검토** · [AI 생성 콘텐츠 표시 정책 v1.0](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)
-
-> 초안 PR 변경분 (2026년 12월 배지 블록): **AI 보조 · 발행 전 사람 검토 예정** (사람 검토 완료 후 병합 전에 이 임시 초안 안내를 제거합니다).
