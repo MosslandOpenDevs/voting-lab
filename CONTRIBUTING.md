@@ -13,17 +13,17 @@ npx playwright-core install chromium
 BROWSER_CHANNEL=chromium npm run test:ui
 ```
 
-The browser check defaults to installed Chrome when BROWSER_CHANNEL is unset. It covers both JSON downloads, vote movement, A4 layout, 320px screens, language switching and reduced motion. GitHub Actions runs both test suites on pushes and pull requests.
+The browser check defaults to installed Chrome when BROWSER_CHANNEL is unset. It covers rules, editing, shared links, JSON downloads, A4 layout, 320px screens, three languages and reduced motion. GitHub Actions runs both test suites on pushes and pull requests.
 
 ## Media
 
-Install FFmpeg with libx264 and a Korean font. Run **BROWSER_CHANNEL=chromium npm run render**. The renderer tests the interface and writes demo.png, short.mp4 (18 seconds, silent), preview.gif and overview.gif under output/. Font metrics can vary by platform. Review the English animation before copying output/overview.gif to overview.gif for the README. Keep all other generated files local.
+Install FFmpeg. Run **BROWSER_CHANNEL=chromium npm run render**. The renderer writes the README pictures under output/. Font metrics can vary by platform. Review the files before copying them to the repository root, and keep everything else in output/ local.
 
 ## Making changes
 
 - Keep the ranking order and JSON examples consistent across the two guides.
 - For a rule change, document tie handling and add an independent calculation to test.cjs.
-- For interface changes, check Korean and English labels, keyboard controls and the print layout.
+- For interface changes, check Korean, English and Japanese labels, keyboard controls and the print layout.
 - Describe the behavior change and tests in the pull request.
 
 ## 한국어

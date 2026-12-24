@@ -11,9 +11,8 @@ const { pathToFileURL } = require("node:url");
     });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto(pathToFileURL(process.cwd() + "/index.html").href);
-    await page.click("#language");
-    await page.click("#dao");
+    await page.goto(pathToFileURL(process.cwd() + "/index.html").href + "#en");
+    await page.click('#pages [href^="dao.html"]');
     const results = () => page.locator("#bars b").allTextContents();
     assert.deepEqual(await results(), [
       "B leads",

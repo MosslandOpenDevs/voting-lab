@@ -8,11 +8,11 @@
 
 [한국어 안내](README.ko.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
-[**Compare voting rules**](https://mosslandopendevs.github.io/voting-lab/#en) · [DAO simulator](https://mosslandopendevs.github.io/voting-lab/dao.html#en)
+[**Count one set of ballots five ways**](https://mosslandopendevs.github.io/voting-lab/#en) · [DAO simulator](https://mosslandopendevs.github.io/voting-lab/dao.html#en)
 
-Nine voters keep the same rankings. A wins the first count 4–3–2. Trace the two votes for C to see why B wins the runoff 5–4.
+Nine voters keep the same rankings. A has the most first choices, B wins a runoff, and C wins on rank points and in one-on-one contests. Change the ballots, trace each count and share the exact case by link.
 
-![Ranked ballots and first-choice counts for nine voters](ranked-en.png)
+![The same nine ballots counted under five rules, electing A, B, B, C and C](ranked-en.png)
 
 **How much influence should a large holder have?** Compare token voting with equal accounts, square-root weights and a cap. Then switch to ranked ballots to see what happens when the counting rule changes.
 
@@ -40,62 +40,54 @@ The lab models hypothetical rules. It does not execute transactions, authenticat
 
 ## Ranked ballot experiment
 
-**Nine voters keep their rankings. A wins by plurality. B wins the runoff.**
+![The runoff moves both votes for C to B. Rank points and one-on-one contests favor C.](overview.gif)
 
-Mossland Voting Lab helps DAOs and open-source communities compare decision rules before adopting them. Change the number of voters behind each ranking, trace every ballot and print a comparison for a governance proposal.
+The first screen counts the same ballots under five rules at once. The opening example is synthetic: four voters rank A › C › B, three B › C › A and two C › B › A.
 
-![Synthetic election with four votes for A, three for B and two for C. Both orange votes move to B in the runoff.](overview.gif)
+| Rule | How it counts | A | B | C | Winner |
+|---|---|---:|---:|---:|---|
+| Most votes (plurality) | First choices only | 4 | 3 | 2 | A |
+| Runoff | The top two go to a second count | 4 | 5 | Out | B |
+| Instant runoff | The last candidate drops out each round | 4 | 5 | Out | B |
+| Rank points (Borda) | 2 for a first place, 1 for a second | 8 | 8 | 11 | C |
+| One on one (Condorcet) | Contests won against every rival | 0 | 1 | 2 | C |
 
-## Try it offline
+1. Press a rule. Each dot is one ballot in the color of its first choice, and the dots of an eliminated candidate move to their next choice.
+2. Add or remove votes with − and +, or press a ranking to change its order. Letters left out stay blank. A rule whose winner changes shows the old and the new winner.
+3. **Copy link** keeps the exact ballots, for example `#votes=4ACB.3BCA.2C&rule=irv`: a number of votes followed by a ranking, for up to five candidates (A–E) and 99 votes. **Save as JSON** and **Print comparison** keep the result.
 
-Download or clone the repository and open **index.html** in a browser. Select **English** or append **#en** to the local URL. No server, wallet or sign-in is needed.
+The other examples show 55 ballots with five different winners, a majority that loses on points, three candidates who beat each other in a circle, a three-way tie, and blanks that change the result. The pages work in English, Korean and Japanese, offline and without a build step. `#en`, `#ko` or `#ja` at the end of the address selects a language.
 
-1. Select **Trace votes**. Each dot keeps the color of its first choice.
-2. Try **Same winner**. Move one voter from A › B › C to C › B › A to reverse the outcome again.
-3. Select a rule and **Export JSON**, or **Print comparison** to keep both rounds.
+## Assumptions
 
-## A funding decision
+- **Ties** are settled in the order A, B, C, D, E, including who drops out. The page marks every rule in which another order could elect somebody else and names who that would be.
+- **Blanks.** A ranked candidate counts as preferred to one left blank. Two blanks express no preference between them. A blank earns no points. Once every ranked candidate is out, the ballot leaves the count.
+- **One on one** elects nobody if no candidate beats every other one. The page says whether a circle or a draw is the reason.
+- Turnout is fixed and everyone has one vote. Token weights, delegation, strategic voting and changes of mind are not modeled. The page collects no votes and does not say which rule is fairer.
 
-Imagine a DAO choosing one of three grant programs. Four members rank tools (A) above documentation (B) and events (C). Three rank B › C › A. Two rank C › B › A. These ballots are synthetic.
+## Reproduce the results
 
-| Rule | A | B | C | Winner |
-|---|---:|---:|---:|---|
-| Plurality | 4 | 3 | 2 | A |
-| Top-two runoff | 4 | 5 | Eliminated | B |
-
-Plurality counts first choices. The runoff always keeps the two leaders and credits each ballot to the higher-ranked finalist. Both voters who ranked events first prefer documentation to tools. That explains the two orange dots.
-
-**Assumptions.** Ties favor A, then B, then C, including qualification for the runoff. This convention can decide the winner. We assume fixed turnout, complete rankings and one vote per member. No token weights, delegation, strategic voting or changes of mind are modeled. The lab does not collect real votes or establish which rule is fairer.
-
-## Reproduce the result
-
-The standalone [counting module](voting.js) takes six nonnegative integer frequencies in ABC, BCA, CBA, ACB, BAC, CAB order. The total must be 1–99.
+The standalone [counting module](voting.js) runs without the page.
 
 ```js
-const { count, smallest } = require("./voting.js");
-const profile = smallest(); // [4, 3, 2, 0, 0, 0]
-console.log(count(profile, "runoff"));
+const { countElection, parseBallots } = require("./voting.js");
+const election = {
+  candidates: "ABC",
+  ballots: parseBallots("4ACB.3BCA.2CBA", "ABC"),
+};
+countElection(election, "borda").winner; // "C"
+// Also "plurality", "runoff", "irv" and "pairwise"
 ```
 
-Each export contains one object. Plurality returns one round.
+A saved result names the rule, the winner, the count of each round and the ballots.
 
 ```json
-{"rule":"plurality","winner":"A","rounds":[{"A":4,"B":3,"C":2}]}
+{"rule":"runoff","winner":"B","rounds":[{"A":4,"B":3,"C":2},{"A":4,"B":5}],"ballots":"4ACB.3BCA.2CBA"}
 ```
 
-The runoff includes both rounds.
+The earlier `count` function is unchanged. It takes six nonnegative integer frequencies in ABC, BCA, CBA, ACB, BAC, CAB order with a total of 1–99, and `smallest()` returns the smallest profile whose plurality and runoff winners differ: `[4, 3, 2, 0, 0, 0]`, or `[1, 1, 1, 0, 0, 0]` with `{ allowTies: true }`.
 
-```json
-{"rule":"runoff","winner":"B","rounds":[{"A":4,"B":3,"C":2},{"A":4,"B":5}]}
-```
-
-Run **npm test** with Node.js 22. The suite enumerates 5,004 anonymous profiles for 1–9 voters and checks both rules against separate formulas for each possible elimination. All rounds and winners agree. Nine is the smallest reversal when **all counts within each round are distinct**. The tests also check that every profile is unique and that the number for each electorate size matches the number of ways to distribute those voters across six rankings.
-
-## What changes when votes tie?
-
-Select **Three-way tie · 3** or call `smallest({ allowTies: true })`. One voter ranks A › B › C, one B › C › A and one C › B › A. All three options receive one first choice. Alphabetical priority gives A the plurality win and sends A and B to the runoff. The C ballot transfers to B, who wins 2–1.
-
-Three voters are enough for a reversal under this tie rule. Select **Smallest tie-free reversal · 9** to return to the example where no tie-break is needed.
+Run **npm test** with Node.js 22. The suite compares all five rules with results worked out by hand, including blanks, a circle, draws and ties, and with a second implementation on 4,000 generated elections. It also enumerates 5,004 anonymous profiles for 1–9 voters. Nine is the smallest number of voters for which plurality, a runoff and one-on-one contests elect three different candidates when **all counts within each round are distinct**.
 
 See [development instructions](CONTRIBUTING.md) for browser tests, rendering and tool licenses.
 

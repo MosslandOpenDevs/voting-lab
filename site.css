@@ -1,0 +1,245 @@
+/* Shared by the ranked ballot, DAO and Commons pages. */
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --ink: #19242c;
+  --muted: #53616a;
+  --line: #d2d8d9;
+  --edge: #97a4ad;
+  --soft: #f2f5f6;
+  --accent: #1c64ac;
+  --warn: #953c17;
+  --a: #205ca4;
+  --b: #007465;
+  --c: #b14a19;
+  --d: #7b3fa0;
+  --e: #7a6200;
+  --on: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11181d;
+    --ink: #e9eff2;
+    --muted: #a8b6bf;
+    --line: #2f3b43;
+    --edge: #5d6d77;
+    --soft: #1b262d;
+    --accent: #8abdf5;
+    --warn: #f3a072;
+    --a: #82b7f5;
+    --b: #56cdb6;
+    --c: #f3a072;
+    --d: #cfa0f0;
+    --e: #dcc25a;
+    --on: #11181d;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+:lang(ko) {
+  word-break: keep-all;
+}
+.site,
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+main {
+  padding-bottom: 48px;
+}
+.site {
+  display: flex;
+  align-items: center;
+  gap: 4px 24px;
+  padding-top: 12px;
+}
+.mast {
+  margin-right: auto;
+  font:
+    700 15px/44px ui-monospace,
+    Menlo,
+    monospace;
+  letter-spacing: 0.04em;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#pages {
+  display: flex;
+  gap: 24px;
+}
+#pages a {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 44px;
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+#pages a:hover {
+  color: var(--ink);
+}
+#pages a[aria-current] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+main::before {
+  content: "";
+  display: block;
+  border-top: 1px solid var(--line);
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+h1 {
+  font:
+    800 clamp(28px, 4vw, 44px)/1.2 system-ui,
+    sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin: 24px 0 8px;
+}
+h2 {
+  font-size: 18px;
+  line-height: 1.35;
+  margin: 0;
+}
+p {
+  margin: 0;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+select,
+.field {
+  min-height: 44px;
+  padding: 0 14px;
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+select {
+  appearance: none;
+  padding-right: 34px;
+  background: var(--bg)
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 8"><path d="m1.5 1.5 4.5 4.5 4.5-4.5" fill="none" stroke="%23808e97" stroke-width="2"/></svg>')
+    no-repeat right 12px center / 12px;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button:hover:not(:disabled),
+select:hover:not(:disabled) {
+  background-color: var(--soft);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.primary,
+.primary:hover:not(:disabled) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 14px;
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+}
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 759px) {
+  .site,
+  main {
+    padding-inline: 16px;
+  }
+  .site {
+    flex-wrap: wrap;
+    column-gap: 12px;
+    padding-top: 8px;
+  }
+  #pages {
+    order: 3;
+    width: 100%;
+    gap: 20px;
+  }
+  h1 {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 359px) {
+  .mast {
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+  #pages {
+    gap: 14px;
+  }
+  #pages a {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  .site select,
+  #pages {
+    display: none;
+  }
+}

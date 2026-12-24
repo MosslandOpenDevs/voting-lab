@@ -1,0 +1,467 @@
+/* Ranked ballots: winners under five rules, the count, and the ballots. */
+#dek {
+  margin-bottom: 20px;
+}
+#lab {
+  display: grid;
+  grid-template:
+    "rules editor" auto "counting editor" 1fr / minmax(0, 1fr)
+    352px;
+  column-gap: 40px;
+}
+#rules {
+  grid-area: rules;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: var(--bg);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+#rules button {
+  display: grid;
+  grid-template-rows: 22px 48px 22px;
+  gap: 6px;
+  align-items: center;
+  justify-items: center;
+  min-width: 0;
+  padding: 12px 4px;
+  border: 0;
+  border-radius: 0;
+  border-left: 1px solid var(--line);
+  background: none;
+  line-height: 1.25;
+}
+#rules button:first-child {
+  border-left: 0;
+}
+#rules button:hover {
+  background: var(--soft);
+}
+#rules button[aria-pressed="true"] {
+  background: var(--soft);
+  box-shadow: inset 0 -4px var(--ink);
+}
+#rules .token {
+  width: 48px;
+  font-size: 26px;
+}
+.score {
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.score.mark {
+  color: var(--warn);
+}
+.token {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--on);
+  font:
+    750 15px/1 system-ui,
+    sans-serif;
+}
+.token.none {
+  background: none;
+  border: 2px dashed var(--edge);
+  color: var(--muted);
+}
+#counting {
+  grid-area: counting;
+  padding-top: 20px;
+}
+#legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 48px;
+  color: var(--muted);
+  font-size: 14px;
+}
+#rounds {
+  display: flex;
+}
+#rounds button {
+  min-width: 46px;
+  padding: 0 8px;
+  margin-left: -1px;
+  border-radius: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+#rounds button[aria-pressed="true"] {
+  position: relative;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+#plot {
+  --row: 64px;
+  position: relative;
+  min-height: calc(var(--row) * var(--rows));
+}
+#plot.of4 {
+  --row: 56px;
+}
+#plot.of5 {
+  --row: 52px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  height: var(--row);
+  border-top: 1px solid var(--line);
+}
+.row > :first-child {
+  flex: none;
+  margin-right: 20px;
+}
+.row > .muted {
+  width: 28px;
+  margin-right: 20px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.row strong {
+  margin-left: auto;
+  padding-left: 12px;
+  font-size: 22px;
+}
+.row .gone {
+  color: var(--muted);
+  font-size: 15px;
+}
+.row.out .token,
+.row.out strong {
+  opacity: 0.45;
+}
+#plot i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--on);
+  font:
+    700 13px/1 system-ui,
+    sans-serif;
+  transition: transform 0.8s ease-in-out;
+}
+.bar {
+  flex: 1;
+  display: flex;
+  height: 28px;
+}
+.bar span {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--tint) var(--mix), var(--bg));
+  border-right: 1px solid var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+}
+.bar [style*="100%"] {
+  color: var(--on);
+}
+#plot table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+#plot thead {
+  height: 48px;
+  color: var(--muted);
+  font-size: 14px;
+}
+#plot thead th {
+  font-weight: 600;
+}
+#plot tbody tr {
+  height: var(--row);
+  border-top: 1px solid var(--line);
+}
+#plot table {
+  white-space: nowrap;
+}
+#plot td {
+  padding: 0;
+  text-align: center;
+}
+#plot thead :first-child {
+  width: 36px;
+}
+#plot tbody th {
+  padding: 0;
+  text-align: left;
+}
+#plot td strong {
+  font-size: 22px;
+}
+#plot thead th:last-child {
+  width: 48px;
+}
+#plot thead th:last-child,
+#plot td:last-child {
+  text-align: right;
+}
+.beats {
+  color: var(--tint);
+  font-weight: 750;
+}
+#why {
+  min-height: 4.65em;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+#editor {
+  grid-area: editor;
+  padding-left: 40px;
+  border-left: 1px solid var(--line);
+}
+#example {
+  width: 100%;
+  margin: 4px 0 12px;
+}
+#ballots {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+#ballots li {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+}
+.ranking {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.ranking .token {
+  width: 26px;
+}
+.ranking .token.none {
+  border-width: 1px;
+}
+.ranking svg {
+  width: 16px;
+  margin-left: 4px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+#ballots [data-step] {
+  width: 44px;
+  padding: 0;
+  font-size: 20px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#ballots [data-step="-1"] {
+  border-radius: 4px 0 0 4px;
+}
+#ballots [data-step="1"] {
+  border-radius: 0 4px 4px 0;
+}
+#ballots input {
+  width: 44px;
+  height: 44px;
+  margin: 0 -1px;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 0;
+  background: var(--bg);
+  text-align: center;
+  font-weight: 700;
+}
+#ballots input:focus {
+  position: relative;
+}
+#ballots .builder {
+  display: grid;
+  gap: 10px;
+  padding: 12px 0;
+}
+.letters {
+  display: flex;
+  gap: 8px;
+}
+.letters button {
+  width: 48px;
+  min-height: 48px;
+  padding: 0;
+}
+.letters button[aria-pressed="true"] {
+  opacity: 0.35;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#editor > .actions {
+  margin: 12px 0 8px;
+}
+#editor > .actions > * {
+  flex: 1;
+}
+#copy {
+  width: 100%;
+}
+#notice {
+  min-height: 1.55em;
+  margin-top: 8px;
+  color: var(--warn);
+}
+footer {
+  display: flex;
+  align-items: start;
+  gap: 16px 40px;
+  margin-top: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+#notes {
+  flex: 1;
+}
+#card {
+  display: none;
+}
+@media (max-width: 959px) {
+  #lab {
+    display: block;
+  }
+  #rules {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  #editor {
+    margin-top: 12px;
+    padding: 12px 0 0;
+    border-left: 0;
+    border-top: 2px solid var(--ink);
+  }
+  footer {
+    display: block;
+  }
+  footer .actions {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 599px) {
+  #dek {
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+  #rules button {
+    grid-template-rows: 34px 38px 18px;
+    gap: 4px;
+    padding: 6px 2px 8px;
+    font-size: 14px;
+  }
+  #rules .token {
+    width: 38px;
+    font-size: 21px;
+  }
+  #counting {
+    padding-top: 14px;
+  }
+  #plot {
+    --row: 52px;
+  }
+  #plot.of4,
+  #plot.of5 {
+    --row: 46px;
+  }
+  #plot.of5 td {
+    font-size: 14px;
+  }
+  footer .actions > * {
+    flex: 1;
+  }
+}
+@media (max-width: 359px) {
+  #method {
+    font-size: 16px;
+  }
+  #rules button,
+  .score,
+  #plot.of5 td {
+    font-size: 13px;
+    letter-spacing: -0.02em;
+  }
+  #plot thead :first-child,
+  #plot thead th:last-child {
+    width: 34px;
+  }
+  .ranking {
+    gap: 3px;
+  }
+  .ranking .token {
+    width: 24px;
+  }
+  .ranking svg {
+    width: 14px;
+    margin-left: 2px;
+  }
+}
+@media print {
+  #lab {
+    display: block;
+  }
+  #counting,
+  #editor select,
+  #editor .actions,
+  #ballots [data-step],
+  #ballots svg,
+  #copy,
+  footer .actions,
+  #dek {
+    display: none;
+  }
+  #editor {
+    padding: 0;
+    border: 0;
+  }
+  #ballots input {
+    border: 0;
+  }
+  #card {
+    display: table;
+    width: 100%;
+    margin-top: 24px;
+    border-collapse: collapse;
+    text-align: center;
+  }
+  #card th,
+  #card td {
+    padding: 8px 4px;
+    border-top: 1px solid var(--line);
+  }
+  #card th:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

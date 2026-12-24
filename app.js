@@ -1,301 +1,874 @@
-const $ = (id) => document.getElementById(id),
-  colors = ["var(--a, #ac99ff)", "var(--b, #67f2ce)", "var(--c, #ffab61)"],
-  abc = "ABC";
-let w = sample,
-  t = 0,
-  frame;
+const examples = {
+  three: "4ACB.3BCA.2CBA",
+  five: "18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA",
+  loop: "4ACB.3BAC.2CBA",
+  blank: "4ACB.3BCA.2C",
+  tie: "1ABC.1BCA.1CBA",
+  majority: "5ABC.3BCA.1CBA",
+  same: "4ABC.3BAC.2CAB",
+};
+const maxVotes = 99;
+let candidates, ballots, results, opening;
+let rule = "plurality",
+  round = 0,
+  timer;
 
-let layout;
-function renderHeadline(p, r) {
-  if (document.body.classList.contains("movie")) {
-    $("intro").innerHTML = tr(
-      "아무도 마음을<br>바꾸지 않았는데",
-      "Same preferences.",
-    );
-    $("headline").textContent =
-      p.winner === r.winner
-        ? tr("결과도 같을까요?", "Same winner.")
-        : tr("당선자가 바뀌었습니다.", "Different winners.");
-    return;
-  }
-  const [first, last] = r.rounds;
-  const tied = r.rounds.some(
-    (round) => new Set(Object.values(round)).size < Object.keys(round).length,
+const wording = () => ({
+  plurality: [
+    tr("최다 득표", "Most votes", "最多得票"),
+    tr(
+      "첫 번째 선택만 셉니다.",
+      "Only first choices count.",
+      "第1希望だけを数えます。",
+    ),
+  ],
+  runoff: [
+    tr("결선 투표", "Runoff", "決選投票"),
+    tr(
+      "상위 두 명만 남기고 다시 셉니다.",
+      "The top two go to a second count.",
+      "上位2人を残して数え直します。",
+    ),
+  ],
+  irv: [
+    tr("꼴찌 탈락", "Instant runoff", "最下位\u200b除外"),
+    tr(
+      "꼴찌를 한 명씩 빼며 다시 셉니다.",
+      "Each round drops the last one.",
+      "最下位を1人ずつ外して数えます。",
+    ),
+  ],
+  borda: [
+    tr("순위 점수", "Rank points", "順位点"),
+    tr(
+      "높은 순위일수록 점수를 더 줍니다.",
+      "Every place earns points.",
+      "順位が高いほど点が増えます。",
+    ),
+  ],
+  pairwise: [
+    tr("맞대결", "One on one", "一対一"),
+    tr(
+      "모든 상대를 일대일로 이겨야 합니다.",
+      "The winner must beat every rival.",
+      "全員に一対一で勝つのが条件です。",
+    ),
+  ],
+});
+const votes = (n) => tr(`${n}표`, n === 1 ? "1 vote" : `${n} votes`, `${n}票`);
+// A word joiner on each side keeps a score such as 5–4 on one line.
+const versus = (a, b) => `${a}\u2060–\u2060${b}`;
+const join = (names) =>
+  site.lang === "en"
+    ? new Intl.ListFormat("en").format(names)
+    : [...names].join(tr("·", "", "・"));
+const sum = (list) => list.reduce((a, b) => a + b, 0);
+const total = () => sum(ballots.map((b) => b.count));
+const winners = (list = methods.map((m) => results[m].winner)) => [
+  ...new Set(list.filter(Boolean)),
+];
+const token = (name, tag = "b") =>
+  `<${tag} class="token" style="--tint:var(--${name.toLowerCase()})">${name}</${tag}>`;
+
+// ---- State -----------------------------------------------------------------
+function evaluate() {
+  const election = { candidates, ballots };
+  results = Object.fromEntries(
+    methods.map((m) => [
+      m,
+      {
+        ...countElection(election, m),
+        possible: m === "pairwise" ? [] : possibleWinners(election, m),
+      },
+    ]),
   );
-  const votes = last[r.winner];
-  $("intro").textContent = tr("같은 표,", "Same ballots,");
-  $("headline").textContent =
-    p.winner === r.winner
-      ? tr("같은 당선자", "same winner")
-      : tr("다른 당선자", "different winners");
-  $("dek").textContent =
-    tr(
-      `최다 득표 당선자는 ${p.winner}(${first[p.winner]}표), 결선 당선자는 ${r.winner}(${votes}표)입니다.`,
-      `${p.winner} wins by plurality (${first[p.winner]}). ${r.winner} wins the runoff (${votes}).`,
-    ) +
-    (tied
-      ? tr(
-          " 동률은 A → B → C 순으로 처리합니다.",
-          " Ties favor A, then B, then C.",
-        )
-      : "");
 }
-function prepareLayout() {
-  const p = count(w, "plurality"),
-    r = count(w, "runoff"),
-    [a, b] = r.rounds;
-  const out = [...abc].find((k) => !(k in b));
-  const total = w.reduce((a, b) => a + b);
-  $("total").textContent = total;
-  $("unit").textContent = tr("명", total === 1 ? " voter" : " voters");
-  renderHeadline(p, r);
-  $("plot").innerHTML = [...abc]
-    .map(
-      (k, j) =>
-        '<div class="row" style="color:' +
-        colors[j] +
-        '"><span>' +
-        k +
-        "</span><span>" +
-        a[k] +
-        "</span></div>",
-    )
-    .join("");
-
-  const { positions, transfer } = createDots(a, b, out);
-  renderComparison(p, r, a, b, transfer);
-  layout = { p, r, a, b, out, transfer, positions };
+const state = () => ({
+  votes: formatBallots(ballots.filter((b) => b.count)),
+  // Letters nobody ranked still stand, so the link has to name them.
+  ...(ballots.some((b) => b.count && b.ranking.includes(candidates.at(-1)))
+    ? {}
+    : { candidates: candidates.length }),
+  rule,
+});
+function load(text, size) {
+  const highest = [...text].reduce((a, b) => (b > a ? b : a), "C");
+  const names = "ABCDE".slice(0, Number(size) || "ABCDE".indexOf(highest) + 1);
+  if (names.length < 3) throw Error("invalid election");
+  ballots = parseBallots(text, names);
+  candidates = names;
+  evaluate();
+  // Winners that later edits are compared with.
+  opening = Object.fromEntries(methods.map((m) => [m, results[m].winner]));
 }
-function createDots(a, b, out) {
-  const positions = [];
-  const start = { A: 0, B: 0, C: 0 },
-    end = { ...a },
-    moves = {};
-  const width = $("plot").clientWidth - 100,
-    h = $("plot").clientHeight / 3;
-  const maximum = Math.max(...Object.values(b));
-  const rows =
-    maximum <= 9
-      ? 1
-      : Math.min(
-          maximum,
-          Math.max(1, Math.round(Math.sqrt((maximum * (h - 16)) / width))),
-        );
-  const cols = Math.ceil(maximum / rows);
-  const step = Math.min(64, width / cols, (h - 16) / rows),
-    size = step * 0.78;
-  ranks.forEach((rank, j) => {
-    const from = rank[0],
-      to = from === out ? rank[1] : from;
-    for (let i = 0; i < w[j]; i++) {
-      const s = start[from]++,
-        e = from === to ? s : end[to]++;
-      if (from !== to) moves[to] = (moves[to] || 0) + 1;
-      const dot = document.createElement("i");
-
-      dot.setAttribute("aria-hidden", "true");
-      if (size >= 23 && document.body.classList.contains("paper"))
-        dot.textContent = from;
-      const position = (candidate, index) => ({
-        left: 50 + step * (index % cols),
-        top:
-          h * (abc.indexOf(candidate) + 0.5) -
-          size / 2 +
-          step * (Math.floor(index / cols) - (rows - 1) / 2),
-      });
-      Object.assign(dot.style, {
-        width: size + "px",
-        height: size + "px",
-        background: colors[abc.indexOf(from)],
-      });
-      $("plot").append(dot);
-      positions.push({ dot, start: position(from, s), end: position(to, e) });
-    }
-  });
-  const transfer =
-    Object.entries(moves)
-      .map(([k, n]) => out + " → " + k + "　" + n + tr("표", ""))
-      .join("  /  ") || tr("이동 없음", "No transfers");
-
-  return { positions, transfer };
-}
-function renderComparison(p, r, a, b, transfer) {
-  $("audit").textContent = ranks.map((v, i) => v + " × " + w[i]).join(" · ");
-  $("counts").innerHTML = [
-    [p, a, tr("최다 득표", "Plurality")],
-    [r, b, tr("결선", "Runoff")],
-  ]
-    .map(
-      ([result, totals, label]) =>
-        "<tr><th scope='row'>" +
-        label +
-        "</th>" +
-        [...abc]
-          .map((k) => "<td>" + (totals[k] ?? tr("제외", "Out")) + "</td>")
-          .join("") +
-        "<td>" +
-        result.winner +
-        "</td></tr>",
-    )
-    .join("");
-  $("legend").textContent =
-    tr(
-      "점 색은 첫 선택을 나타냅니다. 결선 표 이동 · ",
-      "Colors show first choices. Runoff transfers · ",
-    ) + transfer;
-}
-
-function updateStatus(x) {
-  const { p, r, a, b, out, transfer } = layout;
-  const final = x === 1;
-  $("first").setAttribute("aria-pressed", x === 0);
-  $("second").setAttribute("aria-pressed", x > 0);
-  $("first").className = x === 0 ? "active" : "";
-  $("second").className = x > 0 ? "active" : "";
-  document.querySelectorAll("#plot .row").forEach((row, i) => {
-    row.lastElementChild.textContent = (final ? b : a)[abc[i]] ?? "–";
-  });
-  $("note").textContent = x
-    ? transfer
-    : tr("첫 번째 선호만 집계", "First choices only");
-  $("result").textContent =
-    x === 0
-      ? p.winner + tr(" 당선", " wins")
-      : final
-        ? tr("최다 ", "Plurality ") +
-          p.winner +
-          tr("  →  결선 ", " → Runoff ") +
-          r.winner +
-          tr(" 당선", "")
-        : out + tr(" 제외 · 다음 선호로 이동", " eliminated");
-}
-function draw(x) {
-  const phase = x === 0 ? "first" : x === 1 ? "final" : "moving";
-  if (layout.phase !== phase) {
-    updateStatus(x);
-    layout.phase = phase;
-  }
-  t = x;
-  for (const { dot, start, end } of layout.positions) {
-    const left = start.left + (end.left - start.left) * x;
-    const top = start.top + (end.top - start.top) * x;
-    dot.style.transform = "translate(" + left + "px," + top + "px)";
-  }
-}
-function refresh(x = t) {
-  prepareLayout();
-  draw(x);
-}
-function set(v) {
-  cancelAnimationFrame(frame);
-  w = v;
-  $("inputs").innerHTML = ranks
-    .map(
-      (rank, i) =>
-        "<label>" +
-        [...rank]
-          .map((k) => `<b style="color:var(--${k.toLowerCase()})">${k}</b>`)
-          .join(" › ") +
-        '<input type="number" min="0" max="99" value="' +
-        w[i] +
-        '"></label>',
-    )
-    .join("");
-  refresh(0);
-}
-$("inputs").onchange = () => {
+function open() {
+  const params = site.params();
+  if (methods.includes(params.get("rule"))) rule = params.get("rule");
+  let broken = false;
   try {
-    const v = Array.from(
-      document.querySelectorAll("input"),
-      (el) => el.valueAsNumber,
-    );
-    count(v, "plurality");
-    cancelAnimationFrame(frame);
-    w = v;
-    refresh(0);
+    load(params.get("votes") ?? examples.three, params.get("candidates"));
   } catch {
-    alert(
+    broken = true;
+    load(examples.three);
+  }
+  round = results[rule].rounds.length - 1;
+  translate();
+  if (broken)
+    $("notice").textContent = tr(
+      "링크의 표를 읽지 못해 첫 예시를 열었습니다.",
+      "The ballots in this link could not be read. Showing the first example.",
+      "リンクの票を読み取れないため、最初の例を表示しています。",
+    );
+}
+// Any edit shows the final count at once. Tracing starts from a rule button.
+function changed() {
+  clearTimeout(timer);
+  evaluate();
+  round = results[rule].rounds.length - 1;
+  $("notice").textContent = "";
+  render();
+  site.remember(state());
+}
+function choose(next) {
+  clearTimeout(timer);
+  rule = next;
+  const { length } = results[rule].rounds;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const steps = rule === "runoff" || rule === "irv";
+  round = steps && !still ? 0 : length - 1;
+  render();
+  site.remember(state());
+  // Bring the count into view on small screens. The rules stay in place.
+  $("counting").scrollIntoView({
+    block: "nearest",
+    behavior: still ? "auto" : "smooth",
+  });
+  (function advance() {
+    if (round < length - 1)
+      timer = setTimeout(() => {
+        show(round + 1);
+        advance();
+      }, 1300);
+  })();
+}
+
+// ---- Winners ---------------------------------------------------------------
+// The line under each winner, and whether it calls for a second look.
+function score(method) {
+  const { winner, rounds, possible, cycle } = results[method];
+  if (method === "pairwise" && !winner)
+    return [
+      cycle ? tr("순환", "cycle", "循環") : tr("무승부", "draw", "引き分け"),
+      true,
+    ];
+  if (possible.length > 1) return [tr("동률", "tie", "同数"), true];
+  if (opening[method] && opening[method] !== winner)
+    return [`${opening[method]} → ${winner}`, true];
+  const { totals } = rounds.at(-1);
+  const top = totals[winner];
+  if (method === "plurality") return [votes(top)];
+  if (method === "borda") return [tr(`${top}점`, `${top} pts`, `${top}点`)];
+  if (method === "pairwise") {
+    const n = candidates.length - 1;
+    return [tr(`${n}승`, `${n} wins`, `${n}勝`)];
+  }
+  const rival = Object.keys(totals).find((c) => c !== winner);
+  return [versus(top, totals[rival])];
+}
+function renderRules() {
+  const names = wording();
+  // The buttons stay in place, so whoever is pressing them keeps the focus.
+  if (!$("rules").children.length)
+    $("rules").innerHTML = methods
+      .map((m) => `<button type="button" data-rule="${m}"></button>`)
+      .join("");
+  for (const button of $("rules").children) {
+    const method = button.dataset.rule;
+    const { winner } = results[method];
+    const [text, mark] = score(method);
+    button.ariaPressed = String(method === rule);
+    button.innerHTML = `<span class="name">${names[method][0]}</span
+      >${winner ? token(winner) : '<b class="token none">–</b>'}<span
+      class="score${mark ? " mark" : ""}">${text}</span>`;
+  }
+  const n = total(),
+    who = winners(),
+    stuck = !results.pairwise.winner;
+  $("headline").textContent =
+    who.length > 1
+      ? tr(
+          `같은 ${n}표, 당선자는 ${who.length}명`,
+          `Same ${n} ballots, ${who.length} winners`,
+          `同じ${n}票で当選者は${who.length}人`,
+        )
+      : stuck
+        ? tr(
+            `${n}표, 규칙 다섯 중 넷이 ${who[0]}`,
+            `${n} ballots, ${who[0]} wins 4 of 5`,
+            `${n}票、5規則中4つは${who[0]}`,
+          )
+        : tr(
+            `${n}표, 어떤 규칙이든 ${who[0]}`,
+            `${n} ballots, always ${who[0]}`,
+            `${n}票、どの規則でも${who[0]}`,
+          );
+  $("total").textContent = votes(n);
+}
+
+// ---- Counting --------------------------------------------------------------
+// Where each ballot sits in every round. A ballot keeps its seat until its
+// candidate drops out, then takes the next free seat of its next choice.
+function trace(rounds) {
+  const seats = {};
+  const dots = ballots.flatMap(({ ranking, count: n }) =>
+    Array.from({ length: n }, () => ({ ranking, path: [] })),
+  );
+  for (const { totals } of rounds)
+    for (const { ranking, path } of dots) {
+      const row = [...ranking].find((c) => c in totals) ?? "blank";
+      if (path.at(-1)?.row !== row) seats[row] = (seats[row] ?? -1) + 1;
+      path.push(
+        path.at(-1)?.row === row ? path.at(-1) : { row, seat: seats[row] },
+      );
+    }
+  return dots;
+}
+let dots = [],
+  place;
+const canRunOut = () =>
+  ballots.some((b) => b.count && b.ranking.length < candidates.length - 1);
+function renderCount() {
+  const { rounds, places } = results[rule];
+  const plot = $("plot");
+  const moving = rule !== "borda" && rule !== "pairwise";
+  $("method").textContent = wording()[rule][1];
+  plot.className = "of" + candidates.length;
+  plot.style.setProperty("--rows", candidates.length + canRunOut());
+  $("legend").hidden = rule === "pairwise";
+  const max = candidates.length - 1;
+  $("unit").textContent =
+    rule === "borda"
+      ? [...candidates.slice(0, -1)]
+          .map((_, i) =>
+            tr(
+              `${i + 1}순위 ${max - i}점`,
+              `${["1st", "2nd", "3rd", "4th"][i]} ${max - i}`,
+              `${i + 1}位 ${max - i}点`,
+            ),
+          )
+          .join(" · ")
+      : tr("점 1개 = 1표", "1 dot = 1 vote", "点1つ = 1票");
+  $("rounds").innerHTML =
+    rounds.length > 1 && moving
+      ? rounds
+          .map(
+            (_, i) =>
+              `<button type="button" data-round="${i}">${tr(`${i + 1}차`, ["1st", "2nd", "3rd", "4th"][i], `${i + 1}回`)}</button>`,
+          )
+          .join("")
+      : "";
+  if (rule === "pairwise") renderDuels(plot, rounds);
+  else if (rule === "borda") renderPoints(plot, rounds[0].totals, places);
+  else renderDots(plot, rounds);
+  show(round);
+}
+function renderDots(plot, rounds) {
+  const rows = [...candidates, ...(canRunOut() ? ["blank"] : [])];
+  plot.innerHTML = rows
+    .map(
+      (row) =>
+        `<div class="row" data-row="${row}">${
+          row === "blank"
+            ? `<span class="muted">${tr("빈칸", "Blank", "空欄")}</span>`
+            : token(row)
+        }<span class="gone"></span><strong></strong></div>`,
+    )
+    .join("");
+  dots = trace(rounds);
+  const height = plot.firstChild.offsetHeight;
+  const width = plot.clientWidth - 96;
+  const most = Math.max(
+    ...rounds.flatMap((r) => [...Object.values(r.totals), r.exhausted]),
+  );
+  const lines =
+    most <= 9
+      ? 1
+      : Math.max(1, Math.round(Math.sqrt((most * (height - 10)) / width)));
+  const columns = Math.ceil(most / lines);
+  const step = Math.min(44, width / columns, (height - 10) / lines);
+  const size = step * 0.8;
+  place = ({ row, seat }) => [
+    48 + step * Math.floor(seat / lines),
+    height * (rows.indexOf(row) + 0.5) -
+      size / 2 +
+      step * ((seat % lines) - (lines - 1) / 2),
+  ];
+  for (const dot of dots) {
+    dot.element = document.createElement("i");
+    dot.element.ariaHidden = "true";
+    if (size >= 20) dot.element.textContent = dot.ranking[0];
+    dot.element.style.cssText = `width:${size}px;height:${size}px;--tint:var(--${dot.ranking[0].toLowerCase()})`;
+  }
+  plot.append(...dots.map((d) => d.element));
+}
+function renderPoints(plot, totals, places) {
+  const most = Math.max(...Object.values(totals), 1);
+  const max = candidates.length - 1;
+  const width = plot.clientWidth - 100;
+  plot.innerHTML = [...candidates]
+    .map((c) => {
+      const parts = places[c]
+        .map((n, i) => {
+          const share = (n * (max - i)) / most;
+          // A label needs about 36 pixels. The sentence below names them all.
+          return share
+            ? `<span style="width:${share * 100}%;--mix:${[100, 45, 30, 18][i]}%">${share * width < 36 ? "" : `${n}×${max - i}`}</span>`
+            : "";
+        })
+        .join("");
+      return `<div class="row">${token(c)}<div class="bar" style="--tint:var(--${c.toLowerCase()})">${parts}</div><strong>${totals[c]}</strong></div>`;
+    })
+    .join("");
+}
+function duel(a, b) {
+  return results.pairwise.rounds.find(
+    ({ totals }) => a in totals && b in totals,
+  ).totals;
+}
+function renderDuels(plot) {
+  const names = [...candidates];
+  const wins = (a) =>
+    names.filter((b) => b !== a && duel(a, b)[a] > duel(a, b)[b]);
+  plot.innerHTML = `<table><thead><tr><td></td>${names
+    .map((c) => `<th scope="col">${tr(`${c} 상대`, `vs ${c}`, `対${c}`)}</th>`)
+    .join(
+      "",
+    )}<th scope="col">${tr("승", "Wins", "勝")}</th></tr></thead><tbody>${names
+    .map(
+      (a) =>
+        `<tr><th scope="row">${token(a)}</th>${names
+          .map((b) => {
+            if (a === b) return "<td></td>";
+            const t = duel(a, b);
+            return `<td class="${t[a] > t[b] ? "beats" : "muted"}" style="--tint:var(--${a.toLowerCase()})">${t[a]}–${t[b]}</td>`;
+          })
+          .join("")}<td><strong>${wins(a).length}</strong></td></tr>`,
+    )
+    .join("")}</tbody></table>`;
+}
+function show(next) {
+  round = next;
+  for (const button of $("rounds").children)
+    button.ariaPressed = String(Number(button.dataset.round) === round);
+  $("why").textContent = explain();
+  if (rule === "borda" || rule === "pairwise") return;
+  const { totals, exhausted } = results[rule].rounds[round];
+  for (const row of document.querySelectorAll("#plot .row")) {
+    const name = row.dataset.row;
+    const out = name !== "blank" && !(name in totals);
+    row.classList.toggle("out", out);
+    row.children[1].textContent = out ? tr("탈락", "Out", "脱落") : "";
+    row.lastChild.textContent =
+      name === "blank" ? exhausted : out ? "–" : totals[name];
+    for (const dot of dots) {
+      const [x, y] = place(dot.path[round]);
+      dot.element.style.transform = `translate(${x}px, ${y}px)`;
+    }
+  }
+}
+
+// ---- One sentence on why ---------------------------------------------------
+function transfers() {
+  const { out } = results[rule].rounds[round - 1];
+  const moved = dots.filter((d) => out.includes(d.path[round - 1].row));
+  const to = {};
+  for (const d of moved)
+    to[d.path[round].row] = (to[d.path[round].row] ?? 0) + 1;
+  const { blank = 0, ...kept } = to;
+  const n = moved.length,
+    names = Object.keys(kept).sort(),
+    from = join([...out]);
+  if (!n)
+    return tr(
+      `${from}에게는 옮길 표가 없습니다.`,
+      `${from} had no votes to pass on.`,
+      `${from}には移る票がありません。`,
+    );
+  if (!names.length)
+    return tr(
+      `${from}의 ${n}표는 다음 순위가 비어 있어 세지 않습니다.`,
+      `${votes(n)} for ${from} named no next choice and drop out.`,
+      `${from}の${n}票は次の希望が空欄なので数えません。`,
+    );
+  const split =
+    names.length === 1 && !blank
+      ? tr(
+          `${from}의 ${n}표가 ${names[0]}로 갑니다.`,
+          `${votes(n)} for ${from} move to ${names[0]}.`,
+          `${from}の${n}票は${names[0]}に移ります。`,
+        )
+      : tr(
+          `${from}의 ${n}표 중 ${names.map((c) => `${kept[c]}표는 ${c}로`).join(", ")} 갑니다.`,
+          `${votes(n)} for ${from} move to ${join(names.map((c) => `${c} (${kept[c]})`))}.`,
+          `${from}の${n}票のうち${names.map((c) => `${kept[c]}票は${c}に`).join("、")}移ります。`,
+        );
+  return (
+    split +
+    (blank
+      ? tr(
+          ` ${blank}표는 다음 순위가 없어 세지 않습니다.`,
+          ` ${votes(blank)} named no next choice.`,
+          `${blank}票は次の希望がなく数えません。`,
+        )
+      : "")
+  );
+}
+function explain() {
+  const { winner, rounds, possible, cycle, places } = results[rule];
+  const { totals, out } = rounds[round];
+  const n = total();
+  const said = [];
+  if (rule === "plurality") {
+    const half = Math.sign(totals[winner] * 2 - n);
+    said.push(
       tr(
-        "음이 아닌 정수로 총 1~99명을 입력하세요.",
-        "Enter whole numbers of zero or more, totaling 1–99.",
+        `${n}표 중 ${totals[winner]}표를 받은 ${winner}가 1위입니다.`,
+        `${winner} leads with ${totals[winner]} of ${n}.`,
+        `${n}票中${totals[winner]}票の${winner}が1位です。`,
+      ),
+      half < 0
+        ? tr(
+            `나머지 ${n - totals[winner]}표는 다른 후보를 골랐습니다.`,
+            `The other ${n - totals[winner]} chose someone else.`,
+            `残りの${n - totals[winner]}票は別の候補を選びました。`,
+          )
+        : half
+          ? tr("절반을 넘겼습니다.", "That is more than half.", "過半数です。")
+          : tr(
+              "정확히 절반입니다.",
+              "That is exactly half.",
+              "ちょうど半数です。",
+            ),
+    );
+  } else if (rule === "borda") {
+    const terms = places[winner]
+      .map((count, i) => [i + 1, count, candidates.length - 1 - i])
+      .filter(([, count, points]) => count && points);
+    // With few terms there is room to name each place.
+    const spell = (each) =>
+      terms
+        .map(([place, count, points]) =>
+          terms.length > 2 ? `${count}×${points}` : each(place, count, points),
+        )
+        .join(" + ") + ` = ${totals[winner]}`;
+    said.push(
+      tr(
+        `${winner}는 ${spell((i, c, p) => `${i}순위 ${c}표×${p}점`)}점으로 가장 많습니다.`,
+        `${winner} scores ${spell((i, c, p) => `${c}×${p}`)}, the highest.`,
+        `${winner}は${spell((i, c, p) => `${i}位${c}票×${p}点`)}点で最高です。`,
       ),
     );
-    set(w);
+  } else if (rule === "pairwise") {
+    if (winner) {
+      const rivals = [...candidates].filter((c) => c !== winner);
+      const list = rivals.map((c) => [
+        c,
+        versus(duel(winner, c)[winner], duel(winner, c)[c]),
+      ]);
+      said.push(
+        tr(
+          `${winner}가 ${list.map(([c, s]) => `${c}를 ${s}`).join(", ")}로 모두 이깁니다.`,
+          `${winner} beats ${join(list.map(([c, s]) => `${c} ${s}`))}.`,
+          `${winner}は${list.map(([c, s]) => `${c}に${s}`).join("、")}ですべて勝ちます。`,
+        ),
+      );
+    } else if (cycle) {
+      const loop = [...cycle, cycle[0]].join(" › ");
+      said.push(
+        tr(
+          `${loop} 순으로 물고 물립니다. 모두를 이기는 후보가 없습니다.`,
+          `${loop}: each beats the next, so nobody beats everyone.`,
+          `${loop}と勝ち負けが巡り、全員に勝つ候補がいません。`,
+        ),
+      );
+    } else
+      said.push(
+        tr(
+          "비긴 대결이 있어 모두를 이기는 후보가 없습니다.",
+          "A drawn pair leaves nobody who beats everyone.",
+          "引き分けがあり、全員に勝つ候補がいません。",
+        ),
+      );
+  } else {
+    if (round) said.push(transfers());
+    if (out) {
+      const least = join([...out]);
+      const stay = join(Object.keys(totals).filter((c) => !out.includes(c)));
+      said.push(
+        rule === "runoff"
+          ? tr(
+              `${stay}만 결선에 남고 ${least}는 탈락합니다.`,
+              `${stay} go through. ${least} drop${out.length > 1 ? "" : "s"} out.`,
+              `${stay}が決選に進み、${least}は脱落します。`,
+            )
+          : tr(
+              `${votes(totals[out])}인 ${least}가 탈락합니다.`,
+              `${least} is last with ${totals[out]} and drops out.`,
+              `${votes(totals[out])}の${least}が脱落します。`,
+            ),
+      );
+    } else {
+      const rival = Object.keys(totals).find((c) => c !== winner);
+      const last = versus(totals[winner], totals[rival]);
+      said.push(
+        totals[winner] === totals[rival]
+          ? tr(
+              `${winner}와 ${rival}가 ${last}로 같습니다.`,
+              `${winner} and ${rival} are level at ${last}.`,
+              `${winner}と${rival}が${last}で並びます。`,
+            )
+          : tr(
+              `${winner}가 ${last}로 이깁니다.`,
+              `${winner} wins ${last}.`,
+              `${winner}が${last}で勝ちます。`,
+            ),
+      );
+    }
   }
-};
-$("reset").onclick = () => set(smallest());
-$("tie").onclick = () => set(smallest({ allowTies: true }));
-$("same").onclick = () => set([5, 3, 1, 0, 0, 0]);
-$("first").onclick = () => {
-  cancelAnimationFrame(frame);
-  refresh(0);
-};
-$("play").onclick = $("second").onclick = () => {
-  cancelAnimationFrame(frame);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return draw(1);
-  const start = performance.now();
-  function tick() {
-    const u = Math.min(1, (performance.now() - start) / 1600);
-    draw(u * u * (3 - 2 * u));
-    if (u < 1) frame = requestAnimationFrame(tick);
+  if (possible.length > 1)
+    said.push(
+      tr(
+        `동률은 글자 순서로 정했습니다. 순서가 다르면 ${join(possible.filter((c) => c !== winner))}도 이길 수 있습니다.`,
+        `A tie was settled by letter order. ${join(possible.filter((c) => c !== winner))} could win under another order.`,
+        `同数は文字の順で決めました。順番しだいで${join(possible.filter((c) => c !== winner))}も勝てます。`,
+      ),
+    );
+  return said.join(site.lang === "ja" ? "" : " ");
+}
+
+// ---- Ballot editor ---------------------------------------------------------
+// While a ranking is being chosen: which group it belongs to and the letters
+// pressed so far. The index after the last group stands for a new one.
+let building;
+const spoken = (ranking) => [...ranking].join(", ");
+const slots = (ranking) =>
+  [...candidates]
+    .map((_, i) =>
+      ranking[i] ? token(ranking[i]) : '<b class="token none"></b>',
+    )
+    .join("");
+const pencil =
+  '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 13 .6-2.8 7.6-7.6 2.2 2.2-7.6 7.6z"/></svg>';
+function renderEditor() {
+  const groups = ballots.map(({ ranking, count: n }, i) => {
+    if (building?.index === i) return builder();
+    return `<li data-group="${i}"><button type="button" class="ranking" aria-label="${spoken(ranking)}. ${tr("순위 바꾸기", "Change ranking", "順位を変更")}">${slots(ranking)}${pencil}</button
+      ><button type="button" data-step="-1" aria-label="${spoken(ranking)}. ${tr("한 표 빼기", "One vote less", "1票減らす")}">−</button
+      ><input inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="2" value="${n}" aria-label="${spoken(ranking)}. ${tr("표 수", "Votes", "票数")}"
+      /><button type="button" data-step="1" aria-label="${spoken(ranking)}. ${tr("한 표 더하기", "One vote more", "1票増やす")}">+</button></li>`;
+  });
+  if (building?.index === ballots.length) groups.push(builder());
+  $("ballots").innerHTML = groups.join("");
+  $("add").disabled = Boolean(building) || ballots.length >= maxGroups;
+  const field = $("field");
+  field.replaceChildren(
+    ...[3, 4, 5].map(
+      (n) => new Option(tr(`후보 ${n}명`, `${n} candidates`, `候補${n}人`), n),
+    ),
+  );
+  field.value = candidates.length;
+}
+function builder() {
+  const { order, index } = building;
+  return `<li class="builder"><div class="ranking">${slots(order)}</div>
+    <p class="small">${tr("1순위부터 차례로 누르세요. 남은 후보는 비워 둘 수 있습니다.", "Press the letters from first choice down. You can leave the rest blank.", "第1希望から順に押してください。残りは空欄でもかまいません。")}</p>
+    <div class="letters">${[...candidates]
+      .map(
+        (c) =>
+          `<button type="button" data-letter="${c}" aria-pressed="${order.includes(c)}">${token(c)}</button>`,
+      )
+      .join("")}</div>
+    <div class="actions"><button type="button" data-end="done" ${order ? "" : "disabled"}>${tr("완료", "Done", "完了")}</button
+      ><button type="button" data-end="cancel">${tr("취소", "Cancel", "取消")}</button
+      >${index < ballots.length && ballots.length > 1 ? `<button type="button" data-end="delete">${tr("삭제", "Delete", "削除")}</button>` : ""}</div></li>`;
+}
+function build(index, byKey) {
+  building = { index, order: "" };
+  renderEditor();
+  if (byKey) document.querySelector(".builder [data-letter]").focus();
+}
+function finish(how, byKey) {
+  const { index, order } = building;
+  building = undefined;
+  if (how === "delete") ballots.splice(index, 1);
+  else if (how === "done") {
+    if (index === ballots.length) ballots.push({ count: 1 });
+    ballots[index].ranking = order;
+    merge();
   }
-  tick();
+  // At least one vote has to remain.
+  if (!total()) ballots[0].count = 1;
+  if (how !== "cancel") changed();
+  renderEditor();
+  if (byKey) $("add").focus({ preventScroll: true });
+}
+// Two groups with the same ranking become one.
+function merge() {
+  ballots = ballots.filter((b, i) => {
+    const same = ballots.slice(0, i).find((x) => x.ranking === b.ranking);
+    if (same) same.count += b.count;
+    return b.ranking && !same;
+  });
+}
+function setVotes(index, wanted) {
+  const others = total() - ballots[index].count;
+  const n = Math.min(Math.max(wanted, others ? 0 : 1), maxVotes - others);
+  if (n !== ballots[index].count) {
+    ballots[index].count = n;
+    changed();
+  }
+  if (n !== wanted)
+    $("notice").textContent =
+      wanted > n
+        ? tr(
+            `모두 합쳐 ${maxVotes}표까지 넣을 수 있습니다.`,
+            `${maxVotes} votes in total is the limit.`,
+            `合計${maxVotes}票までです。`,
+          )
+        : tr(
+            "적어도 한 표는 있어야 합니다.",
+            "At least one vote is needed.",
+            "少なくとも1票が必要です。",
+          );
+  return n;
+}
+function step(button) {
+  const row = button.closest("li"),
+    index = Number(row.dataset.group);
+  row.querySelector("input").value = setVotes(
+    index,
+    ballots[index].count + Number(button.dataset.step),
+  );
+}
+// Holding a button repeats. The click that ends a hold is not another step.
+let repeat, held;
+$("ballots").onpointerdown = (event) => {
+  const button = event.target.closest("[data-step]");
+  held = false;
+  if (!button) return;
+  repeat = setTimeout(function again() {
+    held = true;
+    step(button);
+    repeat = setTimeout(again, 90);
+  }, 450);
 };
+for (const type of ["pointerup", "pointercancel", "pointerout"])
+  $("ballots").addEventListener(type, () => clearTimeout(repeat));
+$("ballots").oncontextmenu = (event) => {
+  if (event.target.closest("[data-step]")) event.preventDefault();
+};
+$("ballots").onclick = ({ target, detail }) => {
+  const button = target.closest("button");
+  if (!button) return;
+  const byKey = !detail;
+  const { step: by, letter, end } = button.dataset;
+  if (by) held ? (held = false) : step(button);
+  else if (end) finish(end, byKey);
+  else if (letter) {
+    const { order } = building;
+    building.order = order.includes(letter)
+      ? order.replace(letter, "")
+      : order + letter;
+    if (building.order.length === candidates.length)
+      return finish("done", byKey);
+    const row = button.closest("li");
+    row.querySelector(".ranking").innerHTML = slots(building.order);
+    row.querySelector('[data-end="done"]').disabled = !building.order;
+    button.ariaPressed = String(building.order.includes(letter));
+  } else build(Number(button.closest("li").dataset.group), byKey);
+};
+$("ballots").onkeydown = (event) => {
+  if (event.key === "Escape" && building) finish("cancel", true);
+  if (event.key === "Enter" && event.target.matches("input"))
+    event.target.blur();
+};
+$("ballots").addEventListener("focusin", ({ target }) => {
+  if (target.matches("input")) target.select();
+});
+$("ballots").oninput = ({ target }) => {
+  if (/^\d+$/.test(target.value))
+    setVotes(Number(target.closest("li").dataset.group), Number(target.value));
+};
+// Whatever was typed, the field ends up showing the number being counted.
+$("ballots").addEventListener("focusout", ({ target }) => {
+  if (target.matches("input"))
+    target.value = ballots[target.closest("li").dataset.group].count;
+});
+$("add").onclick = ({ detail }) => build(ballots.length, !detail);
+$("field").onchange = ({ target }) => {
+  candidates = "ABCDE".slice(0, Number(target.value));
+  for (const b of ballots)
+    b.ranking = [...b.ranking].filter((c) => candidates.includes(c)).join("");
+  building = undefined;
+  merge();
+  if (!ballots.length) ballots = [{ ranking: "A", count: 1 }];
+  if (!total()) ballots[0].count = 1;
+  changed();
+  renderEditor();
+};
+$("example").onchange = ({ target }) => {
+  if (!target.value) return render();
+  building = undefined;
+  load(examples[target.value]);
+  changed();
+  renderEditor();
+};
+
+// ---- Page ------------------------------------------------------------------
+function render() {
+  renderRules();
+  renderCount();
+  renderCard();
+  const text = formatBallots(ballots);
+  const known = Object.keys(examples).find(
+    (key) =>
+      examples[key] === text && candidates.length === (key === "five" ? 5 : 3),
+  );
+  $("example").value = known ?? "";
+  $("example").options[0].hidden = Boolean(known);
+}
+// All five counts on paper, whichever rule is open on screen.
+function renderCard() {
+  const names = wording();
+  $("card").innerHTML =
+    `<thead><tr><th>${tr("규칙", "Rule", "規則")}</th>${[...candidates].map((c) => `<th>${c}</th>`).join("")}<th>${tr("당선", "Winner", "当選")}</th></tr></thead><tbody>` +
+    methods
+      .map((m) => {
+        const { rounds, winner } = results[m];
+        const cells = [...candidates].map((a) =>
+          m === "pairwise"
+            ? [...candidates].filter(
+                (b) => a !== b && duel(a, b)[a] > duel(a, b)[b],
+              ).length
+            : (rounds.at(-1).totals[a] ?? "–"),
+        );
+        return `<tr><th>${names[m][0]}</th>${cells.map((c) => `<td>${c}</td>`).join("")}<td><b>${winner ?? "–"}</b></td></tr>`;
+      })
+      .join("") +
+    "</tbody>";
+}
+function translate() {
+  const label = (id, ...words) => {
+    $(id).textContent = $(id).dataset.label = tr(...words);
+  };
+  label(
+    "dek",
+    "표는 그대로 두고 세는 규칙만 바꿨습니다. 규칙을 누르면 세는 과정이 보입니다.",
+    "The ballots stay the same and only the counting rule changes. Press a rule to see how it counts.",
+    "票はそのまま、数える規則だけを変えました。規則を押すと数え方が見えます。",
+  );
+  label("ballotsTitle", "투표 용지", "Ballots", "投票用紙");
+  label("add", "+ 순위 추가", "+ Add ranking", "+ 順位を追加");
+  label(
+    "copy",
+    "이 표 그대로 링크 복사",
+    "Copy link to these ballots",
+    "この票のリンクをコピー",
+  );
+  label("print", "비교표 인쇄", "Print comparison", "比較表を印刷");
+  label("save", "결과 JSON 저장", "Save as JSON", "JSONで保存");
+  label(
+    "notes",
+    "여기 나오는 표는 모두 가상의 예시입니다. 꼴찌 탈락은 즉석 결선(IRV), 순위 점수는 보르다, 맞대결은 콩도르세 방식으로도 불립니다. 동률은 A, B, C, D, E 순으로 정하고 ‘동률’로 표시합니다. 순위를 매긴 후보는 빈칸으로 둔 후보보다 앞서고, 빈칸에는 점수를 주지 않습니다.",
+    "All ballots here are made-up examples. Most votes is also called plurality, rank points the Borda count, and one on one the Condorcet method. Ties are settled in the order A, B, C, D, E and marked as ties. A ranked candidate counts as preferred to one left blank, and a blank earns no points.",
+    "ここにある票はすべて架空の例です。最下位除外は優先順位付投票（IRV）、順位点はボルダ、一対一はコンドルセ方式とも呼ばれます。同数はA、B、C、D、Eの順で決め、「同数」と表示します。順位を付けた候補は空欄の候補より上とみなし、空欄に点は入りません。",
+  );
+  $("rules").setAttribute(
+    "aria-label",
+    tr("세는 규칙", "Counting rule", "数える規則"),
+  );
+  $("rounds").setAttribute(
+    "aria-label",
+    tr("집계 단계", "Counting round", "集計の回"),
+  );
+  $("example").setAttribute("aria-label", tr("예시", "Example", "例"));
+  $("field").setAttribute(
+    "aria-label",
+    tr("후보 수", "Number of candidates", "候補の数"),
+  );
+  $("example").replaceChildren(
+    new Option(tr("직접 만든 표", "Your own ballots", "自分で作った票"), ""),
+    ...Object.entries({
+      three: tr("9표에서 당선자 3명", "9 ballots, 3 winners", "9票で当選者3人"),
+      five: tr(
+        "55표에서 당선자 5명",
+        "55 ballots, 5 winners",
+        "55票で当選者5人",
+      ),
+      loop: tr(
+        "서로 물고 물리는 9표",
+        "9 ballots that run in a circle",
+        "互いに勝ち負けが巡る9票",
+      ),
+      blank: tr(
+        "두 장에 빈칸이 있는 9표",
+        "9 ballots, two partly blank",
+        "2枚に空欄がある9票",
+      ),
+      tie: tr(
+        "세 후보가 동률인 3표",
+        "3 ballots, three-way tie",
+        "三者同数の3票",
+      ),
+      majority: tr(
+        "과반을 얻고도 지는 9표",
+        "9 ballots, a majority loses",
+        "過半数でも負ける9票",
+      ),
+      same: tr(
+        "당선자가 늘 같은 9표",
+        "9 ballots, always one winner",
+        "当選者が同じ9票",
+      ),
+    }).map(([key, name]) => new Option(name, key)),
+  );
+  renderEditor();
+  render();
+}
+$("rules").onclick = ({ target }) => {
+  const button = target.closest("button");
+  if (button) choose(button.dataset.rule);
+};
+$("rounds").onclick = ({ target }) => {
+  if (!target.dataset.round) return;
+  clearTimeout(timer);
+  show(Number(target.dataset.round));
+};
+$("copy").onclick = () => site.copy($("copy"), state());
+$("print").onclick = () => print();
 $("save").onclick = () => {
-  const link = document.createElement("a"),
-    rule = t ? "runoff" : "plurality";
+  const { winner, rounds } = results[rule];
+  const link = document.createElement("a");
   link.download = rule + ".json";
   link.href =
     "data:application/json," +
-    encodeURIComponent(JSON.stringify(count(w, rule)));
+    encodeURIComponent(
+      JSON.stringify({
+        rule,
+        winner,
+        rounds: rounds.map((r) => r.totals),
+        ballots: state().votes,
+      }),
+    );
   link.click();
 };
-let selectedBeforePrint;
-window.onbeforeprint = () => {
-  selectedBeforePrint = t === 0 ? 0 : 1;
-  cancelAnimationFrame(frame);
-  draw(1);
-};
-window.onafterprint = () => refresh(selectedBeforePrint);
-window.onresize = () => refresh();
-let english = location.hash === "#en";
-const tr = (ko, en) => (english ? en : ko);
-const labels = {
-  "#language": "한국어",
-  "#candidate": "Candidate",
-  "#scale": "One dot per vote",
-  "#votes": "Votes",
-  "#synthetic": "Synthetic",
-
-  "#first": "01  Plurality",
-  "#second": "02  Runoff",
-  "aside strong": "Voters by ranking",
-  "aside small": "1–99 total",
-  "#reset": "Smallest tie-free reversal · 9",
-  "#tie": "Three-way tie · 3",
-  "#same": "Same winner",
-  "#play": "▶ Trace votes",
-  "#save": "Export JSON",
-  "footer button:last-child": "Print comparison",
-  "thead th:first-child": "Rule",
-  "thead th:last-child": "Winner",
-  "#rules":
-    "Ties favor A, then B, then C. Each voter supports their preferred option among the top two in the runoff.",
-};
-const translations = Object.entries(labels).map(([key, en]) => {
-  const element = document.querySelector(key);
-  return { element, ko: element.textContent, en };
-});
-function translate() {
-  document.documentElement.lang = tr("ko", "en");
-  $("dao").href = english ? "dao.html#en" : "dao.html";
-  for (const { element, ko, en } of translations)
-    element.textContent = tr(ko, en);
-  refresh();
-}
-$("language").onclick = () => {
-  english = !english;
+site.onchange = () => {
   translate();
+  site.remember(state());
 };
-set(sample);
-translate();
+window.onhashchange = () => {
+  site.read();
+  open();
+};
+window.onresize = renderCount;
+open();

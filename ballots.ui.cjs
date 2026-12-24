@@ -1,0 +1,328 @@
+// Walks the ranked ballot page with clicks and keys, straight from the folder.
+const { chromium } = require("playwright-core");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const { pathToFileURL } = require("node:url");
+const address = (hash = "") =>
+  pathToFileURL(process.cwd() + "/index.html").href + hash;
+const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
+(async () => {
+  const browser = await chromium.launch({
+    channel: process.env.BROWSER_CHANNEL || "chrome",
+  });
+  const errors = [];
+  const open = async (hash, options) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      locale: "ko-KR",
+      permissions: ["clipboard-read", "clipboard-write"],
+      ...options,
+    });
+    const page = await context.newPage();
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(address(hash));
+    return page;
+  };
+  const winners = (page) =>
+    page
+      .locator("#rules .token")
+      .allTextContents()
+      .then((t) => t.join(""));
+  const marks = (page) => page.locator("#rules .score").allTextContents();
+  const why = (page) =>
+    page.textContent("#why").then((t) => t.replaceAll("\u2060", ""));
+  const counted = (page) =>
+    page
+      .locator("#ballots input")
+      .evaluateAll((fields) => fields.map((f) => Number(f.value)));
+  // Ballots drawn inside each row, by the position of each dot.
+  const drawn = (page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("#plot .row")].map((row) => {
+        const r = row.getBoundingClientRect();
+        return [...document.querySelectorAll("#plot i")].filter((dot) => {
+          const d = dot.getBoundingClientRect();
+          return (
+            d.top >= r.top && d.bottom <= r.bottom + 1 && d.right <= r.right
+          );
+        }).length;
+      }),
+    );
+  try {
+    // Five results are on the first screen, before any scrolling.
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 820, height: 1180 },
+      { width: 1440, height: 900 },
+    ]) {
+      const page = await open("", { viewport });
+      assert.equal(await page.textContent("h1"), "같은 9표, 당선자는 3명");
+      assert.equal(await winners(page), "ABBCC");
+      const { bottom } = await page.evaluate(() =>
+        $("counting").getBoundingClientRect(),
+      );
+      assert.ok(bottom <= viewport.height, `count ends at ${bottom}`);
+      await page.context().close();
+    }
+
+    // Pressing a rule replays its rounds and says why the winner differs.
+    let page = await open();
+    assert.deepEqual(await drawn(page), [4, 3, 2]);
+    await page.click('[data-rule="runoff"]');
+    assert.equal(await why(page), "A·B만 결선에 남고 C는 탈락합니다.");
+    await page.waitForFunction(() => round === 1);
+    await page.waitForTimeout(900);
+    assert.equal(await why(page), "C의 2표가 B로 갑니다. B가 5–4로 이깁니다.");
+    assert.deepEqual(await drawn(page), [4, 5, 0]);
+    await page.click('[data-round="0"]');
+    await page.waitForTimeout(900);
+    assert.deepEqual(await drawn(page), [4, 3, 2]);
+    await page.click('[data-rule="borda"]');
+    assert.match(await why(page), /1순위 2표×2점 \+ 2순위 7표×1점 = 11점/);
+    await page.click('[data-rule="pairwise"]');
+    assert.equal(await why(page), "C가 A를 5–4, B를 6–3로 모두 이깁니다.");
+
+    // One vote less for A and one more for B. The new winner is marked.
+    await page.click('[data-group="1"] [data-step="1"]');
+    assert.deepEqual((await marks(page))[0], "동률");
+    await page.click('[data-group="0"] [data-step="-1"]');
+    assert.equal(await winners(page), "BBBCC");
+    assert.equal((await marks(page))[0], "A → B");
+
+    // Holding a button repeats and stops with the finger.
+    const more = page.locator('[data-group="2"] [data-step="1"]');
+    await more.hover();
+    await page.mouse.down();
+    await page.waitForTimeout(900);
+    await page.mouse.up();
+    const [, , held] = await counted(page);
+    assert.ok(held > 4, `held to ${held}`);
+    await page.waitForTimeout(300);
+    assert.equal((await counted(page))[2], held);
+
+    // Typed numbers are limited to what can be counted, without a dialog.
+    const first = page.locator("#ballots input").first();
+    await first.fill("99");
+    await first.press("Enter");
+    assert.equal(
+      (await counted(page)).reduce((a, b) => a + b),
+      99,
+    );
+    assert.match(await page.textContent("#notice"), /99표까지/);
+    await first.fill("x");
+    await first.press("Tab");
+    assert.equal(
+      (await counted(page)).reduce((a, b) => a + b),
+      99,
+    );
+    await page.selectOption("#example", "three");
+    for (const i of [0, 1, 2])
+      await page.locator("#ballots input").nth(i).fill("0");
+    assert.match(await page.textContent("#notice"), /적어도 한 표/);
+    await page.keyboard.press("Tab");
+    assert.deepEqual(await counted(page), [0, 0, 1]);
+
+    // Build a ranking by pressing letters. The rest may stay blank.
+    await page.selectOption("#example", "three");
+    await page.click('[data-group="2"] .ranking');
+    await page.click('[data-letter="C"]');
+    await page.click('[data-end="done"]');
+    assert.equal(await winners(page), "AAACC");
+    await page.click('[data-rule="irv"]');
+    await page.waitForFunction(() => round === 1);
+    assert.equal(
+      await why(page),
+      "C의 2표는 다음 순위가 비어 있어 세지 않습니다. A가 4–3로 이깁니다.",
+    );
+    await page.waitForTimeout(900);
+    assert.deepEqual(await drawn(page), [4, 3, 0, 2]);
+    // Escape leaves everything as it was. A repeated ranking joins its group.
+    await page.focus("#add");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Space");
+    assert.equal(await page.locator(".builder .token.none").count(), 2);
+    await page.keyboard.press("Escape");
+    assert.deepEqual(await counted(page), [4, 3, 2]);
+    assert.ok(await page.evaluate(() => document.activeElement === $("add")));
+    await page.click("#add");
+    for (const letter of "ACB") await page.click(`[data-letter="${letter}"]`);
+    assert.deepEqual(await counted(page), [5, 3, 2]);
+    await page.click('[data-group="0"] .ranking');
+    await page.click('[data-end="delete"]');
+    assert.deepEqual(await counted(page), [3, 2]);
+
+    // More candidates, then fewer again.
+    await page.selectOption("#example", "five");
+    assert.equal(await winners(page), "ABCDE");
+    assert.equal(await page.textContent("h1"), "같은 55표, 당선자는 5명");
+    await page.selectOption("#field", "3");
+    assert.deepEqual(await counted(page), [18, 16, 21]);
+    await page.selectOption("#example", "loop");
+    assert.equal(await winners(page), "ABBA–");
+    assert.equal((await marks(page))[4], "순환");
+    await page.selectOption("#example", "tie");
+    assert.equal((await marks(page))[0], "동률");
+    await page.selectOption("#example", "majority");
+    assert.equal(await winners(page), "AAABA");
+    await page.selectOption("#example", "same");
+    assert.equal(await page.textContent("h1"), "9표, 어떤 규칙이든 A");
+
+    // The copied link opens the same ballots, rule and language elsewhere.
+    await page.selectOption("#example", "blank");
+    await page.selectOption("#field", "4");
+    await page.click('[data-rule="borda"]');
+    await page.selectOption("#language", "ja");
+    await page.click("#copy");
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(
+      new URL(link).hash,
+      "#lang=ja&votes=4ACB.3BCA.2C&candidates=4&rule=borda",
+    );
+    await page.waitForFunction((x) => location.href === x, link);
+    const other = await open(new URL(link).hash, { locale: "en-US" });
+    for (const id of ["headline", "rules", "plot", "why", "ballots"])
+      assert.equal(
+        await other.locator("#" + id).innerHTML(),
+        await page.locator("#" + id).innerHTML(),
+        id,
+      );
+    // Changing the address by hand works too, and broken ballots say so.
+    await other.evaluate(() => (location.hash = "#votes=2AB.1BA&rule=irv"));
+    await other.waitForFunction(() => $("total").textContent === "3 votes");
+    for (const bad of ["9XYZ", "4ABB", "99A.99B", "", "1A.<b>"]) {
+      await other.goto("about:blank");
+      await other.goto(address("#lang=en&votes=" + encodeURIComponent(bad)));
+      assert.match(await other.textContent("#notice"), /could not be read/);
+      assert.equal(await winners(other), "ABBCC");
+    }
+    await other.context().close();
+
+    // Downloads and paper.
+    await page.goto("about:blank");
+    await page.goto(address("#ko"));
+    const saved = async () => {
+      const [download] = await Promise.all([
+        page.waitForEvent("download"),
+        page.click("#save"),
+      ]);
+      return [
+        download.suggestedFilename(),
+        JSON.parse(fs.readFileSync(await download.path(), "utf8")),
+      ];
+    };
+    const ballots = "4ACB.3BCA.2CBA";
+    const start = { A: 4, B: 3, C: 2 };
+    assert.deepEqual(await saved(), [
+      "plurality.json",
+      { rule: "plurality", winner: "A", rounds: [start], ballots },
+    ]);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.click('[data-rule="runoff"]');
+    // Without motion the last round is there at once.
+    assert.equal(await why(page), "C의 2표가 B로 갑니다. B가 5–4로 이깁니다.");
+    assert.deepEqual(await saved(), [
+      "runoff.json",
+      { rule: "runoff", winner: "B", rounds: [start, { A: 4, B: 5 }], ballots },
+    ]);
+    for (const hash of ["#ko", "#en", "#ja", "#" + five]) {
+      await page.goto("about:blank");
+      await page.goto(address(hash));
+      const pdf = await page.pdf({ format: "A4", printBackground: true });
+      assert.equal(pdf.toString("latin1").match(/\/Type \/Page\b/g).length, 1);
+    }
+
+    // Ninety-nine ballots for one candidate still fit its row at 320 pixels.
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("about:blank");
+    await page.goto(address("#votes=99ACB"));
+    assert.deepEqual(await drawn(page), [99, 0, 0]);
+    assert.ok(
+      await page.evaluate(
+        () => document.querySelector("#plot i").offsetWidth >= 6,
+      ),
+    );
+    await page.context().close();
+
+    // Every language: nothing moves below the count while exploring, nothing
+    // is cut off, targets are large enough and no other language is left over.
+    const foreign = {
+      ko: /[ぁ-んァ-ヶ]/,
+      en: /[가-힣ぁ-んァ-ヶ一-龥]/,
+      ja: /[가-힣]/,
+    };
+    for (const lang of ["ko", "en", "ja"])
+      for (const width of [320, 390, 820, 1440])
+        for (const votes of ["", "&" + five]) {
+          page = await open(`#lang=${lang}${votes}`, {
+            viewport: { width, height: 900 },
+            reducedMotion: "reduce",
+          });
+          const label = `${lang} ${width} ${votes ? "five" : "three"}`;
+          const top = () =>
+            page.evaluate(
+              () => $("editor").getBoundingClientRect().top + scrollY,
+            );
+          const before = await top();
+          for (const m of ["runoff", "irv", "borda", "pairwise", "plurality"]) {
+            await page.click(`[data-rule="${m}"]`);
+            for (const button of await page.locator("#rounds button").all()) {
+              await button.click();
+              assert.equal(await top(), before, `${label} ${m} jumps`);
+            }
+            assert.equal(await top(), before, `${label} ${m} jumps`);
+            const spill = await page.evaluate(() =>
+              [
+                ...document.querySelectorAll(
+                  "#rules button, #legend, #plot td, #plot th, .bar span",
+                ),
+              ]
+                .filter((e) => e.scrollWidth > e.clientWidth + 1)
+                .map((e) => e.outerHTML.slice(0, 90)),
+            );
+            assert.deepEqual(spill, [], `${label} ${m}`);
+          }
+          assert.ok(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+            label + " overflows",
+          );
+          const small = await page.evaluate(() =>
+            [...document.querySelectorAll("a, button, select, input")]
+              .map((e) => [
+                e.id || e.className || e.textContent,
+                e.getBoundingClientRect(),
+              ])
+              .filter(([, r]) => r.width && (r.height < 40 || r.width < 40))
+              .map(([name, r]) => `${name} ${r.width}x${r.height}`),
+          );
+          assert.deepEqual(small, [], label);
+          const text = await page.evaluate(() => {
+            $("language").remove();
+            return (
+              document.body.innerText +
+              document.body.innerHTML.match(/aria-label="[^"]*"/g)
+            );
+          });
+          assert.doesNotMatch(text, foreign[lang], label);
+          await page.context().close();
+        }
+    // Without a language in the link the browser decides.
+    for (const [locale, title] of [
+      ["en-GB", "Same 9 ballots, 3 winners"],
+      ["ja-JP", "同じ9票で当選者は3人"],
+      ["fr-FR", "Same 9 ballots, 3 winners"],
+    ]) {
+      page = await open("", { locale });
+      assert.equal(await page.textContent("h1"), title);
+      await page.context().close();
+    }
+    assert.deepEqual(errors, []);
+    console.log(
+      "Ranked ballot page: rules, editing, links, paper and layout pass",
+    );
+  } finally {
+    await browser.close();
+  }
+})();
