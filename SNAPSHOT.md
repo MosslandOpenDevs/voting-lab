@@ -1,8 +1,8 @@
 # Snapshot Hub JSON · 투표 가져오기
 
-Use the [Snapshot Hub GraphQL API](https://docs.snapshot.box/tools/api) for one binary single-choice proposal. Replace PROPOSAL_ID and save the JSON response locally. In dao.html choose the file under **Import Snapshot votes**. The synthetic example exercises the same parser.
+Use the [Snapshot Hub GraphQL API](https://docs.snapshot.box/tools/api) for one binary single-choice proposal. Replace PROPOSAL_ID and save the JSON response locally. In dao.html choose the file under **Compare a Snapshot vote**. The synthetic example exercises the same parser.
 
-[Snapshot Hub](https://docs.snapshot.box/tools/api)에서 양자택일 단일 선택 제안의 ID로 PROPOSAL_ID를 교체해 조회하세요. JSON 응답을 로컬에 저장하고 dao.html의 **Snapshot 투표 가져오기**에서 선택하세요. 합성 예시는 같은 파서를 사용합니다.
+[Snapshot Hub](https://docs.snapshot.box/tools/api)에서 양자택일 단일 선택 제안의 ID로 PROPOSAL_ID를 교체해 조회하세요. JSON 응답을 로컬에 저장하고 dao.html의 **Snapshot 투표로 비교하기**에서 선택하세요. 합성 예시는 같은 파서를 사용합니다.
 
 ```graphql
 query Votes {

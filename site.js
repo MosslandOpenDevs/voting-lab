@@ -3,6 +3,9 @@
 const $ = (id) => document.getElementById(id);
 const languages = { ko: "한국어", en: "English", ja: "日本語" };
 const tr = (ko, en, ja) => ({ ko, en, ja })[site.lang];
+// Korean particles depend on how the last digit of a number is read.
+const josa = (n, closed, open) => n + (/[013678]$/.test(n) ? closed : open);
+const ro = (n) => n + (/[036]$/.test(n) ? "으로" : "로");
 const pages = {
   "index.html": ["순위 투표", "Ranked ballots", "順位投票"],
   "dao.html": ["DAO 투표", "DAO votes", "DAO投票"],
@@ -34,15 +37,15 @@ const site = {
     };
     site.timer = setTimeout(() => site.pending?.(), 200);
   },
-  async copy(button, params) {
-    const link = site.link(params);
+  copy: (button, params) => site.copyText(button, site.link(params)),
+  async copyText(button, text) {
     try {
-      await navigator.clipboard.writeText(link);
-      button.textContent = tr("복사했습니다", "Link copied", "コピーしました");
+      await navigator.clipboard.writeText(text);
+      button.textContent = tr("복사했습니다", "Copied", "コピーしました");
+      setTimeout(() => (button.textContent = button.dataset.label), 1800);
     } catch {
-      prompt(tr("링크를 복사하세요", "Copy this link", "リンクをコピー"), link);
+      prompt(tr("복사하세요", "Copy this", "コピーしてください"), text);
     }
-    setTimeout(() => (button.textContent = button.dataset.label), 1800);
   },
   // The language of the link, else of the browser.
   read() {
@@ -60,6 +63,11 @@ const site = {
     const menu = $("language");
     menu.value = site.lang;
     menu.setAttribute("aria-label", tr("언어", "Language", "言語"));
+    document.querySelector(".repo").textContent = tr(
+      "GitHub에서 소스 보기",
+      "Source on GitHub",
+      "GitHubでソースを見る",
+    );
     for (const link of document.querySelectorAll("#pages a")) {
       const file = link.getAttribute("href").split("#")[0];
       link.textContent = tr(...pages[file]);

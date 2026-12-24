@@ -24,10 +24,10 @@
     </header>
     <main>
       <h1 id="headline"></h1>
-      <p id="dek" class="muted"></p>
-      <div id="lab">
-        <div id="rules" role="group"></div>
-        <section id="counting" aria-labelledby="method">
+      <p id="dek" class="lede"></p>
+      <div class="lab">
+        <div id="rules" class="strip" role="group"></div>
+        <section id="counting" class="main" aria-labelledby="method">
           <h2 id="method"></h2>
           <div id="legend">
             <span id="unit"></span>
@@ -36,7 +36,7 @@
           <div id="plot"></div>
           <p id="why" aria-live="polite"></p>
         </section>
-        <section id="editor" aria-labelledby="ballotsTitle">
+        <section id="editor" class="side" aria-labelledby="ballotsTitle">
           <div class="head">
             <h2 id="ballotsTitle"></h2>
             <span id="total" class="muted"></span>
@@ -52,7 +52,13 @@
         </section>
       </div>
       <footer>
-        <p id="notes" class="muted small"></p>
+        <div class="notes">
+          <p id="notes"></p>
+          <a
+            class="repo"
+            href="https://github.com/MosslandOpenDevs/voting-lab"
+          ></a>
+        </div>
         <div class="actions">
           <button id="print" type="button"></button>
           <button id="save" type="button"></button>

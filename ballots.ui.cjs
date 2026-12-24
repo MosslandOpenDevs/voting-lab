@@ -3,6 +3,7 @@ const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
+const layout = require("./layout.cjs");
 const address = (hash = "") =>
   pathToFileURL(process.cwd() + "/index.html").href + hash;
 const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
@@ -80,7 +81,7 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
     await page.click('[data-rule="borda"]');
     assert.match(await why(page), /1순위 2표×2점 \+ 2순위 7표×1점 = 11점/);
     await page.click('[data-rule="pairwise"]');
-    assert.equal(await why(page), "C가 A를 5–4, B를 6–3로 모두 이깁니다.");
+    assert.equal(await why(page), "C가 A를 5–4, B를 6–3으로 모두 이깁니다.");
 
     // One vote less for A and one more for B. The new winner is marked.
     await page.click('[data-group="1"] [data-step="1"]');
@@ -132,7 +133,7 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
     await page.waitForFunction(() => round === 1);
     assert.equal(
       await why(page),
-      "C의 2표는 다음 순위가 비어 있어 세지 않습니다. A가 4–3로 이깁니다.",
+      "C의 2표는 다음 순위가 비어 있어 세지 않습니다. A가 4–3으로 이깁니다.",
     );
     await page.waitForTimeout(900);
     assert.deepEqual(await drawn(page), [4, 3, 0, 2]);
@@ -246,11 +247,6 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
 
     // Every language: nothing moves below the count while exploring, nothing
     // is cut off, targets are large enough and no other language is left over.
-    const foreign = {
-      ko: /[ぁ-んァ-ヶ]/,
-      en: /[가-힣ぁ-んァ-ヶ一-龥]/,
-      ja: /[가-힣]/,
-    };
     for (const lang of ["ko", "en", "ja"])
       for (const width of [320, 390, 820, 1440])
         for (const votes of ["", "&" + five]) {
@@ -282,30 +278,7 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
             );
             assert.deepEqual(spill, [], `${label} ${m}`);
           }
-          assert.ok(
-            await page.evaluate(
-              () => document.documentElement.scrollWidth <= innerWidth,
-            ),
-            label + " overflows",
-          );
-          const small = await page.evaluate(() =>
-            [...document.querySelectorAll("a, button, select, input")]
-              .map((e) => [
-                e.id || e.className || e.textContent,
-                e.getBoundingClientRect(),
-              ])
-              .filter(([, r]) => r.width && (r.height < 40 || r.width < 40))
-              .map(([name, r]) => `${name} ${r.width}x${r.height}`),
-          );
-          assert.deepEqual(small, [], label);
-          const text = await page.evaluate(() => {
-            $("language").remove();
-            return (
-              document.body.innerText +
-              document.body.innerHTML.match(/aria-label="[^"]*"/g)
-            );
-          });
-          assert.doesNotMatch(text, foreign[lang], label);
+          await layout(page, lang, label);
           await page.context().close();
         }
     // Without a language in the link the browser decides.

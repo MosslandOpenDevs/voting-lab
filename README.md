@@ -14,27 +14,27 @@ Nine voters keep the same rankings. A has the most first choices, B wins a runof
 
 ![The same nine ballots counted under five rules, electing A, B, B, C and C](ranked-en.png)
 
-**How much influence should a large holder have?** Compare token voting with equal accounts, square-root weights and a cap. Then switch to ranked ballots to see what happens when the counting rule changes.
-
-Download or clone this repository. Open **dao.html** for the DAO simulator or **index.html** for ranked ballots. Select **English** or append **#en** to either local URL. Both pages work offline without a wallet or build step.
-
-![Synthetic DAO example. The largest account controls 96.2% of token weight and 20% with a cap of 100.](dao-preview.png)
+To run it yourself, download or clone this repository and open **index.html** for ranked ballots, **dao.html** for the DAO simulator or **commons.html** for votes in the UK House of Commons. The pages work offline without a wallet or build step.
 
 ## DAO experiment
 
-One account holds 10,000 simulated tokens and backs A. Four hold 100 each and back B. All five vote.
+**How much influence should a large holder have?** One account holds 10,000 simulated tokens and backs A. Four hold 100 each and back B. All five vote.
+
+![The same five accounts under four rules. A leads by token weight and square root, B with one vote each and with a cap.](dao-preview.png)
 
 | Rule for balance x | A | B | Leader |
 |---|---:|---:|---|
-| One per account | 1 | 4 | B |
+| One vote each | 1 | 4 | B |
 | Token weight x | 10,000 | 400 | A |
 | Square root of x | 100 | 40 | A |
 | Minimum of x and 100 | 100 | 400 | B |
 
-- **Whale simulation.** Move account 1 to 400. Token votes tie. At 1,600 the square-root votes tie. Account splitting can change the results. Accounts do not establish unique identities.
-- **Delegation.** Select Delegate example to route accounts 1 and 2 to account 3. Each weight is calculated before delegation. A recipient can control more than the cap. Chains and cycles are rejected. An inactive recipient leaves all delegated weight uncast.
-- **Quorum.** Reset and make account 1 inactive. At 50%, equal accounts meet quorum (4/5), while token votes fall short (400/10,400). Each rule divides cast weight by all eligible weight. Equality meets quorum. A tie or zero votes produces no winner.
-- **Snapshot.** Try synthetic JSON or import a [Hub response](SNAPSHOT.md). Imported voting power may already reflect delegation. The app compares only the supplied votes and disables quorum and delegation in this mode.
+- **Balance.** Drag or type the balance of account 1. Token votes tie at 400 and square-root votes at 1,600. The colors of the slider show who leads at each balance.
+- **Wallets.** Spread the same balance over five wallets. A then leads with one vote each (5–4) and under the cap (500–400). Accounts do not establish unique identities.
+- **Delegation.** Press **Delegation example** to route accounts 1 and 2 to account 3. Each weight is calculated before delegation, so a recipient can control more than the cap. Chains and cycles are rejected. An inactive recipient leaves all delegated weight uncast.
+- **Quorum.** Return to the first example and set account 1 to **Away**. At 50%, one vote each meets quorum (4/5), while token votes fall short (400/10,400). Each rule divides cast weight by all eligible weight. Equality meets quorum. A tie or zero votes produces no winner.
+- **Links.** The address holds the setup, for example `#accounts=10000A.100B.100B.100B.100B&cap=100&quorum=50&wallets=5&rule=equal`: each balance with its choice (A, B or N for away), followed by the number of the account it delegates to.
+- **Snapshot.** Try synthetic JSON or import a [Hub response](SNAPSHOT.md). Imported voting power may already reflect delegation. The app compares only the supplied votes and leaves out quorum and delegation in this mode. Imported votes never enter the address.
 
 The lab models hypothetical rules. It does not execute transactions, authenticate voters or reproduce an official Mossland vote. Square-root weighting is a balance transformation, not a credit-spending mechanism. Calculations use JavaScript numbers and treat relative differences up to 1e-12 as ties.
 

@@ -477,7 +477,7 @@ function explain() {
       ]);
       said.push(
         tr(
-          `${winner}가 ${list.map(([c, s]) => `${c}를 ${s}`).join(", ")}로 모두 이깁니다.`,
+          `${winner}가 ${ro(list.map(([c, s]) => `${c}를 ${s}`).join(", "))} 모두 이깁니다.`,
           `${winner} beats ${join(list.map(([c, s]) => `${c} ${s}`))}.`,
           `${winner}は${list.map(([c, s]) => `${c}に${s}`).join("、")}ですべて勝ちます。`,
         ),
@@ -523,12 +523,12 @@ function explain() {
       said.push(
         totals[winner] === totals[rival]
           ? tr(
-              `${winner}와 ${rival}가 ${last}로 같습니다.`,
+              `${winner}와 ${rival}가 ${ro(last)} 같습니다.`,
               `${winner} and ${rival} are level at ${last}.`,
               `${winner}と${rival}が${last}で並びます。`,
             )
           : tr(
-              `${winner}가 ${last}로 이깁니다.`,
+              `${winner}가 ${ro(last)} 이깁니다.`,
               `${winner} wins ${last}.`,
               `${winner}が${last}で勝ちます。`,
             ),

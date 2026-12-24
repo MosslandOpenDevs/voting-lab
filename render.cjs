@@ -13,11 +13,15 @@ fs.mkdirSync("output", { recursive: true });
     const page = await browser.newPage({
       viewport: { width: 1200, height: 800 },
     });
-    for (const lang of ["en", "ko"]) {
-      await page.goto("about:blank");
-      await page.goto(address("index.html#" + lang));
-      await page.screenshot({ path: `output/ranked-${lang}.png` });
-    }
+    for (const [file, en, ko] of [
+      ["index.html", "ranked-en", "ranked-ko"],
+      ["dao.html", "dao-preview", "dao-preview-ko"],
+    ])
+      for (const [lang, name] of Object.entries({ en, ko })) {
+        await page.goto("about:blank");
+        await page.goto(address(file + "#" + lang));
+        await page.screenshot({ path: `output/${name}.png` });
+      }
     // One pass through the rules on a phone, five frames a second.
     await page.setViewportSize({ width: 480, height: 660 });
     await page.goto("about:blank");

@@ -1,63 +1,122 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>DAO · Mossland Voting Lab</title>
-  <link rel="stylesheet" href="style.css" /><link
-    rel="stylesheet"
-    href="dao.css"
-  />
-  <main>
-    <header>
-      MOSSLAND / VOTING LAB <a id="back" href="index.html"></a
-      ><button id="lang"></button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DAO · Voting Lab · Mossland</title>
+    <meta
+      name="description"
+      content="Compare token weight, one vote per account, square roots and a cap on the same synthetic DAO vote. Change balances, wallets, delegation and quorum."
+    />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="site.css" />
+    <link rel="stylesheet" href="dao.css" />
+  </head>
+  <body>
+    <header class="site">
+      <a class="mast" href="index.html">MOSSLAND / VOTING LAB</a>
+      <nav id="pages">
+        <a href="index.html"></a>
+        <a href="dao.html" aria-current="page"></a>
+        <a href="commons.html"></a>
+      </nav>
+      <select id="language"></select>
     </header>
-    <h1 id="title"></h1>
-    <p id="source"></p>
-    <article>
-      <section>
-        <strong id="chartTitle"></strong>
-        <p id="insight"></p>
-        <div id="bars" aria-live="polite"></div>
-        <p id="key"></p>
+    <main>
+      <h1 id="title"></h1>
+      <p id="source" class="lede"></p>
+      <div class="lab">
+        <div id="bars" class="strip" role="group"></div>
+        <div class="main">
+          <section id="controls">
+            <div id="holder">
+              <div class="field">
+                <label for="whale" id="whaleLabel"></label>
+                <input id="whale" type="number" min="1" max="20000" />
+              </div>
+              <input
+                id="dial"
+                type="range"
+                min="0"
+                aria-labelledby="whaleLabel"
+              />
+              <p id="turning" class="muted small"></p>
+            </div>
+            <div class="fields">
+              <label
+                ><span id="walletsLabel"></span
+                ><input id="wallets" type="number" min="1" max="100"
+              /></label>
+              <label
+                ><span id="limit"></span
+                ><input id="cap" type="number" min="1" max="1000000000000000"
+              /></label>
+              <label
+                ><span id="threshold"></span
+                ><input id="quorum" type="number" min="0" max="100"
+              /></label>
+            </div>
+            <p id="splitting" class="muted small"></p>
+          </section>
+          <section aria-labelledby="method">
+            <h2 id="method"></h2>
+            <div id="tally"></div>
+            <p id="insight" aria-live="polite"></p>
+          </section>
+        </div>
+        <section class="side" aria-labelledby="ballots">
+          <div class="head">
+            <h2 id="ballots"></h2>
+            <span id="supply" class="muted"></span>
+          </div>
+          <div id="rows"></div>
+          <p id="tip" class="muted small"></p>
+          <div class="actions">
+            <button id="delegate" type="button"></button>
+            <button id="baseline" type="button"></button>
+          </div>
+          <button id="copy" class="primary" type="button"></button>
+        </section>
+      </div>
+      <section id="import">
+        <h2 id="importTitle"></h2>
+        <p id="help"></p>
+        <div class="actions">
+          <input
+            id="file"
+            class="spoken"
+            type="file"
+            accept=".json,application/json"
+          /><label for="file" id="choose" class="button"></label>
+          <button id="fixture" type="button"></button>
+        </div>
+        <p id="error" role="alert"></p>
+        <details>
+          <summary id="queryTitle"></summary>
+          <pre id="query">
+query Votes {
+  votes(first: 1000, skip: 0, where: { proposal: "PROPOSAL_ID" }) {
+    voter
+    vp
+    choice
+    proposal { id type choices }
+  }
+}</pre>
+          <button id="copyQuery" type="button"></button>
+        </details>
       </section>
-      <aside>
-        <label for="whale" id="whaleLabel"></label
-        ><input id="whale" type="range" min="1" max="20000" value="10000" />
-        <label
-          ><span id="limit"></span
-          ><input
-            id="cap"
-            type="number"
-            min="1"
-            max="1000000000000000"
-            value="100"
-        /></label>
-        <label
-          ><span id="threshold"></span
-          ><input id="quorum" type="number" min="0" max="100" value="50"
-        /></label>
-        <nav>
-          <button id="baseline"></button><button id="delegate"></button>
-        </nav>
-        <p id="tip"></p>
-      </aside>
-    </article>
-    <p id="error" role="alert"></p>
-    <section id="editor">
-      <strong id="ballots"></strong>
-      <div id="rows"></div>
-    </section>
-    <section>
-      <strong id="importTitle"></strong>
-      <p id="help"></p>
-      <input type="file" id="file" accept=".json,application/json" /><button
-        id="fixture"
-      ></button>
-      <p id="privacy"></p>
-    </section>
-  </main>
-  <script src="dao.js"></script>
-  <script src="dashboard.js"></script>
+      <footer>
+        <div class="notes">
+          <p id="notes"></p>
+          <a
+            class="repo"
+            href="https://github.com/MosslandOpenDevs/voting-lab"
+          ></a>
+        </div>
+      </footer>
+    </main>
+    <script src="dao.js"></script>
+    <script src="site.js"></script>
+    <script src="dashboard.js"></script>
+  </body>
 </html>

@@ -1,79 +1,4 @@
 /* Ranked ballots: winners under five rules, the count, and the ballots. */
-#dek {
-  margin-bottom: 20px;
-}
-#lab {
-  display: grid;
-  grid-template:
-    "rules editor" auto "counting editor" 1fr / minmax(0, 1fr)
-    352px;
-  column-gap: 40px;
-}
-#rules {
-  grid-area: rules;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  background: var(--bg);
-  border-top: 2px solid var(--ink);
-  border-bottom: 1px solid var(--line);
-}
-#rules button {
-  display: grid;
-  grid-template-rows: 22px 48px 22px;
-  gap: 6px;
-  align-items: center;
-  justify-items: center;
-  min-width: 0;
-  padding: 12px 4px;
-  border: 0;
-  border-radius: 0;
-  border-left: 1px solid var(--line);
-  background: none;
-  line-height: 1.25;
-}
-#rules button:first-child {
-  border-left: 0;
-}
-#rules button:hover {
-  background: var(--soft);
-}
-#rules button[aria-pressed="true"] {
-  background: var(--soft);
-  box-shadow: inset 0 -4px var(--ink);
-}
-#rules .token {
-  width: 48px;
-  font-size: 26px;
-}
-.score {
-  color: var(--muted);
-  font-size: 14px;
-  white-space: nowrap;
-}
-.score.mark {
-  color: var(--warn);
-}
-.token {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--tint);
-  color: var(--on);
-  font:
-    750 15px/1 system-ui,
-    sans-serif;
-}
-.token.none {
-  background: none;
-  border: 2px dashed var(--edge);
-  color: var(--muted);
-}
-#counting {
-  grid-area: counting;
-  padding-top: 20px;
-}
 #legend {
   display: flex;
   align-items: center;
@@ -221,11 +146,6 @@
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
-#editor {
-  grid-area: editor;
-  padding-left: 40px;
-  border-left: 1px solid var(--line);
-}
 #example {
   width: 100%;
   margin: 4px 0 12px;
@@ -311,11 +231,6 @@
 .letters button[aria-pressed="true"] {
   opacity: 0.35;
 }
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 #editor > .actions {
   margin: 12px 0 8px;
 }
@@ -330,60 +245,10 @@
   margin-top: 8px;
   color: var(--warn);
 }
-footer {
-  display: flex;
-  align-items: start;
-  gap: 16px 40px;
-  margin-top: 16px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-}
-#notes {
-  flex: 1;
-}
 #card {
   display: none;
 }
-@media (max-width: 959px) {
-  #lab {
-    display: block;
-  }
-  #rules {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-  }
-  #editor {
-    margin-top: 12px;
-    padding: 12px 0 0;
-    border-left: 0;
-    border-top: 2px solid var(--ink);
-  }
-  footer {
-    display: block;
-  }
-  footer .actions {
-    margin-top: 16px;
-  }
-}
 @media (max-width: 599px) {
-  #dek {
-    font-size: 15px;
-    margin-bottom: 14px;
-  }
-  #rules button {
-    grid-template-rows: 34px 38px 18px;
-    gap: 4px;
-    padding: 6px 2px 8px;
-    font-size: 14px;
-  }
-  #rules .token {
-    width: 38px;
-    font-size: 21px;
-  }
-  #counting {
-    padding-top: 14px;
-  }
   #plot {
     --row: 52px;
   }
@@ -394,16 +259,11 @@ footer {
   #plot.of5 td {
     font-size: 14px;
   }
-  footer .actions > * {
-    flex: 1;
-  }
 }
 @media (max-width: 359px) {
   #method {
     font-size: 16px;
   }
-  #rules button,
-  .score,
   #plot.of5 td {
     font-size: 13px;
     letter-spacing: -0.02em;
@@ -424,22 +284,13 @@ footer {
   }
 }
 @media print {
-  #lab {
-    display: block;
-  }
   #counting,
   #editor select,
   #editor .actions,
   #ballots [data-step],
   #ballots svg,
-  #copy,
-  footer .actions,
-  #dek {
+  #copy {
     display: none;
-  }
-  #editor {
-    padding: 0;
-    border: 0;
   }
   #ballots input {
     border: 0;
@@ -459,9 +310,5 @@ footer {
   #card th:first-child {
     padding-left: 0;
     text-align: left;
-  }
-  * {
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
   }
 }
