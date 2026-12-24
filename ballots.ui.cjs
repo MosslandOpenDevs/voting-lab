@@ -269,6 +269,24 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
             reducedMotion: "reduce",
           });
           const label = `${lang} ${width} ${votes ? "five" : "three"}`;
+          const names = await page.locator("#rules .name").evaluateAll((all) =>
+            all.map(({ firstChild }) => {
+              const lines = [];
+              let top;
+              for (let i = 0; i < firstChild.length; i++) {
+                const range = document.createRange();
+                range.setStart(firstChild, i);
+                range.setEnd(firstChild, i + 1);
+                const { width, y } = range.getBoundingClientRect();
+                if (width && (top === undefined || y > top + 4)) lines.push("");
+                if (width) top = y;
+                if (lines.length) lines[lines.length - 1] += firstChild.data[i];
+              }
+              return lines.map((line) => line.replace(/[\s\u200b]/g, ""));
+            }),
+          );
+          if (lang === "ja" && names[2].length > 1)
+            assert.deepEqual(names[2], ["最下位", "除外"], label);
           const top = () =>
             page.evaluate(
               () => $("editor").getBoundingClientRect().top + scrollY,

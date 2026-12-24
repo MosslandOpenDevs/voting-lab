@@ -253,6 +253,8 @@ summary {
 .strip button {
   display: grid;
   grid-template-rows: 22px 48px 22px;
+  /* Japanese names mark their own break with a zero-width space. */
+  word-break: keep-all;
   gap: 6px;
   align-items: center;
   justify-items: center;
