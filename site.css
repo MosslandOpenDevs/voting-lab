@@ -212,6 +212,11 @@ input.spoken:focus-visible + .button {
   flex-wrap: wrap;
   gap: 8px;
 }
+summary {
+  width: fit-content;
+  color: var(--accent);
+  line-height: 44px;
+}
 .head {
   display: flex;
   align-items: baseline;
@@ -275,6 +280,7 @@ input.spoken:focus-visible + .button {
   font-size: 14px;
   white-space: nowrap;
 }
+.mark,
 .score.mark {
   color: var(--warn);
 }
@@ -295,6 +301,29 @@ input.spoken:focus-visible + .button {
   background: none;
   border: 2px dashed var(--edge);
   color: var(--muted);
+}
+
+.sums {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.sums .small {
+  font-weight: 400;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  align-items: end;
+}
+.fields label {
+  display: grid;
+  gap: 4px;
 }
 
 footer {

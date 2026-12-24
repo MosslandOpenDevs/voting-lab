@@ -4,7 +4,7 @@
   "license": "MIT",
   "scripts": {
     "test": "node test.cjs && node dao.test.cjs",
-    "test:ui": "node ballots.ui.cjs && node dao.ui.cjs",
+    "test:ui": "node ballots.ui.cjs && node dao.ui.cjs && node commons.ui.cjs && node commons.test.cjs",
     "render": "node render.cjs"
   },
   "devDependencies": {

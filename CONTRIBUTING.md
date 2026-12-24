@@ -13,7 +13,7 @@ npx playwright-core install chromium
 BROWSER_CHANNEL=chromium npm run test:ui
 ```
 
-The browser check defaults to installed Chrome when BROWSER_CHANNEL is unset. It covers rules, editing, shared links, JSON downloads, A4 layout, 320px screens, three languages and reduced motion. GitHub Actions runs both test suites on pushes and pull requests.
+The browser check defaults to installed Chrome when BROWSER_CHANNEL is unset. It covers rules, editing, shared links, JSON files, A4 layout, 320px screens, three languages and reduced motion on all three pages. The official API is replaced by fixed answers. **node commons.test.cjs --online** asks it once. GitHub Actions runs both test suites on pushes and pull requests.
 
 ## Media
 
@@ -21,6 +21,7 @@ Install FFmpeg. Run **BROWSER_CHANNEL=chromium npm run render**. The renderer wr
 
 ## Making changes
 
+- site.css and site.js hold the header, type, colors, controls and language shared by the three pages. layout.cjs checks what every page must keep at each width.
 - Keep the ranking order and JSON examples consistent across the two guides.
 - For a rule change, document tie handling and add an independent calculation to test.cjs.
 - For interface changes, check Korean, English and Japanese labels, keyboard controls and the print layout.

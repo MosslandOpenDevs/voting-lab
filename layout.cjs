@@ -20,9 +20,18 @@ module.exports = async (page, lang, label) => {
     if (document.documentElement.scrollWidth > innerWidth)
       problems.push("page scrolls sideways");
     for (const e of document.querySelectorAll("body *")) {
-      if (!visible(e) || e.closest("pre, svg, script")) continue;
+      // The bars of #history repeat a list that has full-size rows.
+      if (!visible(e) || e.closest("pre, svg, script, #history")) continue;
       const { width, height, right } = e.getBoundingClientRect();
-      if (width && right > limit + 1.5 && e.closest("main *, header *"))
+      // Half the handle of a slider may reach into the margin.
+      const reach =
+        e.type === "range" || parseFloat(getComputedStyle(e).marginRight) < 0;
+      if (
+        width &&
+        right > limit + 1.5 &&
+        !reach &&
+        e.closest("main *, header *")
+      )
         problems.push(`${name(e)} ends ${right - limit}px past the margin`);
       if (
         e.matches("a, button, select, input, summary") &&

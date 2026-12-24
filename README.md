@@ -8,7 +8,7 @@
 
 [한국어 안내](README.ko.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
-[**Count one set of ballots five ways**](https://mosslandopendevs.github.io/voting-lab/#en) · [DAO simulator](https://mosslandopendevs.github.io/voting-lab/dao.html#en)
+[**Count one set of ballots five ways**](https://mosslandopendevs.github.io/voting-lab/#en) · [DAO simulator](https://mosslandopendevs.github.io/voting-lab/dao.html#en) · [UK Commons votes](https://mosslandopendevs.github.io/voting-lab/commons.html#en)
 
 Nine voters keep the same rankings. A has the most first choices, B wins a runoff, and C wins on rank points and in one-on-one contests. Change the ballots, trace each count and share the exact case by link.
 
@@ -37,6 +37,27 @@ To run it yourself, download or clone this repository and open **index.html** fo
 - **Snapshot.** Try synthetic JSON or import a [Hub response](SNAPSHOT.md). Imported voting power may already reflect delegation. The app compares only the supplied votes and leaves out quorum and delegation in this mode. Imported votes never enter the address.
 
 The lab models hypothetical rules. It does not execute transactions, authenticate voters or reproduce an official Mossland vote. Square-root weighting is a balance transformation, not a credit-spending mechanism. Calculations use JavaScript numbers and treat relative differences up to 1e-12 as ties.
+
+## UK Commons votes
+
+**What pass mark would have flipped a vote?** The page opens with a recorded vote of the UK House of Commons, 324 ayes to 112 noes, and counts it at six pass marks. It passes up to 74.3%. At 75% it is three votes short.
+
+![A recorded vote at six pass marks. It passes at a majority, 60% and 67% and fails at 75%, 80% and 90%.](commons-preview.png)
+
+| Pass mark | Ayes needed of 436 | Result | Votes that must change sides to flip it |
+|---|---:|---|---:|
+| Over 50% | 219 | Pass | 106 |
+| 60% | 262 | Pass | 63 |
+| 67% | 293 | Pass | 32 |
+| 75% | 327 | Fail | 3 |
+| 80% | 349 | Fail | 25 |
+| 90% | 393 | Fail | 69 |
+
+- Press a pass mark, drag the circle on the bar to move votes from one side to the other, or choose another of the 16 votes saved from the official record.
+- **Compare the votes** lists votes whose result differs between two rules, votes that a few switches would flip and the working behind each result. **Get latest tallies** asks the official API for its 16 latest votes, only when pressed, and compares them with the saved copy.
+- **Copy link** keeps the vote and the pass mark, for example `commons.html#division=2523&limit=75`, together with moved votes and filters.
+
+Marks other than a majority are simulated and do not replace the official result. The share is ayes ÷ (ayes + noes). Abstentions and absences are not in the data, and a tie is not a majority.
 
 ## Ranked ballot experiment
 

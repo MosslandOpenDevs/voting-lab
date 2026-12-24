@@ -16,6 +16,7 @@ fs.mkdirSync("output", { recursive: true });
     for (const [file, en, ko] of [
       ["index.html", "ranked-en", "ranked-ko"],
       ["dao.html", "dao-preview", "dao-preview-ko"],
+      ["commons.html", "commons-preview", "commons-preview-ko"],
     ])
       for (const [lang, name] of Object.entries({ en, ko })) {
         await page.goto("about:blank");

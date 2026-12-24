@@ -10,14 +10,31 @@ const assert = require("node:assert/strict");
     const p = await browser.newPage({
       viewport: { width: 1200, height: 1000 },
       reducedMotion: "no-preference",
+      locale: "ko-KR",
     });
     const url = pathToFileURL(process.cwd() + "/commons.html").href;
     const requests = [];
     p.on("request", (r) => {
       if (r.url().startsWith("http")) requests.push(r.url());
     });
+    // The tools below the vote are folded unless the address uses them.
+    const tools = async () => {
+      if (!(await p.evaluate(() => document.querySelector("#more").open)))
+        await p.click("#moreTitle");
+    };
+    const reload = async () => {
+      await p.reload();
+      await tools();
+    };
     await p.goto(url);
     assert.equal(requests.length, 0);
+    assert.match(await p.innerText("#clock"), /2523/);
+    assert.equal(await p.inputValue("#limit"), "75");
+    // Start the comparison from the first vote at 80%.
+    await tools();
+    await p.selectOption("#limit", "80");
+    await p.click("#prev");
+    await p.click("#prev");
     assert.match(await p.innerText("#source"), /저장본/);
     assert.equal(await p.locator("#history button").count(), 16);
     const counts = () => p.locator("#thresholds b").allTextContents();
@@ -202,7 +219,7 @@ const assert = require("node:assert/strict");
       /부결 → 가결 · ID 2531/,
     );
     await p.click("#pin");
-    await p.reload();
+    await reload();
     assert.equal(await p.inputValue("#base"), "90");
     assert.ok(
       await p.evaluate(
@@ -224,7 +241,7 @@ const assert = require("node:assert/strict");
     assert.ok(await p.isDisabled("#margins"));
     await p.click('#outcomes button[value="0"]');
     assert.equal(await p.innerText("#marginCount"), "1 / 16건");
-    await p.click("details:has(#dailyMargins) summary");
+    await p.click("#dailyTitle");
     const daily = p.locator("#dailyMargins meter");
     const dailyCounts = () =>
       daily.evaluateAll((ms) => ms.map((m) => [m.value, m.max]));
@@ -248,7 +265,7 @@ const assert = require("node:assert/strict");
       [0, 7],
     ]);
     await p.click('#outcomes button[value="0"]');
-    await p.click("details:has(#dailyMargins) summary");
+    await p.click("#dailyTitle");
     assert.equal(await p.inputValue("#margins"), "");
     await p.selectOption("#margins", "2531");
     assert.match(await p.innerText("#clock"), /2531/);
@@ -273,7 +290,7 @@ const assert = require("node:assert/strict");
     assert.equal(p.url(), url + "#division=2523&limit=75");
     await p.click("#next");
     await p.selectOption("#limit", "90");
-    await p.reload();
+    await reload();
     assert.match(await p.innerText("#clock"), /2523/);
     assert.equal(await p.inputValue("#limit"), "75");
     assert.equal(await p.innerText("#switchLimit"), "3표");
@@ -288,7 +305,7 @@ const assert = require("node:assert/strict");
     assert.equal(p.url(), url + "#division=2523&limit=75&budget=5&outcome=1");
     await p.selectOption("#budget", "");
     await p.click('#outcomes button[value="-1"]');
-    await p.reload();
+    await reload();
     assert.equal(await p.inputValue("#budget"), "5");
     assert.equal(await p.inputValue("#margins"), "2523");
     assert.equal(await p.innerText("#marginCount"), "1 / 16건");
@@ -300,20 +317,21 @@ const assert = require("node:assert/strict");
     );
     await p.click('#outcomes button[value="-1"]');
     await p.click("#pin");
-    await p.reload();
+    await reload();
     assert.ok(await p.isDisabled("#margins"));
     assert.match(await p.innerText("#clock"), /2523/);
     for (const bad of ["budget=2", "outcome=7", "budget=5&budget=10"]) {
-      await p.goto(url + "#division=2523&limit=75&" + bad);
-      await p.reload();
+      await p.goto(url + "#division=2524&limit=90&" + bad);
+      await reload();
       assert.match(await p.innerText("#pinStatus"), /잘못된/);
-      assert.equal(await p.inputValue("#limit"), "80");
+      assert.equal(await p.inputValue("#limit"), "75");
       assert.equal(await p.inputValue("#budget"), "");
     }
     await p.goto(url + "#division=0&limit=101");
-    await p.reload();
+    await reload();
     assert.match(await p.innerText("#pinStatus"), /잘못된/);
-    assert.equal(await p.inputValue("#limit"), "80");
+    assert.equal(await p.inputValue("#limit"), "75");
+    await p.selectOption("#limit", "80");
     assert.equal(requests.length, 0);
     await p.evaluate(() => {
       const sample = (a, n) => [{ ...savedVotes[0], AyeCount: a, NoCount: n }];

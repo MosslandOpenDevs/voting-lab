@@ -57,16 +57,6 @@
   border-radius: 50%;
   background: var(--bg);
 }
-.fields {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  align-items: end;
-}
-.fields label {
-  display: grid;
-  gap: 4px;
-}
 input[type="number"] {
   min-width: 0;
   width: 100%;
@@ -90,17 +80,6 @@ input[aria-invalid="true"] {
 }
 #splitting {
   margin-top: 8px;
-}
-.sums {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 48px;
-  font-size: 20px;
-  font-weight: 700;
-}
-.sums .small {
-  font-weight: 400;
 }
 .track {
   display: flex;
@@ -191,11 +170,6 @@ input[aria-invalid="true"] {
 }
 #error:empty {
   display: none;
-}
-summary {
-  width: fit-content;
-  color: var(--accent);
-  line-height: 44px;
 }
 pre {
   overflow-x: auto;
