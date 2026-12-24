@@ -245,6 +245,20 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
     );
     await page.context().close();
 
+    // Six taps on one place reach one ranking, also in browsers that do not
+    // hold the scroll position when the texts above change length.
+    for (const lang of ["ko", "en", "ja"]) {
+      page = await open("#" + lang, { viewport: { width: 320, height: 640 } });
+      await page.addStyleTag({ content: "html { overflow-anchor: none }" });
+      const plus = page.locator('[data-group="2"] [data-step="1"]');
+      await plus.evaluate((e) => e.scrollIntoView({ block: "center" }));
+      const box = await plus.boundingBox();
+      for (let i = 0; i < 6; i++)
+        await page.mouse.click(box.x + 22, box.y + 22, { delay: 20 });
+      assert.deepEqual(await counted(page), [4, 3, 8], lang);
+      await page.context().close();
+    }
+
     // Every language: nothing moves below the count while exploring, nothing
     // is cut off, targets are large enough and no other language is left over.
     for (const lang of ["ko", "en", "ja"])

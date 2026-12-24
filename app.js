@@ -126,7 +126,12 @@ function changed() {
   evaluate();
   round = results[rule].rounds.length - 1;
   $("notice").textContent = "";
+  // The texts above the ballots change length. Without scroll anchoring, as in
+  // Safari, the next tap would land on another ranking.
+  const top = () => $("editor").getBoundingClientRect().top;
+  const before = top();
   render();
+  scrollBy({ top: top() - before, behavior: "instant" });
   site.remember(state());
 }
 function choose(next) {

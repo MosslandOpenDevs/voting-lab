@@ -142,7 +142,7 @@
   font-weight: 750;
 }
 #why {
-  min-height: 4.65em;
+  min-height: calc(4.65em + 13px);
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
@@ -263,6 +263,9 @@
 @media (max-width: 359px) {
   #method {
     font-size: 16px;
+  }
+  #why {
+    min-height: calc(6.2em + 13px);
   }
   #plot.of5 td {
     font-size: 13px;
