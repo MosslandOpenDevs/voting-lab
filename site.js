@@ -47,9 +47,12 @@ const site = {
       prompt(tr("복사하세요", "Copy this", "コピーしてください"), text);
     }
   },
-  // The language of the link, else of the browser.
+  // The language of the link, else of the browser. Links of the other
+  // Mossland sites carry it as ?lang=ko.
   read() {
-    const asked = site.params().get("lang");
+    const asked =
+      site.params().get("lang") ??
+      new URLSearchParams(location.search).get("lang");
     site.chosen = asked in languages;
     site.lang = site.chosen
       ? asked

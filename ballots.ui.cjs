@@ -197,6 +197,14 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
       assert.match(await other.textContent("#notice"), /could not be read/);
       assert.equal(await winners(other), "ABBCC");
     }
+    // A link in the form of the other Mossland sites; the menu still wins.
+    await other.goto("about:blank");
+    await other.goto(address("?lang=ja"));
+    assert.equal(await other.evaluate(() => document.documentElement.lang), "ja");
+    await other.selectOption("#language", "ko");
+    await other.waitForFunction(() => location.hash.includes("ko"));
+    await other.reload();
+    assert.equal(await other.evaluate(() => document.documentElement.lang), "ko");
     await other.context().close();
 
     // Downloads and paper.
