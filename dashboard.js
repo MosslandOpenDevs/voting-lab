@@ -5,15 +5,28 @@ let members,
   fixture = false,
   rule = 1;
 const settings = { cap: 100, quorum: 50, wallets: 1 };
-const fmt = (n) =>
+const fmt = (n, digits = 1) =>
   n.toLocaleString(
     "en-US",
-    n < 1 ? { maximumSignificantDigits: 3 } : { maximumFractionDigits: 1 },
+    n < 1
+      ? { maximumSignificantDigits: digits + 2 }
+      : { maximumFractionDigits: digits },
   );
-const percent = (part, whole) =>
-  (whole ? (100 * part) / whole : 0).toLocaleString("en-US", {
-    maximumFractionDigits: 1,
-  }) + "%";
+// The decimals that keep two different numbers from printing alike.
+function decimals(a, b) {
+  let digits = 1;
+  if (Math.abs(a - b) > 1e-9 * Math.max(a, b))
+    while (digits < 9 && fmt(a, digits) === fmt(b, digits)) digits++;
+  return digits;
+}
+// A share next to a half or to the quorum never prints as exactly that.
+function percent(part, whole, digits) {
+  const share = whole ? (100 * part) / whole : 0;
+  digits ??= Math.max(...[50, settings.quorum].map((x) => decimals(share, x)));
+  return (
+    share.toLocaleString("en-US", { maximumFractionDigits: digits }) + "%"
+  );
+}
 const token = (choice) =>
   choice
     ? `<b class="token" style="--tint:var(--${choice.toLowerCase()})">${choice}</b>`
@@ -191,16 +204,18 @@ function renderTally() {
     return `<div class="${choice ? "" : "idle"}" style="flex-grow:${sum};${tint}">${inside}</div>`;
   };
   $("tally").innerHTML =
-    `<div class="sums"><span>${token("A")} ${fmt(r.A)}</span>${
+    `<div class="sums"><span>${token("A")} ${fmt(r.A, decimals(r.A, r.B))}</span>${
       r.turnout === null
         ? ""
         : `<span class="muted small">${tr("참여", "Turnout", "投票率")} ${percent(r.A + r.B, r.total)}</span>`
-    }<span>${fmt(r.B)} ${token("B")}</span></div><div class="track">${part("A")}${part(null)}${part("B")}</div>`;
+    }<span>${fmt(r.B, decimals(r.A, r.B))} ${token("B")}</span></div><div class="track">${part("A")}${part(null)}${part("B")}</div>`;
   $("insight").textContent = explain(r);
 }
 function explain(r) {
   const cast = r.A + r.B;
-  const score = `${fmt(Math.max(r.A, r.B))}\u2060–\u2060${fmt(Math.min(r.A, r.B))}`;
+  const score = [Math.max(r.A, r.B), Math.min(r.A, r.B)]
+    .map((n) => fmt(n, decimals(r.A, r.B)))
+    .join("\u2060–\u2060");
   const result = {
     none: tr(
       "행사된 의결권이 없습니다.",
@@ -399,6 +414,7 @@ function renderShares() {
     row.lastElementChild.textContent = percent(
       weights[row.dataset.account],
       r.total,
+      1,
     );
   $("supply").textContent = labels
     ? tr(

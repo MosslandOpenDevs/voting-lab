@@ -74,6 +74,26 @@ const address = (link) => {
     assert.equal(await page.inputValue("#whale"), "400");
     assert.match(await text("#insight"), /level at 400–400/);
 
+    // Next to a turning point the numbers still tell the two sides apart.
+    await page.click("#baseline");
+    await page.click('[data-rule="2"]');
+    assert.match(await text("#turning"), /A leads from 1,601$/);
+    await page.fill("#whale", "1601");
+    assert.match(await text("#insight"), /^A leads 40\.01–40\./);
+    assert.match(await text("#tally"), /A 40\.01Turnout 100%40 B/);
+    assert.equal(
+      await page.textContent('[data-rule="2"] .score'),
+      "50.01%",
+    );
+    await page.locator(".member select").first().selectOption("2");
+    assert.match(
+      await text("#insight"),
+      /^Only 49\.99% took part, short of the 50% quorum/,
+    );
+    assert.match(await text("#tally"), /Turnout 49\.99%/);
+    await page.fill("#whale", "1600");
+    assert.match(await text("#insight"), /^B leads 40–0/);
+
     // Ten thousand tokens in five wallets win where one account could not.
     await page.click("#baseline");
     await page.click('[data-rule="0"]');
