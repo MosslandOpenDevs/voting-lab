@@ -27,6 +27,15 @@ const orMore = (limit) =>
   tr(`${limit}% 이상`, `${limit}% or more`, `${limit}%以上`);
 const stamp = (date) => date.slice(0, 16).replace("T", " ");
 const rate = ({ a, total }) => (100 * a) / total;
+// A share just off a pass mark takes the decimals that tell the two apart.
+function shareOf(row) {
+  let digits = 1;
+  const alike = (limit) =>
+    Number(rate(row).toFixed(digits)) === limit &&
+    100 * row.a !== limit * row.total;
+  while (marks.some((limit) => alike(Number(limit) || 50))) digits++;
+  return rate(row).toFixed(digits) + "%";
+}
 
 // ---- Records ---------------------------------------------------------------
 // Only expose locally defined diagnostics, never raw response bodies. The
@@ -167,7 +176,7 @@ function showTrial(row, limit) {
 
   $("aye").textContent = tr(`찬성 ${a}표`, `${a} ayes`, `賛成 ${a}票`);
   $("no").textContent = tr(`반대 ${n}표`, `${n} noes`, `反対 ${n}票`);
-  const share = ((100 * a) / row.total).toFixed(1) + "%";
+  const share = shareOf({ a, total: row.total });
   $("ratio").textContent = tr(
     `${share} / ${row.total}표`,
     `${share} of ${row.total}`,
@@ -313,7 +322,7 @@ function entry(row, i) {
   const [name, share] = button.children;
   name.firstElementChild.textContent = rest.join(": ") || parent;
   name.lastElementChild.textContent = rest.length ? parent : "";
-  share.textContent = rate(row).toFixed(1) + "%";
+  share.textContent = shareOf(row);
   button.onclick = () => {
     jump(i);
     // On a phone the vote is above the list.
@@ -333,6 +342,12 @@ function listVotes() {
   buttons.forEach((button, i) => (button.dataset.id = rows[i].id));
 }
 function showList() {
+  // The verdicts below follow the chosen mark, not the recorded result.
+  $("others").textContent = tr(
+    `${mark ? mark + "%" : majorityName()} 기준 결과`,
+    mark ? `Results at ${mark}%` : "Majority results",
+    `${mark ? mark + "%" : majorityName()}での結果`,
+  );
   const failed = $("failing").children.length;
   const [from, to] = [rows[0], rows.at(-1)].map((r) => r.date.slice(0, 10));
   $("amount").textContent = from === to ? from : `${from} – ${to.slice(5)}`;
@@ -810,7 +825,6 @@ function label() {
     "Numbers: votes that must change sides to flip it.",
     "数字は結果を覆すのに必要な票です。",
   );
-  set("others", "표결 고르기", "Choose a vote", "採決を選ぶ");
   set(
     "pin",
     "이 표결 링크 복사",

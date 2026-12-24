@@ -73,6 +73,22 @@ const address = (hash = "") =>
       /과반 기준에서는 106표가 찬성에서/,
     );
     assert.equal(await text(page, "#mark"), "50%");
+    // The list names the mark its verdicts follow.
+    assert.equal(await text(page, "#others"), "과반 기준 결과");
+    await page.click('#marks [value="90"]');
+    assert.equal(await text(page, "#others"), "90% 기준 결과");
+    await page.click('#marks [value=""]');
+    // 401 of 535 is not printed as the 75% it misses.
+    assert.deepEqual(
+      await page.evaluate(() =>
+        [
+          [401, 535],
+          [3, 4],
+          [2, 3],
+        ].map(([a, total]) => shareOf({ a, total })),
+      ),
+      ["74.95%", "75.0%", "66.7%"],
+    );
 
     // The border between ayes and noes can be dragged. Nothing else moves.
     const top = () =>
