@@ -243,6 +243,7 @@ let dots = [],
 const canRunOut = () =>
   ballots.some((b) => b.count && b.ranking.length < candidates.length - 1);
 function renderCount() {
+  reserve();
   const { rounds, places } = results[rule];
   const plot = $("plot");
   const moving = rule !== "borda" && rule !== "pairwise";
@@ -360,6 +361,46 @@ function renderDuels(plot) {
           .join("")}<td><strong>${wins(a).length}</strong></td></tr>`,
     )
     .join("")}</tbody></table>`;
+}
+// Room for the tallest heading and sentence of these ballots, measured in the
+// visitor's own font, so that the ballots below stay where they are. It only
+// grows until the width or the language changes.
+let room = {};
+function reserve() {
+  const key = site.lang + $("why").offsetWidth;
+  if (room.key !== key) room = { key, method: 0, why: 0 };
+  const fit = (id, texts) => {
+    const box = $(id);
+    const probe = box.cloneNode();
+    probe.removeAttribute("id");
+    probe.removeAttribute("aria-live");
+    probe.style.cssText = `position:absolute;visibility:hidden;min-height:0;width:${box.offsetWidth}px`;
+    box.after(probe);
+    for (const text of texts) {
+      probe.textContent = text;
+      room[id] = Math.max(
+        room[id],
+        Math.ceil(probe.getBoundingClientRect().height),
+      );
+    }
+    probe.remove();
+    box.style.minHeight = "";
+    if (room[id] > (parseFloat(getComputedStyle(box).minHeight) || 0))
+      box.style.minHeight = room[id] + "px";
+  };
+  const now = [rule, round, dots];
+  const said = [];
+  for (rule of Object.keys(results)) {
+    const { rounds } = results[rule];
+    if (rounds.length > 1) dots = trace(rounds);
+    for (round = 0; round < rounds.length; round++) said.push(explain());
+  }
+  [rule, round, dots] = now;
+  fit(
+    "method",
+    Object.values(wording()).map((words) => words[1]),
+  );
+  fit("why", said);
 }
 function show(next) {
   round = next;

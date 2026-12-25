@@ -145,7 +145,8 @@
   color: var(--tint);
   font-weight: 750;
 }
-#why {
+/* Room for the usual sentences. reserve() adds to it where a font needs more. */
+.why {
   min-height: calc(4.65em + 13px);
   padding-top: 12px;
   border-top: 1px solid var(--line);
@@ -265,10 +266,10 @@
   }
 }
 @media (max-width: 359px) {
-  #method {
+  .method {
     font-size: 16px;
   }
-  #why {
+  .why {
     min-height: calc(6.2em + 13px);
   }
   #plot.of5 td,

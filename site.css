@@ -374,6 +374,12 @@ footer {
     margin-top: 8px;
   }
 }
+@media (max-width: 899px) {
+  .site,
+  #pages {
+    column-gap: 16px;
+  }
+}
 @media (max-width: 759px) {
   /* Phones zoom in on fields with smaller type. */
   select,
@@ -391,8 +397,8 @@ footer {
   }
   #pages {
     order: 3;
+    flex-wrap: wrap;
     width: 100%;
-    gap: 20px;
   }
   h1 {
     margin-top: 16px;
@@ -426,7 +432,7 @@ footer {
     letter-spacing: 0;
   }
   #pages {
-    gap: 12px;
+    column-gap: 12px;
   }
   #pages a {
     font-size: 14px;
@@ -436,6 +442,9 @@ footer {
   .score {
     font-size: 13px;
     letter-spacing: -0.02em;
+  }
+  .score {
+    letter-spacing: -0.05em;
   }
 }
 @media (prefers-reduced-motion: reduce) {
