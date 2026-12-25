@@ -398,6 +398,7 @@ footer {
   #pages {
     order: 3;
     flex-wrap: wrap;
+    column-gap: min(16px, 3.2vw);
     width: 100%;
   }
   h1 {
@@ -443,8 +444,11 @@ footer {
     font-size: 13px;
     letter-spacing: -0.02em;
   }
+  .strip button {
+    padding-inline: 0;
+  }
   .score {
-    letter-spacing: -0.05em;
+    letter-spacing: -0.07em;
   }
 }
 @media (prefers-reduced-motion: reduce) {
