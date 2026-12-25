@@ -1,559 +1,225 @@
 <!doctype html>
-<html lang="ko">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  />
-  <meta name="referrer" content="no-referrer" />
-  <title>영국 하원 표결 기록 · Mossland Voting Lab</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: auto;
-      max-width: 960px;
-      padding: 24px;
-      color: #182a37;
-      font: 16px/1.6 system-ui;
-      font-variant-numeric: tabular-nums;
-    }
-    header,
-    nav,
-    .line {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    header {
-      border-bottom: 3px solid;
-      padding-bottom: 14px;
-      font: bold 15px monospace;
-    }
-    a {
-      color: #16517b;
-    }
-    h1 {
-      font-size: clamp(28px, 5vw, 48px);
-      letter-spacing: -0.05em;
-      line-height: 1.2;
-      margin-bottom: 12px;
-    }
-    h2 {
-      font:
-        bold clamp(20px, 3vw, 29px)/1.25 Georgia,
-        serif;
-      min-height: 2.5em;
-      margin: 10px 0 18px;
-      overflow-wrap: anywhere;
-    }
-    p,
-    footer {
-      color: #50616e;
-      font-size: 14px;
-      word-break: keep-all;
-    }
-    button,
-    select {
-      background: white;
-      color: inherit;
-      border: 1px solid #9faeb5;
-      padding: 10px;
-      border-radius: 4px;
-      font: inherit;
-      cursor: pointer;
-    }
-    button:disabled {
-      opacity: 0.6;
-    }
-    button:hover {
-      background: #e7eff2;
-    }
-    #play,
-    #fetch {
-      background: #143950;
-      color: white;
-    }
-    #source {
-      color: #075d54;
-      font-weight: 650;
-    }
-    #status {
-      color: #953c17;
-    }
-    #bar {
-      background: #b94b23;
-      height: 32px;
-      margin: 12px 0;
-      position: relative;
-    }
-    #yes {
-      background: #007367;
-      height: 100%;
-      transition: width 0.65s;
-    }
-    #mark {
-      position: absolute;
-      top: -6px;
-      bottom: -6px;
-      border-left: 3px solid #132333;
-      box-shadow: 1px 0 white;
-      transition: left 0.3s;
-    }
-    #bar:after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 0;
-      bottom: 0;
-      border-left: 2px dashed white;
-    }
-    #aye {
-      color: #00665a;
-    }
-    #no {
-      color: #a53c15;
-    }
-    .line b {
-      font-size: 21px;
-    }
-    section {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      margin: 22px 0;
-    }
-    section div {
-      border-top: 1px solid #bcc8ce;
-      padding-top: 12px;
-    }
-    output {
-      font-size: 24px;
-      font-weight: 750;
-      display: block;
-    }
-    #history {
-      display: flex;
-      gap: 4px;
-      align-items: end;
-      height: 82px;
-      border-bottom: 1px solid;
-      margin: 12px 0;
-    }
-    #history button {
-      position: relative;
-      flex: 1;
-      height: 100%;
-      padding: 0;
-      border: none;
-      background: #f2f5f6;
-      border-radius: 0;
-    }
-    #history span {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #8fabb7;
-    }
-    #history [aria-current="true"] span {
-      background: #007367;
-    }
-    #history [aria-current="true"] {
-      outline: 2px solid #143950;
-    }
-    #timeline {
-      border-block: 1px solid #b6c1c8;
-      padding: 12px 0;
-      margin: 16px 0;
-    }
-    #clock {
-      font-size: 14px;
-      color: #495865;
-    }
-    footer {
-      margin: 24px 0;
-    }
-    @media (max-width: 540px) {
-      body {
-        padding: 15px;
-      }
-      .line b {
-        font-size: 16px;
-      }
-      button,
-      select {
-        padding: 8px;
-        font-size: 14px;
-      }
-      section {
-        gap: 10px;
-        font-size: 14px;
-      }
-      output {
-        font-size: 20px;
-      }
-      h2 {
-        min-height: 4em;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #yes,
-      #mark {
-        transition: none;
-      }
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 15px;
-    }
-    th,
-    td {
-      padding: 10px 4px;
-      text-align: right;
-      border-bottom: 1px solid #bcc8ce;
-    }
-    th:first-child {
-      text-align: left;
-    }
-    caption {
-      text-align: left;
-      font-weight: 700;
-    }
-    @media (max-width: 540px) {
-      table {
-        font-size: 13px;
-      }
-    }
-    .flip {
-      display: block;
-      font-weight: 700;
-      color: #00665a;
-      margin-top: 10px;
-    }
-    section small {
-      display: block;
-      font-size: 14px;
-      word-break: keep-all;
-    }
-    .line + strong {
-      display: block;
-      margin-top: 20px;
-    }
-    #transitions,
-    #differences,
-    #margins {
-      display: block;
-      width: 100%;
-      min-width: 0;
-      margin-top: 8px;
-      text-overflow: ellipsis;
-    }
-    #thresholds {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 4px;
-      margin: 6px 0 14px;
-    }
-    #thresholds button {
-      padding: 5px 0;
-    }
-    #thresholds b {
-      display: block;
-    }
-    #outcomes {
-      display: flex;
-      gap: 4px;
-      margin-top: 8px;
-    }
-    #outcomes button {
-      flex: 1;
-      padding: 8px 0;
-      font-size: 14px;
-    }
-    #outcomes [aria-pressed="true"],
-    #thresholds [aria-pressed="true"] {
-      background: #143950;
-      color: white;
-    }
-    #transition {
-      margin: 12px 0 0;
-      padding: 10px;
-      background: #edf4f6;
-      color: #16354a;
-      word-break: keep-all;
-    }
-    #trial {
-      margin: 18px 0;
-      padding: 14px;
-      background: #f1f6f6;
-      border-top: 3px solid #143950;
-      font-size: 14px;
-      font-variant-numeric: tabular-nums;
-      word-break: keep-all;
-    }
-    #trialVotes,
-    #originalVotes,
-    #trial p {
-      text-wrap: balance;
-    }
-    .splitVote {
-      height: 14px;
-      margin: 5px 0 12px;
-      background: linear-gradient(
-        to right,
-        #087566 var(--yes),
-        #ad502d var(--yes)
-      );
-      position: relative;
-    }
-    .splitVote::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      height: 100%;
-      border-left: 2px solid white;
-      box-shadow: -1px 0 #143950;
-    }
-    #zone {
-      position: relative;
-      height: 10px;
-      background: #c5d2d6;
-      margin: 12px 8px 0;
-    }
-    #zone span {
-      position: absolute;
-      height: 100%;
-      background: #edaf38;
-    }
-    #zone i {
-      position: absolute;
-      width: 2px;
-      height: 18px;
-      top: -4px;
-      background: #143950;
-      transform: translateX(-50%);
-    }
-    #boundary {
-      border-left: 5px solid #edaf38;
-      padding-left: 8px;
-      margin: 8px 0;
-    }
-    #verdict {
-      font-weight: 700;
-      white-space: pre-line;
-      margin-bottom: 8px;
-    }
-    #trialActions button {
-      white-space: nowrap;
-    }
-    #moveVotes {
-      width: 100%;
-      margin: 0;
-      height: 34px;
-      accent-color: #143950;
-      cursor: pointer;
-    }
-    #trialActions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    #trialActions button {
-      flex: auto;
-      font-size: 14px;
-    }
-    #toFlip {
-      background: #143950;
-      color: white;
-    }
-    #trial p {
-      margin-bottom: 0;
-    }
-  </style>
-  <header>
-    MOSSLAND / VOTING LAB <a href="index.html">합성 순위 실험 ↗</a>
-  </header>
-  <h1>가결 기준을 높이면 어떻게 될까?</h1>
-  <p>
-    영국 하원의 표결별 찬반 합계로 두 기준을 비교합니다. 판정은 모의 계산이며
-    공식 의결 결과를 대체하지 않습니다.
-  </p>
-  <nav>
-    <span id="source"></span>
-    <div>
-      <button id="saved">저장본</button>
-      <button id="fetch">최신 집계 조회</button>
-    </div>
-  </nav>
-  <div id="status" role="status"></div>
-  <div id="recovery" role="status" hidden></div>
-  <small id="scope"></small>
-  <details id="audit" hidden>
-    <summary id="coverage"></summary>
-    <small id="reviewOrder"
-      >검토 순서 · 선택 기준 판정 변경 → 과반 판정 변경 → 찬성률 변화 폭</small
-    >
-    <ol id="changes"></ol>
-  </details>
-  <div id="timeline">
-    <nav>
-      <button id="play">▶ 기록 재생</button><span id="counter"></span>
-      <div>
-        <button id="prev">← 이전</button> <button id="next">다음 →</button>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>UK Commons · Voting Lab · Mossland</title>
+    <meta
+      name="description"
+      content="Recorded votes of the UK House of Commons under other pass marks: where each result would have flipped, and how many votes it would have taken."
+    />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="site.css" />
+    <link rel="stylesheet" href="commons.css" />
+  </head>
+  <body>
+    <header class="site">
+      <a class="mast" href="index.html">MOSSLAND / VOTING LAB</a>
+      <nav id="pages">
+        <a href="index.html"></a>
+        <a href="dao.html"></a>
+        <a href="commons.html" aria-current="page"></a>
+      </nav>
+      <select id="language"></select>
+    </header>
+    <main>
+      <h1 id="question"></h1>
+      <p id="dek" class="lede"></p>
+      <p id="pinStatus" class="mark" role="status"></p>
+      <div class="lab">
+        <div id="vote">
+          <h2 id="title" lang="en"></h2>
+          <div class="line">
+            <span id="clock" class="muted small"></span>
+            <div id="steps">
+              <button id="prev" type="button">‹</button>
+              <span id="counter" class="small"></span>
+              <button id="next" type="button">›</button>
+            </div>
+          </div>
+        </div>
+        <div id="marks" class="strip" role="group"></div>
+        <section class="main" aria-labelledby="title">
+          <div id="trial">
+            <p id="legend" class="muted small"></p>
+            <div class="sums">
+              <b id="aye"></b><span id="ratio" class="muted small"></span
+              ><b id="no"></b>
+            </div>
+            <div id="bar">
+              <div id="yes"></div>
+              <div id="mark"><span></span></div>
+              <input id="moveVotes" type="range" step="1" value="0" />
+            </div>
+            <p id="answer" aria-live="polite"></p>
+            <div class="line">
+              <p id="moveLabel" class="muted small"></p>
+              <button id="undoMove" type="button"></button>
+            </div>
+            <div id="trialActions" class="actions">
+              <button id="toFlip" type="button"></button>
+              <button id="toLimit" type="button"></button>
+            </div>
+          </div>
+        </section>
+        <section class="side" aria-labelledby="others">
+          <div class="head">
+            <h2 id="others"></h2>
+            <span id="amount" class="muted"></span>
+          </div>
+          <div id="passing" class="votes"></div>
+          <details id="rejected">
+            <summary></summary>
+            <div id="failing" class="votes"></div>
+          </details>
+          <div id="bookmark">
+            <button id="pin" class="primary" type="button"></button>
+          </div>
+        </section>
       </div>
-    </nav>
-    <div class="line">
-      <label
-        >비교 기준
-        <select id="base">
-          <option value="">단순 과반</option>
-        </select></label
-      >
-      <small id="thresholdLabel">비교 기준과 판정이 다른 안건 수</small>
-    </div>
-    <div id="thresholds" role="group" aria-labelledby="thresholdLabel"></div>
-    <label for="differences">판정이 다른 안건 바로가기</label>
-    <select id="differences"></select>
-    <div class="line" style="margin-top: 12px">
-      <label for="margins">반전 최소 이동순</label>
-      <select id="budget" aria-label="최대 이동 표 수">
-        <option value="">전체</option>
-        <option value="1">1표 이내</option>
-        <option value="5">5표 이내</option>
-        <option value="10">10표 이내</option>
-        <option value="25">25표 이내</option>
-      </select>
-      <span id="marginCount" role="status"></span>
-    </div>
-    <div id="outcomes" role="group" aria-label="판정 반전 방향">
-      <button value="0" aria-pressed="true">전체 <b></b></button>
-      <button value="-1" aria-pressed="false">가결→부결 <b></b></button>
-      <button value="1" aria-pressed="false">부결→가결 <b></b></button>
-    </div>
-    <select id="margins"></select>
-    <details>
-      <summary>표결일별 필터 일치 비율 · 표시 구간</summary>
-      <div id="dailyMargins" aria-live="polite"></div>
-    </details>
-    <div id="history" aria-label="시간순 표결별 찬성률"></div>
-    <div class="line">
-      <small>과거 → 최근 · 막대 높이는 찬성률</small><span id="clock"></span>
-    </div>
-    <select
-      id="transitions"
-      aria-label="시간순 모의 판정 전환 바로가기"
-    ></select>
-    <p id="transition" role="status"></p>
-  </div>
-  <h2 id="title"></h2>
-  <div class="line"><b id="aye"></b><b id="no"></b></div>
-  <div id="bar">
-    <div id="yes"></div>
-    <div id="mark"></div>
-  </div>
-  <div class="line">
-    <span id="ratio"></span
-    ><label
-      >모의 기준
-      <select id="limit">
-        <option value="60">60%</option>
-        <option value="67">67%</option>
-        <option value="75">75%</option>
-        <option selected value="80">80%</option>
-        <option value="90">90%</option>
-      </select>
-      이상</label
-    >
-  </div>
-  <strong>현재 판정과 반전에 필요한 최소 이동</strong>
-  <section aria-live="polite">
-    <div>
-      단순 과반 · 50% 초과<output id="majority"></output
-      ><span class="flip" id="flipHalf"></span
-      ><small id="flipHalfAfter"></small>
-    </div>
-    <div id="testRule">
-      선택 기준<output id="decision"></output
-      ><span class="flip" id="flipLimit"></span
-      ><small id="flipLimitAfter"></small>
-    </div>
-  </section>
-  <div id="trial">
-    <strong id="trialTitle"></strong>
-    <div id="originalVotes"></div>
-    <div class="splitVote" id="originalBar"></div>
-    <div id="trialVotes" role="status"></div>
-    <div class="splitVote" id="trialBar"></div>
-    <div id="verdict" role="status"></div>
-    <div id="boundary"></div>
-    <label for="moveVotes" id="moveLabel"></label>
-    <div id="zone" aria-hidden="true"><span></span><i></i></div>
-    <input type="range" id="moveVotes" min="0" step="1" value="0" />
-    <div id="trialActions">
-      <button id="toFlip"></button>
-      <button id="toLimit"></button>
-      <button id="undoMove">원상복귀</button>
-    </div>
-    <div id="bookmark">
-      <button id="pin">안건·기준·표 이동을 주소에 고정</button>
-      <small id="pinStatus" role="status"></small>
-    </div>
-    <p>
-      모의 판정 · 세로선 50% · 동률은 과반 미달<br />찬반 간 이동만 가정 ·
-      기권·불참 제외 · 실제 의장 결정 미반영
-    </p>
-  </div>
-  <table>
-    <caption>
-      가결에 필요한 최소 찬성표 변화
-    </caption>
-    <thead>
-      <tr>
-        <th>가정</th>
-        <th>과반</th>
-        <th id="threshold"></th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th>반대 → 찬성 전환</th>
-        <td id="switches"></td>
-        <td id="switchLimit"></td>
-      </tr>
-      <tr>
-        <th>신규 찬성표 추가</th>
-        <td id="addHalf"></td>
-        <td id="addLimit"></td>
-      </tr>
-    </tbody>
-  </table>
-  <p>
-    전환은 총표가 그대로이고, 신규 찬성표는 총표도 늘어납니다. 합계 650표를 넘는
-    경우는 이 실험의 한도 밖입니다. 실제 추가 참여 가능 인원은 집계만으로 알 수
-    없습니다.
-  </p>
-  <strong id="summary"></strong>
-  <footer>
-    분모는 찬성 + 반대입니다. 기권과 불참은 포함하지 않으며 0표 기록은
-    거부합니다. 동률은 과반 미달로 계산하고 의장 결정은 모의하지 않습니다. 흰
-    점선은 50%, 검은 선은 선택 기준입니다. 서로 다른 안건의 최종 집계를 순서대로
-    재생하며 실제 개표 과정은 아닙니다. 시각은 영국 의회 기록 기준입니다. 최신
-    조회 버튼을 누를 때만 외부 API에 연결합니다.<br />
-    <a
-      href="https://commonsvotes-api.parliament.uk/data/divisions.json/search?take=16"
-      >UK Parliament · Commons Votes API</a
-    >
-    ·
-    <a
-      href="https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/"
-      >Contains Parliamentary information licensed under the Open Parliament
-      Licence v3.0.</a
-    >
-  </footer>
-  <script src="commons-data.js"></script>
-  <script src="commons.js"></script>
+
+      <details id="more">
+        <summary id="moreTitle"></summary>
+        <div id="tools">
+          <section>
+            <h2 id="pairTitle"></h2>
+            <div class="fields">
+              <label
+                ><span id="baseLabel"></span
+                ><select id="base"></select
+              ></label>
+              <label
+                ><span id="limitLabel"></span
+                ><select id="limit">
+                  <option value="60">60%</option>
+                  <option value="67">67%</option>
+                  <option selected value="75">75%</option>
+                  <option value="80">80%</option>
+                  <option value="90">90%</option>
+                </select></label
+              >
+            </div>
+            <p id="thresholdLabel" class="small"></p>
+            <div
+              id="thresholds"
+              class="choices"
+              role="group"
+              aria-labelledby="thresholdLabel"
+            ></div>
+            <select id="differences"></select>
+            <p id="summary" class="small"></p>
+          </section>
+          <section>
+            <h2 id="marginTitle"></h2>
+            <div class="line">
+              <select id="budget"></select>
+              <span id="marginCount" role="status"></span>
+            </div>
+            <div id="outcomes" class="choices" role="group">
+              <button type="button" value="0"><span></span> <b></b></button>
+              <button type="button" value="-1"><span></span> <b></b></button>
+              <button type="button" value="1"><span></span> <b></b></button>
+            </div>
+            <select id="margins"></select>
+            <details>
+              <summary id="dailyTitle"></summary>
+              <div id="dailyMargins" class="small" aria-live="polite"></div>
+            </details>
+          </section>
+          <section>
+            <div class="head">
+              <h2 id="orderTitle"></h2>
+              <button id="play" type="button"></button>
+            </div>
+            <div id="history"></div>
+            <p id="orderNote" class="muted small"></p>
+            <select id="transitions"></select>
+            <p id="transition" class="small" role="status"></p>
+          </section>
+          <section>
+            <h2 id="workTitle"></h2>
+            <div id="work">
+              <div>
+                <span id="halfName"></span><b id="majority"></b
+                ><span id="flipHalf"></span><small id="flipHalfAfter"></small>
+              </div>
+              <div>
+                <span id="limitName"></span><b id="decision"></b
+                ><span id="flipLimit"></span><small id="flipLimitAfter"></small>
+              </div>
+            </div>
+            <table class="small">
+              <thead>
+                <tr>
+                  <th id="assume"></th>
+                  <th id="halfHead"></th>
+                  <th id="threshold"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th id="switchName"></th>
+                  <td id="switches"></td>
+                  <td id="switchLimit"></td>
+                </tr>
+                <tr>
+                  <th id="addName"></th>
+                  <td id="addHalf"></td>
+                  <td id="addLimit"></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="small">
+              <p id="boundary"></p>
+              <p id="originalVotes"></p>
+              <p id="trialVotes" role="status"></p>
+              <p id="verdict" role="status"></p>
+            </div>
+          </section>
+          <section id="data">
+            <h2 id="dataTitle"></h2>
+            <p id="source"></p>
+            <p id="scope" class="muted small"></p>
+            <div class="actions">
+              <button id="fetch" type="button"></button>
+              <button id="saved" type="button"></button>
+            </div>
+            <p id="status" class="mark" role="status"></p>
+            <p id="recovery" class="small" role="status" hidden></p>
+            <details id="audit" hidden>
+              <summary id="coverage"></summary>
+              <p id="reviewOrder" class="muted small"></p>
+              <ol id="changes" class="small"></ol>
+            </details>
+          </section>
+        </div>
+      </details>
+
+      <footer>
+        <div class="notes">
+          <p id="notes"></p>
+          <p>
+            <a
+              href="https://commonsvotes-api.parliament.uk/data/divisions.json/search?take=16"
+              >UK Parliament · Commons Votes API</a
+            >
+            ·
+            <a
+              href="https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/"
+              >Contains Parliamentary information licensed under the Open
+              Parliament Licence v3.0.</a
+            >
+          </p>
+          <a
+            class="repo"
+            href="https://github.com/MosslandOpenDevs/voting-lab"
+          ></a>
+        </div>
+      </footer>
+    </main>
+    <script src="commons-data.js"></script>
+    <script src="site.js"></script>
+    <script src="commons.js"></script>
+  </body>
 </html>
