@@ -321,3 +321,15 @@
     text-align: left;
   }
 }
+
+/* Reserve two lines for the two terms, at the semantic break in the label. */
+@media (max-width: 400px) {
+  :lang(ja) #rules .name {
+    overflow-wrap: normal;
+  }
+  :lang(ja) #rules [data-rule="irv"] .name {
+    max-inline-size: 3.2em;
+    word-break: keep-all;
+    line-break: strict;
+  }
+}

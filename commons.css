@@ -385,3 +385,15 @@ th:first-child {
     font-size: 16px;
   }
 }
+
+@media (max-width: 599px) and (max-height: 700px) {
+  h1 {
+    margin-block: 6px 2px;
+  }
+  .sums {
+    height: 34px;
+  }
+  #bar {
+    height: 34px;
+  }
+}

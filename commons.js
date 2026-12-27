@@ -198,7 +198,7 @@ function showTrial(row, limit) {
       : a > n
         ? tr(
             `찬성이 ${share}입니다. 기준이 이보다 높았다면 부결입니다.`,
-            `Ayes were ${share}. Any higher pass mark would have failed it.`,
+            `Ayes were ${share}. It fails above that.`,
             `賛成は${share}。基準がこれより高ければ否決です。`,
           )
         : tr(
@@ -810,19 +810,19 @@ function label() {
   set(
     "question",
     "통과 기준이 몇\u00a0%\u2060였다면 뒤집혔을까?",
-    "What pass mark would have flipped this vote?",
+    "What flips the vote?",
     "可決の基準が何%なら覆った？",
   );
   set(
     "dek",
     "영국 하원의 실제 표결 결과로 계산합니다.",
-    "With recorded votes of the UK House of Commons.",
+    "Recorded UK House of Commons votes.",
     "英国下院の実際の採決結果で計算します。",
   );
   set(
     "legend",
     "숫자는 결과를 뒤집는 데 필요한 표입니다.",
-    "Numbers: votes that must change sides to flip it.",
+    "Votes needed to flip the result",
     "数字は結果を覆すのに必要な票です。",
   );
   set(

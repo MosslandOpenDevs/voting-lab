@@ -885,6 +885,19 @@ $("rules").onclick = ({ target }) => {
   const button = target.closest("button");
   if (button) choose(button.dataset.rule);
 };
+$("rounds").onkeydown = (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const buttons = $("rounds").children;
+  const at = Number(event.target.dataset.round);
+  if (!Number.isInteger(at)) return;
+  const next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: buttons.length - 1 }[event.key];
+  if (!Number.isInteger(next)) return;
+  event.preventDefault();
+  clearTimeout(timer);
+  const i = Math.min(buttons.length - 1, Math.max(0, next));
+  show(i);
+  buttons[i].focus({ preventScroll: true });
+};
 $("rounds").onclick = ({ target }) => {
   if (!target.dataset.round) return;
   clearTimeout(timer);
