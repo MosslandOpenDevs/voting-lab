@@ -12,6 +12,8 @@
 
 Nine voters keep the same rankings. A has the most first choices, B wins a runoff, and C wins on rank points and in one-on-one contests. Change the ballots, trace each count and share the exact case by link.
 
+Choose **Instant runoff** and focus a round button. Use the left and right arrow keys to follow the transfers, or Home and End to compare the first and final counts. The ballots stay fixed while you step through the rounds.
+
 ![The same nine ballots counted under five rules, electing A, B, B, C and C](ranked-en.png)
 
 To run it yourself, download or clone this repository and open **index.html** for ranked ballots, **dao.html** for the DAO simulator or **commons.html** for votes in the UK House of Commons. The pages work offline without a wallet or build step.
