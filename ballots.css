@@ -333,3 +333,12 @@
     line-break: strict;
   }
 }
+
+#ballotPath:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0;font-size:14px}
+#ballotPath :is(button,select){width:auto;min-height:40px;padding:5px 10px;font-size:14px}
+#ballotPath [hidden]{display:none}
+#routeVote{font-weight:650;white-space:nowrap}
+#plot i{cursor:pointer;transition:transform .76s ease-in-out,opacity .18s}
+#plot.inspecting i:not(.traced){opacity:.2}
+#plot i.traced{outline:2px solid var(--tint);outline-offset:1px;z-index:1}
+@media(prefers-reduced-motion:reduce){#plot i{transition:none}}
