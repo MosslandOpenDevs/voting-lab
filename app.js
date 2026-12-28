@@ -402,11 +402,58 @@ function reserve() {
   );
   fit("why", said);
 }
+let followed = "";
+function markPath() {
+  const moving = rule !== "pairwise" && rule !== "borda";
+  $("ballotPath").hidden = false;
+  const groups = new Map();
+  for (const d of ballots) if (d.count) groups.set(d.ranking, (groups.get(d.ranking) || 0) + d.count);
+  if (!groups.has(followed)) followed = "";
+  $("followVote").textContent = followed
+    ? tr("전체 표", "All ballots", "全票")
+    : tr("투표지별 집계 보기", "Trace a ballot", "票ごとの集計を見る");
+  $("followVote").setAttribute("aria-pressed", String(!!followed));
+  $("preference").hidden = $("routeVote").hidden = !followed;
+  $("plot").classList.toggle("inspecting", moving && !!followed);
+  let example;
+  if (moving) for (const d of dots) {
+    d.element.classList.toggle("traced", d.ranking === followed);
+    if (d.ranking === followed) example = d;
+    d.element.title = [...d.ranking].join(" › ");
+    d.element.onclick = () => {
+      followed = followed === d.ranking ? "" : d.ranking;
+      markPath();
+    };
+  }
+  if (!followed) return;
+  const menu = $("preference");
+  menu.setAttribute("aria-label", tr("순위와 표 수", "Ranking and count", "順位と票数"));
+  menu.replaceChildren(...[...groups].map(([rank, n]) =>
+    new Option([...rank].join(" › ") + " · " + votes(n), rank)));
+  menu.value = followed;
+  if (!moving) {
+    const order = [...followed];
+    $("routeVote").textContent = rule === "borda"
+      ? order.map((c, i) => c + " +" + (candidates.length - 1 - i)).join(" · ")
+      : order.join(" > ");
+    return;
+  }
+  const route = example.path.slice(0,round+1).map(d =>
+    d.row === "blank" ? tr("소진", "Exhausted", "移譲先なし") : d.row);
+  $("routeVote").textContent = tr("집계 ", "Counted for ", "集計先 ") + route.join(" → ");
+}
+$("followVote").onclick = () => {
+  const transfer = rule !== "pairwise" && rule !== "borda" && dots.find(d => d.path.some(p => p.row !== d.path[0].row));
+  followed = followed ? "" : (transfer || ballots.find(d => d.count)).ranking;
+  markPath();
+};
+$("preference").onchange = e => { followed = e.target.value; markPath(); };
 function show(next) {
   round = next;
   for (const button of $("rounds").children)
     button.ariaPressed = String(Number(button.dataset.round) === round);
   $("why").textContent = explain();
+  markPath();
   if (rule === "borda" || rule === "pairwise") return;
   const { totals, exhausted } = results[rule].rounds[round];
   for (const row of document.querySelectorAll("#plot .row")) {
@@ -416,10 +463,10 @@ function show(next) {
     row.children[1].textContent = out ? tr("탈락", "Out", "脱落") : "";
     row.lastChild.textContent =
       name === "blank" ? exhausted : out ? "–" : totals[name];
-    for (const dot of dots) {
-      const [x, y] = place(dot.path[round]);
-      dot.element.style.transform = `translate(${x}px, ${y}px)`;
-    }
+  }
+  for (const dot of dots) {
+    const [x, y] = place(dot.path[round]);
+    dot.element.style.transform = `translate(${x}px, ${y}px)`;
   }
 }
 
