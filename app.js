@@ -220,6 +220,68 @@ function renderRules() {
   $("total").textContent = votes(n);
 }
 
+// Both columns use final counts from the same election, independent of playback.
+const comparisonRules = [$("ruleLeft"), $("ruleRight")];
+function compareRules() {
+  const names = wording();
+  $("compareTitle").textContent = tr("두 규칙 비교", "Compare two rules", "2つの規則を比較");
+  comparisonRules.forEach((select, i) => {
+    select.setAttribute("aria-label", i
+      ? tr("오른쪽 규칙", "Right rule", "右の規則")
+      : tr("왼쪽 규칙", "Left rule", "左の規則"));
+    if (!select.options.length) {
+      for (const m of methods) select.add(new Option(names[m][0], m));
+      select.value = methods[i];
+    }
+    for (const option of select.options) option.textContent = names[option.value][0];
+  });
+  drawComparison();
+}
+for (const select of comparisonRules) select.onchange = drawComparison;
+
+function drawComparison() {
+  const pair = comparisonRules.map(s => s.value);
+  const [a,b] = pair.map(m => results[m].winner);
+  const winner = tr("당선", "Winner", "当選");
+  const heading = m => {
+    const result = results[m];
+    if (!result.winner) return score(m)[0];
+    const tied = result.possible.length > 1;
+    return winner + " " + result.winner + (tied ? " · " + tr("동률", "tie-break", "同数") : "");
+  };
+  const cell = (m,c) => {
+    const n = finalValue(m,c);
+    const value = n == null ? tr("탈락","Out","脱落")
+      : m === "borda" ? tr(n+"점", n+" pts", n+"点")
+      : m === "pairwise" ? tr(n+"승", n+(n===1?" win":" wins"), n+"勝")
+      : votes(n);
+    return results[m].winner === c
+      ? `<td class="elected" style="--hue:var(--${c.toLowerCase()})">✓ ${value}</td>`
+      : `<td>${value}</td>`;
+  };
+  const same = tr("같은 당선자", "Same winner", "同じ当選者");
+  const status = !a || !b ? tr("당선자 없는 규칙 포함","No winner under at least one rule","当選者なしの規則あり")
+    : a === b ? same : tr("당선자 변경","Different winners","当選者が変わる");
+  const names = wording();
+  let html = `<table><caption>${votes(total())} · ${status}</caption>
+    <thead><tr><th>${tr("후보","Name","候補")}</th>${pair.map(m =>
+      `<th scope="col"><span class="spoken">${names[m][0]} </span>${heading(m)}</th>`).join("")}</tr></thead>
+    <tbody>${[...candidates].map(c => `<tr><th scope="row">${token(c)}</th>${pair.map(m=>cell(m,c)).join("")}</tr>`).join("")}</tbody></table>`;
+  if (a && b && a !== b) {
+    const counts = duel(a,b);
+    const blank = total()-counts[a]-counts[b];
+    const segment = (n,color) => `<span style="width:${100*n/total()}%;background:var(--${color})"></span>`;
+    html += `<div class="choiceSplit" aria-hidden="true">${segment(counts[a],a.toLowerCase())}${segment(blank,"edge")}${segment(counts[b],b.toLowerCase())}</div>
+      <div id="preferenceSplit">${tr("두 당선자 중 더 높은 순위","Ranked higher of the two winners","当選者2人のうち上位にした候補")} · ${a} ${votes(counts[a])} / ${b} ${votes(counts[b])}${blank ? " · "+tr("둘 다 미기재","Neither ranked","両方未記入")+" "+votes(blank) : ""}</div>`;
+  }
+  $("comparison").innerHTML = html;
+}
+
+function finalValue(m,c) {
+  if (m === "pairwise") return [...candidates].filter(b => b !== c && duel(c,b)[c] > duel(c,b)[b]).length;
+  return results[m].rounds.at(-1).totals[c];
+}
+
 // ---- Counting --------------------------------------------------------------
 // Where each ballot sits in every round. A ballot keeps its seat until its
 // candidate drops out, then takes the next free seat of its next choice.
@@ -874,6 +936,7 @@ $("example").onchange = ({ target }) => {
 // ---- Page ------------------------------------------------------------------
 function render() {
   renderRules();
+  compareRules();
   renderCount();
   renderCard();
   const text = formatBallots(ballots);
@@ -891,14 +954,8 @@ function renderCard() {
     `<thead><tr><th>${tr("규칙", "Rule", "規則")}</th>${[...candidates].map((c) => `<th>${c}</th>`).join("")}<th>${tr("당선", "Winner", "当選")}</th></tr></thead><tbody>` +
     methods
       .map((m) => {
-        const { rounds, winner } = results[m];
-        const cells = [...candidates].map((a) =>
-          m === "pairwise"
-            ? [...candidates].filter(
-                (b) => a !== b && duel(a, b)[a] > duel(a, b)[b],
-              ).length
-            : (rounds.at(-1).totals[a] ?? "–"),
-        );
+        const { winner } = results[m];
+        const cells = [...candidates].map(c => finalValue(m,c) ?? "–");
         return `<tr><th>${names[m][0]}</th>${cells.map((c) => `<td>${c}</td>`).join("")}<td><b>${winner ?? "–"}</b></td></tr>`;
       })
       .join("") +

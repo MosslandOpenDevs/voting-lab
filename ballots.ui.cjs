@@ -309,6 +309,30 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
       assert.match(await steps.last().innerText(), /C → (소진|Exhausted|移譲先なし) 2/);
       await tracePage.context().close();
     }
+    // Switching comparison columns must leave both ballots and playback intact.
+    for (const [lang,width,height] of [["ko",390,844],["en",820,1180],["ja",1440,900]]) {
+      const view = await open("#lang=" + lang, {
+        viewport: {width,height}, hasTouch:true, reducedMotion:"reduce",
+      });
+      await view.tap("#compareTitle");
+      const state = () => view.evaluate(() => JSON.stringify([ballots,rule,round]));
+      const original = await state();
+      const elected = () => view.locator("#comparison .elected").allTextContents();
+      assert.match(await view.innerText("#preferenceSplit"), /A 4.*B 5/);
+      await view.selectOption("#ruleRight","borda");
+      assert.match(await view.innerText("#preferenceSplit"), /A 4.*C 5/);
+      assert.match((await elected()).join(" "), /4.*11/);
+      await view.selectOption("#ruleLeft","pairwise");
+      assert.equal(await view.locator("#preferenceSplit").count(),0);
+      assert.equal(await state(),original);
+      await view.selectOption("#example","loop");
+      assert.equal((await elected()).length,1);
+      assert.equal(await view.locator("#preferenceSplit").count(),0);
+      await view.selectOption("#example","five");
+      assert.equal((await elected()).length,2);
+      await layout(view,lang,"comparison");
+      await view.context().close();
+    }
     // Every language: nothing moves below the count while exploring, nothing
     // is cut off, targets are large enough and no other language is left over.
     for (const lang of ["ko", "en", "ja"])

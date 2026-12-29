@@ -366,3 +366,15 @@
   box-shadow: inset 4px 0 var(--ink);
   background: var(--soft);
 }
+
+#compare { border-top: 1px solid var(--line); font-size: 14px; }
+#compare summary { padding: 10px 0; min-height: 44px; font-weight: 700; color: var(--accent); }
+.compareRules { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.compareRules select { width: 100%; min-width: 0; font-size: 14px; min-height: 44px; }
+#comparison table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+#comparison caption { text-align: left; padding-block: 10px; font-weight: bold; }
+#comparison th, #comparison td { padding: 5px 2px; text-align: center; border-bottom: 1px solid var(--line); }
+#comparison th:first-child { width: 20%; }
+#comparison .elected { background: var(--soft); color: var(--hue); box-shadow: inset 4px 0 var(--hue); font-weight: bold; }
+.choiceSplit { display: flex; height: 12px; margin: 12px 0 6px; }
+#preferenceSplit { line-height: 1.5; }

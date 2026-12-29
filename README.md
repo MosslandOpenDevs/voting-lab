@@ -14,6 +14,8 @@ Nine voters keep the same rankings. A has the most first choices, B wins a runof
 
 Choose **Instant runoff** and focus a round button. Use the left and right arrow keys to follow the transfers, or Home and End to compare the first and final counts. The ballots stay fixed while you step through the rounds.
 
+Open **Compare two rules** to put final counts side by side. The check marks show the winners. With the original nine ballots, A leads on first choices (4 votes), but B wins the runoff (5 votes). The bar compares the two winners directly on the original rankings. A listed candidate ranks above an unlisted one. Ballots listing neither appear in gray. Votes, points and head-to-head wins use different units.
+
 Open **Transfers** during a runoff or elimination count to pause playback. Select a row to revisit that count. Each line starts with the eliminated candidate and lists where their votes went. In the 55-vote elimination example, E sends four votes to B and two to C. Exhausted ballots have no remaining choice.
 
 Choose **Runoff**, then **Trace a ballot**. The two C › B › A ballots move to B in the second round. Tap any dot or use the ranking menu to follow a different group. Rank points show the contribution of one ballot. An exhausted ballot has no remaining choice.

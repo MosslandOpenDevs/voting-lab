@@ -42,6 +42,14 @@
           </div>
           <div id="flows" role="group" hidden></div>
           <p id="why" class="why" aria-live="polite"></p>
+          <details id="compare">
+            <summary id="compareTitle"></summary>
+            <div class="compareRules">
+              <select id="ruleLeft"></select>
+              <select id="ruleRight"></select>
+            </div>
+            <div id="comparison" aria-live="polite" aria-atomic="true"></div>
+          </details>
         </section>
         <section id="editor" class="side" aria-labelledby="ballotsTitle">
           <div class="head">
