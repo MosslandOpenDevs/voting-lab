@@ -317,9 +317,39 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
       await view.tap("#compareTitle");
       const state = () => view.evaluate(() => JSON.stringify([ballots,rule,round]));
       const original = await state();
+      await view.tap("#batchFirst");
+      assert.match(await view.innerText("#comparison"), /4\/9/);
+      await view.locator("#batchNext").press("Enter");
+      assert.match(await view.innerText("#comparison"), /7\/9/);
+      assert.equal(await view.locator(".batchRoute").count(), 0);
+      assert.equal(await view.locator("#preferenceSplit").count(), 0);
+      await view.tap("#batchNext");
+      assert.match(await view.innerText("#comparison th:last-child"), /A →.*B/s);
+      const routes = view.locator(".batchRoute");
+      assert.equal(await routes.count(), 1);
+      await view.tap(".batchRoute summary");
+      assert.match(await view.innerText(".priorCount"), /A 4 · B 3 · C 2/);
+      assert.equal(await view.innerText(".routeRanks b"), "B");
+      assert.match(await view.innerText(".routeBody"), /3 \+ 2 = 5/);
+      await view.waitForFunction(() => {
+        const rules = $("rules");
+        const top = getComputedStyle(rules).position === "sticky" ? rules.offsetHeight : 0;
+        return document.querySelector("#comparison table").getBoundingClientRect().top >= top &&
+          document.querySelector(".batchRoute").getBoundingClientRect().bottom <= innerHeight;
+      }, null, {timeout:3000});
+      await layout(view,lang,"expanded route");
+      assert.ok(await view.evaluate(() =>
+        document.querySelector(".batchRoute").getBoundingClientRect().top >=
+        document.querySelector("#comparison table").getBoundingClientRect().bottom));
+      assert.equal(await view.locator("#compare").evaluate(el =>
+        el.getAnimations({subtree:true}).length),0);
+      await view.tap("#batchBack");
+      await view.tap("#batchLast");
+      assert.equal(await state(), original);
       const elected = () => view.locator("#comparison .elected").allTextContents();
       assert.match(await view.innerText("#preferenceSplit"), /A 4.*B 5/);
       await view.selectOption("#ruleRight","borda");
+      assert.equal(await routes.count(),0);
       assert.match(await view.innerText("#preferenceSplit"), /A 4.*C 5/);
       assert.match((await elected()).join(" "), /4.*11/);
       await view.selectOption("#ruleLeft","pairwise");
@@ -328,8 +358,23 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
       await view.selectOption("#example","loop");
       assert.equal((await elected()).length,1);
       assert.equal(await view.locator("#preferenceSplit").count(),0);
+      await view.selectOption("#example","blank");
+      await view.selectOption("#ruleLeft","plurality");
+      await view.selectOption("#ruleRight","runoff");
+      assert.match(await view.innerText("#comparison"), /(소진|Exhausted|移譲先なし).*2/);
+      await view.locator(".batchRoute summary").press("Enter");
+      assert.match(await view.innerText(".routeBody"), /0 \+ 2 = 2/);
+      assert.equal(await view.locator(".routeRanks b").count(),0);
+      await view.selectOption("#example","tie");
+      assert.match(await routes.textContent(), /동률|tie-break|同票/);
+      assert.match(await view.innerText("#comparison"), /동률|tie-break|同数/);
       await view.selectOption("#example","five");
       assert.equal((await elected()).length,2);
+      assert.equal(await routes.count(),3);
+      assert.match(await routes.first().textContent(), /12 \+ 25 = 37/);
+      await view.selectOption("#ruleRight","irv");
+      assert.equal(await routes.count(),4);
+      assert.match(await routes.last().textContent(), /#2 .*× 12.*#5 .*× 4/s);
       await layout(view,lang,"comparison");
       await view.context().close();
     }

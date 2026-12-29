@@ -16,6 +16,10 @@ Choose **Instant runoff** and focus a round button. Use the left and right arrow
 
 Open **Compare two rules** to put final counts side by side. The check marks show the winners. With the original nine ballots, A leads on first choices (4 votes), but B wins the runoff (5 votes). The bar compares the two winners directly on the original rankings. A listed candidate ranks above an unlisted one. Ballots listing neither appear in gray. Votes, points and head-to-head wins use different units.
 
+In the comparison, choose **First** and advance one ranking group at a time. Each step recounts the groups so far under both rules. After seven ballots A leads both counts. Adding the two C › B › A ballots changes the runoff winner to B. **All** restores the full count. Intermediate results depend on input order and do not represent a live count. The colored strip shows group sizes by first choice.
+
+In the comparison, expand **C → B** below the table. C has two first choices, behind A (4) and B (3). Both C › B › A ballots rank B above A, so B finishes with 3 + 2 = 5 votes. Each row follows one transfer within the current count. Group numbers refer to the input order. A ballot with no remaining choice is exhausted and can move no further.
+
 Open **Transfers** during a runoff or elimination count to pause playback. Select a row to revisit that count. Each line starts with the eliminated candidate and lists where their votes went. In the 55-vote elimination example, E sends four votes to B and two to C. Exhausted ballots have no remaining choice.
 
 Choose **Runoff**, then **Trace a ballot**. The two C › B › A ballots move to B in the second round. Tap any dot or use the ranking menu to follow a different group. Rank points show the contribution of one ballot. An exhausted ballot has no remaining choice.
