@@ -425,3 +425,33 @@
 }
 @keyframes routeEnter { from { transform:scaleX(0); } }
 @keyframes rankEnter { from { transform:perspective(350px) rotateX(-15deg) translateY(-4px); } }
+
+#candidateFlow {
+  background: var(--soft);
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+}
+.candidateHead, .flowBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.candidateHead { margin-bottom: 8px; }
+.candidateHead label { font-weight: 650; }
+.candidateHead :is(select,button) { width: auto; min-height: 44px; font-size: 14px; }
+#flowExit { margin-left: auto; }
+.flowBar { margin: 6px 0; }
+.flowBar > div {
+  flex: 1;
+  display: flex;
+  background: var(--bg);
+  height: 14px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.flowBar i { box-shadow: inset 0 -2px #0002; }
+.flowBar b { min-width: 5em; text-align: right; }

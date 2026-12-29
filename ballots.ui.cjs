@@ -285,7 +285,7 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
     // Follow the source of each transfer, including split and exhausted groups.
     for (const [lang,width,height] of [["ko",390,844],["en",820,1180],["ja",1440,900]]) {
       const tracePage = await open("#lang="+lang+"&"+five, {
-        viewport: { width,height }, reducedMotion:"reduce",
+        viewport: { width,height }, reducedMotion:"reduce", hasTouch:true,
       });
       await tracePage.click('[data-rule="irv"]');
       await tracePage.click("#flowToggle");
@@ -296,7 +296,18 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
       await steps.nth(2).click();
       assert.equal(await steps.nth(2).getAttribute("aria-pressed"),"true");
       assert.match(await steps.nth(2).innerText(), /D → C 9/);
+      await tracePage.selectOption("#flowCandidate","B");
+      await steps.nth(1).tap();
+      const balance = () => tracePage.innerText("#flowBalance");
+      assert.match(await balance(), /12.*16.*E → B 4/s);
       await layout(tracePage,lang,"transfer steps");
+      await tracePage.tap("#flowExit");
+      assert.equal(await tracePage.evaluate(()=>round),3);
+      assert.match(await balance(), /B → C 16/);
+      await tracePage.selectOption("#flowCandidate","E");
+      await tracePage.locator("#flowExit").press("Enter");
+      assert.match(await balance(), /E → B 4.*E → C 2/);
+      assert.equal(await tracePage.evaluate(()=>document.activeElement.id),"flowCandidate");
       assert.equal(await tracePage.evaluate(() =>
         new Set([...document.querySelectorAll("#plot i")].map(dot =>
           getComputedStyle(dot).backgroundColor)).size), 5);
@@ -307,6 +318,36 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
       await tracePage.click('[data-rule="runoff"]');
       if (await tracePage.isHidden("#flows")) await tracePage.click("#flowToggle");
       assert.match(await steps.last().innerText(), /C → (소진|Exhausted|移譲先なし) 2/);
+      assert.match(await balance(), /(소진|Exhausted|移譲先なし) 2/);
+      await tracePage.click('[data-rule="borda"]');
+      assert.ok(await tracePage.isHidden("#candidateFlow"));
+      if (lang === "ko") {
+        const checked = await tracePage.evaluate(() => {
+          let checks = 0;
+          for (const input of [...Object.values(examples),"4ABC.3BAC.1CB.1C","5A.4B.2C.1D"]) {
+            load(input);
+            for (const m of ["irv","runoff"]) {
+              const { rounds } = results[m];
+              const paths = trace(rounds);
+              for (let i=1; i<rounds.length; i++) {
+                let lost = 0;
+                for (const c of candidates) {
+                  const {kept,sent,received,exhausted} = candidateBalance(paths,i,c);
+                  lost += exhausted;
+                  if (kept + sum(Object.values(sent)) + exhausted !== (rounds[i-1].totals[c] ?? 0) ||
+                      kept + sum(Object.values(received)) !== (rounds[i].totals[c] ?? 0))
+                    throw Error([input,m,i,c].join(" "));
+                  checks++;
+                }
+                if (lost !== rounds[i].exhausted - rounds[i-1].exhausted)
+                  throw Error("Exhaustion mismatch");
+              }
+            }
+          }
+          return checks;
+        });
+        assert.equal(checked, 74);
+      }
       await tracePage.context().close();
     }
     // Switching comparison columns must leave both ballots and playback intact.

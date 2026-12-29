@@ -22,6 +22,8 @@ In the comparison, expand **C → B** below the table. C has two first choices, 
 
 Open **Transfers** during a runoff or elimination count to pause playback. Select a row to revisit that count. Each line starts with the eliminated candidate and lists where their votes went. In the 55-vote elimination example, E sends four votes to B and two to C. Exhausted ballots have no remaining choice.
 
+In **Transfers**, select a candidate to compare adjacent rounds on one scale. The earlier bar splits into retained, transferred and exhausted ballots. The later bar shows retained ballots plus incoming votes. In the 55-ballot instant runoff, B keeps 12 and receives 4 from E. **Go to exit** shows all 16 moving to C. Exhaustion counts only ballots that ran out in that step.
+
 Choose **Runoff**, then **Trace a ballot**. The two C › B › A ballots move to B in the second round. Tap any dot or use the ranking menu to follow a different group. Rank points show the contribution of one ballot. An exhausted ballot has no remaining choice.
 
 ![The two ballots that move from C to B in the runoff](ballot-path.png)

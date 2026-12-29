@@ -36,9 +36,17 @@
           <div id="plot"></div>
           <div id="ballotPath" hidden>
             <button id="followVote" type="button" aria-pressed="false"></button>
-            <button id="flowToggle" type="button" aria-controls="flows" aria-expanded="false" hidden></button>
+            <button id="flowToggle" type="button" aria-controls="flows candidateFlow" aria-expanded="false" hidden></button>
             <select id="preference" hidden></select>
             <output id="routeVote" hidden></output>
+          </div>
+          <div id="candidateFlow" hidden>
+            <div class="candidateHead">
+              <label for="flowCandidate" id="flowLabel"></label>
+              <select id="flowCandidate"></select>
+              <button type="button" id="flowExit" hidden></button>
+            </div>
+            <div id="flowBalance" role="status" aria-atomic="true"></div>
           </div>
           <div id="flows" role="group" hidden></div>
           <p id="why" class="why" aria-live="polite"></p>
