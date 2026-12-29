@@ -300,10 +300,23 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
       await steps.nth(1).tap();
       const balance = () => tracePage.innerText("#flowBalance");
       assert.match(await balance(), /12.*16.*E → B 4/s);
+      const groups = tracePage.locator("#flowRanks button");
+      assert.equal(await groups.count(),1);
+      assert.match(await groups.first().innerText(),/E › B › D › C › A × 4/);
       await layout(tracePage,lang,"transfer steps");
       await tracePage.tap("#flowExit");
       assert.equal(await tracePage.evaluate(()=>round),3);
       assert.match(await balance(), /B → C 16/);
+      assert.deepEqual(await groups.evaluateAll(nodes => nodes.map(b => b.value)),["BEDCA","EBDCA"]);
+      await groups.last().tap();
+      assert.equal(await tracePage.locator("#plot i.traced").count(),4);
+      assert.match(await tracePage.innerText("#routeVote"), /E → B → B → C/);
+      assert.equal(await groups.last().getAttribute("aria-pressed"),"true");
+      await layout(tracePage,lang,"traced transfer group");
+      await groups.first().press("Enter");
+      assert.equal(await tracePage.locator("#plot i.traced").count(),12);
+      await groups.first().press("Space");
+      assert.equal(await tracePage.locator("#plot i.traced").count(),0);
       await tracePage.selectOption("#flowCandidate","E");
       await tracePage.locator("#flowExit").press("Enter");
       assert.match(await balance(), /E → B 4.*E → C 2/);
@@ -314,11 +327,19 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
       await tracePage.click('[data-rule="runoff"]');
       if (await tracePage.isHidden("#flows")) await tracePage.click("#flowToggle");
       assert.match(await steps.last().innerText(), /C → B 10.*D → B 9.*E → B 6/s);
+      await tracePage.selectOption("#example","three");
+      await tracePage.selectOption("#flowCandidate","B");
+      await groups.first().tap();
+      assert.equal(await groups.first().getAttribute("value"),"CBA");
+      assert.equal(await tracePage.locator("#plot i.traced").count(),2);
+      assert.match(await tracePage.innerText("#routeVote"), /C → B/);
       await tracePage.selectOption("#example","blank");
       await tracePage.click('[data-rule="runoff"]');
       if (await tracePage.isHidden("#flows")) await tracePage.click("#flowToggle");
       assert.match(await steps.last().innerText(), /C → (소진|Exhausted|移譲先なし) 2/);
       assert.match(await balance(), /(소진|Exhausted|移譲先なし) 2/);
+      assert.equal(await groups.count(),1);
+      assert.match(await groups.first().innerText(), /C → (소진|Exhausted|移譲先なし)/);
       await tracePage.click('[data-rule="borda"]');
       assert.ok(await tracePage.isHidden("#candidateFlow"));
       if (lang === "ko") {
@@ -333,6 +354,12 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
                 let lost = 0;
                 for (const c of candidates) {
                   const {kept,sent,received,exhausted} = candidateBalance(paths,i,c);
+                  const changed = changedGroups(paths,i,c);
+                  const count = rows => sum(rows.map(r=>r.count));
+                  if (count(changed.filter(r=>r.to==="blank")) !== exhausted ||
+                      count(changed.filter(r=>r.to===c)) !== sum(Object.values(received)) ||
+                      count(changed.filter(r=>r.from===c && r.to!=="blank")) !== sum(Object.values(sent)))
+                    throw Error("Group mismatch: "+input);
                   lost += exhausted;
                   if (kept + sum(Object.values(sent)) + exhausted !== (rounds[i-1].totals[c] ?? 0) ||
                       kept + sum(Object.values(received)) !== (rounds[i].totals[c] ?? 0))
