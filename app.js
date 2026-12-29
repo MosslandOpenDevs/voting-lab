@@ -276,6 +276,7 @@ function renderCount() {
   if (rule === "pairwise") renderDuels(plot, rounds);
   else if (rule === "borda") renderPoints(plot, rounds[0].totals, places);
   else renderDots(plot, rounds);
+  renderFlows(moving ? rounds : []);
   show(round);
 }
 function renderDots(plot, rounds) {
@@ -448,8 +449,61 @@ $("followVote").onclick = () => {
   markPath();
 };
 $("preference").onchange = e => { followed = e.target.value; markPath(); };
+// Compare adjacent seats. A ballot may move again after its second choice loses.
+function renderFlows(rounds) {
+  const panel = $("flows"), toggle = $("flowToggle");
+  panel.replaceChildren();
+  toggle.hidden = rounds.length < 2;
+  if (toggle.hidden) {
+    panel.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
+    return;
+  }
+  toggle.textContent = tr("표 이동 내역", "Transfers", "票の移動");
+  panel.setAttribute("aria-label", toggle.textContent);
+  rounds.forEach(({ totals }, i) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    const title = document.createElement("strong");
+    title.textContent = i ? i + " → " + (i + 1) : tr("1차", "First", "1回");
+    const lines = document.createElement("span");
+    if (!i) {
+      lines.textContent = Object.entries(totals).map(([c,n]) => c + " " + n).join(" · ");
+    } else {
+      for (const from of rounds[i - 1].out) {
+        const targets = new Map();
+        for (const { path } of dots) {
+          if (path[i - 1].row !== from) continue;
+          const to = path[i].row;
+          targets.set(to, (targets.get(to) || 0) + 1);
+        }
+        const line = document.createElement("span");
+        line.textContent = from + " → " + ([...targets].sort().map(([to,n]) =>
+          (to === "blank" ? tr("소진", "Exhausted", "移譲先なし") : to) + " " + votes(n)
+        ).join(" · ") || votes(0));
+        lines.append(line);
+      }
+    }
+    button.append(title, lines);
+    button.onclick = () => {
+      clearTimeout(timer);
+      show(i);
+    };
+    panel.append(button);
+  });
+}
+$("flowToggle").onclick = () => {
+  clearTimeout(timer);
+  const panel = $("flows");
+  panel.hidden = !panel.hidden;
+  $("flowToggle").setAttribute("aria-expanded", String(!panel.hidden));
+};
+
 function show(next) {
   round = next;
+  Array.from($("flows").children).forEach((button, i) => {
+    button.setAttribute("aria-pressed", String(i === round));
+  });
   for (const button of $("rounds").children)
     button.ariaPressed = String(Number(button.dataset.round) === round);
   $("why").textContent = explain();
