@@ -20,3 +20,9 @@ query Votes {
 - All processing stays in the browser. Only the labels, choices and weights are used after parsing. Never commit voter files. Use the synthetic example for screenshots.
 
 선택지 1은 A, 2는 B입니다. VP는 이미 위임이나 전략이 반영된 의결권일 수 있습니다. 여러 페이지는 skip을 늘려 조회한 뒤 data.votes 배열 하나로 합치세요. 최대 10,000표, 5 MB이며 중복 계정은 거부합니다. 누락된 페이지, 자격, 서명과 공식 결과는 검증하지 않습니다. 브라우저 안에서만 처리하며 실제 투표 파일을 커밋하지 마세요.
+
+---
+
+작성 방식: **AI 보조 · 사람 검토 예정** · [AI 생성 콘텐츠 표시 정책 v1.0](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)
+
+Authoring: **AI-assisted · human review pending** · [AI-Generated Content Labelling Policy v1.0](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)
