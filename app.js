@@ -96,6 +96,7 @@ function load(text, size) {
   const names = "ABCDE".slice(0, Number(size) || "ABCDE".indexOf(highest) + 1);
   if (names.length < 3) throw Error("invalid election");
   ballots = parseBallots(text, names);
+  pinnedCandidate = "";
   candidates = names;
   evaluate();
   // Winners that later edits are compared with.
@@ -694,10 +695,90 @@ $("flowToggle").onclick = () => {
   const panel = $("flows");
   panel.hidden = !panel.hidden;
   $("flowToggle").setAttribute("aria-expanded", String(!panel.hidden));
+  showCandidateFlow();
 };
+
+// Only the ballots held by this candidate in the previous count can
+// leave or exhaust here. Previously exhausted ballots never re-enter.
+function candidateBalance(paths, index, candidate) {
+  let kept = 0, exhausted = 0;
+  const sent = {}, received = {};
+  for (const { path } of paths) {
+    const from = path[index - 1].row, to = path[index].row;
+    if (from === candidate) {
+      if (to === candidate) kept++;
+      else if (to === "blank") exhausted++;
+      else sent[to] = (sent[to] ?? 0) + 1;
+    } else if (to === candidate) {
+      received[from] = (received[from] ?? 0) + 1;
+    }
+  }
+  return { kept, exhausted, sent, received };
+}
+
+const flowCandidate = $("flowCandidate");
+let pinnedCandidate = "";
+flowCandidate.onchange = () => {
+  clearTimeout(timer);
+  pinnedCandidate = flowCandidate.value;
+  showCandidateFlow();
+};
+function showCandidateFlow() {
+  $("candidateFlow").hidden = $("flows").hidden;
+  if ($("flows").hidden) return;
+  const { rounds } = results[rule];
+  const current = rounds[round], previous = rounds[round - 1];
+  if (!candidates.includes(pinnedCandidate)) pinnedCandidate = "";
+  const candidate = pinnedCandidate || (previous ?? current).out?.[0] || candidates[0];
+  $("flowLabel").textContent = tr("후보별 표 흐름","Candidate flow","候補別の票の動き");
+  if (flowCandidate.options.length !== candidates.length)
+    flowCandidate.replaceChildren(...[...candidates].map(c => new Option(c,c)));
+  pinnedCandidate = flowCandidate.value = candidate;
+  const exit = rounds.findIndex(r => r.out?.includes(candidate)) + 1;
+  const jump = $("flowExit");
+  jump.hidden = !exit || exit === round;
+  jump.textContent = tr("탈락 시점","Go to exit","脱落時へ");
+  jump.onclick = () => {
+    clearTimeout(timer);
+    pinnedCandidate = candidate;
+    show(exit);
+    flowCandidate.focus({ preventScroll: true });
+  };
+  const balance = $("flowBalance");
+  const label = i => tr(i+"차","R"+i,i+"回");
+  if (!previous || !(candidate in previous.totals)) {
+    balance.textContent = !previous
+      ? label(1)+" · "+candidate+" "+votes(current.totals[candidate])
+      : candidate+" · "+tr("이미 탈락","Already eliminated","脱落済み")+" ("+label(exit)+")";
+    return;
+  }
+  const { kept, exhausted, sent, received } = candidateBalance(dots,round,candidate);
+  const before = previous.totals[candidate], after = current.totals[candidate] ?? 0;
+  const scale = Math.max(before,after,1);
+  const segment = (c,n) => n ? `<i style="width:${100*n/scale}%;background:var(--${c.toLowerCase()})"></i>` : "";
+  const bar = (index,n,parts,blank = 0) => `<div class="flowBar">
+    <span>${label(index)}</span><div aria-hidden="true">${segment(candidate,kept)}${Object.entries(parts).map(([c,k])=>segment(c,k)).join("")}${segment("edge",blank)}</div>
+    <b>${votes(n)}</b></div>`;
+  const detail = (title,parts,inward) => {
+    const entries = Object.entries(parts);
+    const total = sum(Object.values(parts));
+    return title+" "+votes(total)+(entries.length ? " ("+entries.map(([c,k]) =>
+      (inward ? c+" → "+candidate : candidate+" → "+c)+" "+k).join(" · ")+")" : "");
+  };
+  const out = !(candidate in current.totals);
+  const tied = out && Object.keys(current.totals).some(c => previous.totals[c] === before);
+  const status = tied ? tr("동률 우선순위로 탈락","Out by tie-break","同票時の優先順で脱落")
+    : out ? tr("탈락","Eliminated","脱落") : tr("집계 유지","Still counted","集計対象");
+  balance.innerHTML = `<strong>${candidate} · ${status}</strong>
+    ${bar(round,before,sent,exhausted)}${bar(round+1,after,received)}
+    <div>${tr("잔류","Retained","残留")} ${votes(kept)} · ${tr("소진","Exhausted","移譲先なし")} ${votes(exhausted)}</div>
+    <div>${detail(tr("이전","Sent","移譲"),sent,false)}</div>
+    <div>${detail(tr("유입","Received","受取"),received,true)}</div>`;
+}
 
 function show(next) {
   round = next;
+  showCandidateFlow();
   Array.from($("flows").children).forEach((button, i) => {
     button.setAttribute("aria-pressed", String(i === round));
   });
