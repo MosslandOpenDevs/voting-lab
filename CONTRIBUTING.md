@@ -40,3 +40,9 @@ The project uses the [MIT License](LICENSE). Development tools retain their own 
 - [Chromium](https://chromium.googlesource.com/chromium/src/+/main/LICENSE) — BSD-style and third-party notices
 - [FFmpeg](https://ffmpeg.org/legal.html) — LGPL or GPL depending on build
 - [x264](https://www.videolan.org/developers/x264.html) — GPL
+
+---
+
+작성 방식: **AI 보조 · 사람 검토 예정** · [AI 생성 콘텐츠 표시 정책 v1.0](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)
+
+Authoring: **AI-assisted · human review pending** · [AI-Generated Content Labelling Policy v1.0](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)
