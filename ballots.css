@@ -337,7 +337,7 @@
 #ballotPath:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0;font-size:14px}
 #ballotPath :is(button,select){width:auto;min-height:40px;padding:5px 10px;font-size:14px}
 #ballotPath [hidden]{display:none}
-#routeVote{font-weight:650;white-space:nowrap}
+#routeVote{font-weight:650;white-space:normal;overflow-wrap:anywhere}
 #plot i{cursor:pointer;transition:transform .76s ease-in-out,opacity .18s}
 #plot.inspecting i:not(.traced){opacity:.2}
 #plot i.traced{outline:2px solid var(--tint);outline-offset:1px;z-index:1}
@@ -455,3 +455,23 @@
 }
 .flowBar i { box-shadow: inset 0 -2px #0002; }
 .flowBar b { min-width: 5em; text-align: right; }
+
+#flowGroups { margin-top: 10px; border-top: 1px solid var(--edge); padding-top: 8px; }
+#flowRanks { display: grid; gap: 5px; margin-top: 5px; max-height: 15rem; overflow-y: auto; }
+#flowRanks button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 14px;
+  touch-action: manipulation;
+}
+#flowRanks button[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 4px 0 var(--ink);
+  font-weight: bold;
+}
+#flowRanks button:focus-visible { outline-offset: -3px; }

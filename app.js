@@ -608,6 +608,8 @@ function markPath() {
   const groups = new Map();
   for (const d of ballots) if (d.count) groups.set(d.ranking, (groups.get(d.ranking) || 0) + d.count);
   if (!groups.has(followed)) followed = "";
+  for (const button of $("flowRanks").children)
+    button.setAttribute("aria-pressed", String(button.value === followed));
   $("followVote").textContent = followed
     ? tr("전체 표", "All ballots", "全票")
     : tr("투표지별 집계 보기", "Trace a ballot", "票ごとの集計を見る");
@@ -716,6 +718,53 @@ function candidateBalance(paths, index, candidate) {
   return { kept, exhausted, sent, received };
 }
 
+// A ranking may have changed hands several times. Attribute only the
+// current transition, even when its first choice is no longer standing.
+function changedGroups(paths, index, candidate) {
+  const groups = new Map();
+  for (const { ranking, path } of paths) {
+    const from = path[index - 1].row;
+    const to = path[index].row;
+    if (from === to || (from !== candidate && to !== candidate)) continue;
+    if (!groups.has(ranking)) groups.set(ranking, { ranking, from, to, count: 0 });
+    groups.get(ranking).count++;
+  }
+  return [...groups.values()];
+}
+
+function renderFlowGroups(candidate) {
+  const groups = round ? changedGroups(dots, round, candidate) : [];
+  $("flowGroups").hidden = !groups.length;
+  $("flowGroupsTitle").textContent = tr(
+    "이동한 투표지 선택", "Trace a transferred ballot group", "移動した票を順位別に選択",
+  );
+  $("flowRanks").replaceChildren(...groups.map(({ranking, from, to, count}) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.value = ranking;
+    button.setAttribute("aria-pressed", String(followed === ranking));
+    const destination = to === "blank" ? tr("소진", "Exhausted", "移譲先なし") : to;
+    const order = document.createElement("span");
+    order.textContent = [...ranking].join(" › ") + " × " + count;
+    const path = document.createElement("b");
+    path.textContent = from + " → " + destination;
+    button.append(order, path);
+    button.onclick = () => {
+      clearTimeout(timer);
+      followed = followed === ranking ? "" : ranking;
+      markPath();
+      button.scrollIntoView({block:"nearest", behavior:"instant"});
+      const head = $("rules");
+      const inset = getComputedStyle(head).position === "sticky" ? head.offsetHeight : 0;
+      const top = $("plot").getBoundingClientRect().top;
+      const available = innerHeight - button.getBoundingClientRect().bottom - 8;
+      if (followed && top < inset && available > 0)
+        scrollBy({top: -Math.min(available, inset - top + 4), behavior:"instant"});
+    };
+    return button;
+  }));
+}
+
 const flowCandidate = $("flowCandidate");
 let pinnedCandidate = "";
 flowCandidate.onchange = () => {
@@ -744,6 +793,7 @@ function showCandidateFlow() {
     show(exit);
     flowCandidate.focus({ preventScroll: true });
   };
+  renderFlowGroups(candidate);
   const balance = $("flowBalance");
   const label = i => tr(i+"차","R"+i,i+"回");
   if (!previous || !(candidate in previous.totals)) {
