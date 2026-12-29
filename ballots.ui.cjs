@@ -275,6 +275,40 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
       await page.context().close();
     }
 
+    const paused = await open("#lang=en&" + five);
+    await paused.click('[data-rule="irv"]');
+    await paused.click("#flowToggle");
+    await paused.waitForTimeout(1450);
+    assert.equal(await paused.evaluate(() => round), 0);
+    await paused.context().close();
+
+    // Follow the source of each transfer, including split and exhausted groups.
+    for (const [lang,width,height] of [["ko",390,844],["en",820,1180],["ja",1440,900]]) {
+      const tracePage = await open("#lang="+lang+"&"+five, {
+        viewport: { width,height }, reducedMotion:"reduce",
+      });
+      await tracePage.click('[data-rule="irv"]');
+      await tracePage.click("#flowToggle");
+      const steps = tracePage.locator("#flows button");
+      assert.match(await steps.nth(1).innerText(), /E → B 4.*C 2/);
+      await steps.first().press("Enter");
+      assert.equal(await tracePage.evaluate(()=>round),0);
+      await steps.nth(2).click();
+      assert.equal(await steps.nth(2).getAttribute("aria-pressed"),"true");
+      assert.match(await steps.nth(2).innerText(), /D → C 9/);
+      await layout(tracePage,lang,"transfer steps");
+      assert.equal(await tracePage.evaluate(() =>
+        new Set([...document.querySelectorAll("#plot i")].map(dot =>
+          getComputedStyle(dot).backgroundColor)).size), 5);
+      await tracePage.click('[data-rule="runoff"]');
+      if (await tracePage.isHidden("#flows")) await tracePage.click("#flowToggle");
+      assert.match(await steps.last().innerText(), /C → B 10.*D → B 9.*E → B 6/s);
+      await tracePage.selectOption("#example","blank");
+      await tracePage.click('[data-rule="runoff"]');
+      if (await tracePage.isHidden("#flows")) await tracePage.click("#flowToggle");
+      assert.match(await steps.last().innerText(), /C → (소진|Exhausted|移譲先なし) 2/);
+      await tracePage.context().close();
+    }
     // Every language: nothing moves below the count while exploring, nothing
     // is cut off, targets are large enough and no other language is left over.
     for (const lang of ["ko", "en", "ja"])

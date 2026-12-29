@@ -342,3 +342,27 @@
 #plot.inspecting i:not(.traced){opacity:.2}
 #plot i.traced{outline:2px solid var(--tint);outline-offset:1px;z-index:1}
 @media(prefers-reduced-motion:reduce){#plot i{transition:none}}
+
+#flows:not([hidden]) {
+  display: grid;
+  gap: 4px;
+  margin-block: 8px;
+  font-variant-numeric: tabular-nums;
+}
+#flows button {
+  display: grid;
+  grid-template-columns: 4em 1fr;
+  align-items: center;
+  min-height: 44px;
+  padding: 7px 10px;
+  font-size: 14px;
+  text-align: start;
+  white-space: normal;
+  line-height: 1.55;
+}
+#flows span span { display: block; }
+#flows button[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 4px 0 var(--ink);
+  background: var(--soft);
+}
