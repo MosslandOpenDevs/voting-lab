@@ -239,47 +239,182 @@ function compareRules() {
 }
 for (const select of comparisonRules) select.onchange = drawComparison;
 
+let batchElection, batchIndex;
+function stepBatch(index) {
+  const size = ballots.filter(b => b.count).length;
+  if (index < 0 || index >= size || index === batchIndex) return;
+  const oldWidths = [...$("comparison").querySelectorAll("td")].map(
+    cell => cell.querySelector("i")?.style.width ?? "0%",
+  );
+  batchIndex = index;
+  drawComparison();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    $("comparison").querySelectorAll("td").forEach((cell,i) => {
+      const bar = cell.querySelector("i");
+      if (bar) bar.animate([{width:oldWidths[i]}, {width:bar.style.width}],
+        {duration:320, easing:"ease-out"});
+    });
+    $("batchCount").animate([
+      { transform: "perspective(300px) rotateX(-22deg) translateY(-5px)" },
+      { transform: "none" },
+    ], { duration: 260, easing: "ease-out" });
+  }
+}
+$("batchFirst").onclick = () => stepBatch(0);
+$("batchBack").onclick = () => stepBatch(batchIndex - 1);
+$("batchNext").onclick = () => stepBatch(batchIndex + 1);
+$("batchLast").onclick = () => stepBatch(ballots.filter(b => b.count).length - 1);
+
+// Recount each ranking against the two actual sets of continuing candidates.
+// A transfer can involve ballots from any group in this prefix.
+function batchRoutes(method, result, subset) {
+  if (method !== "runoff" && method !== "irv") return "";
+  const { rounds } = result;
+  const cards = [];
+  for (let i = 1; i < rounds.length; i++) {
+    const before = rounds[i - 1], after = rounds[i];
+    const routes = new Map();
+    subset.forEach(({ ranking, count }, group) => {
+      const from = [...ranking].find(c => c in before.totals);
+      if (!from || from in after.totals) return;
+      const to = [...ranking].find(c => c in after.totals);
+      const key = from + (to || "-");
+      if (!routes.has(key)) routes.set(key, { from, to, count: 0, rows: [] });
+      const route = routes.get(key);
+      route.count += count;
+      const order = [...ranking].map(c =>
+        c === to ? "<b>" + c + "</b>" : c in after.totals ? c : "<s>" + c + "</s>"
+      ).join(" › ");
+      route.rows.push(`<div>#${group + 1} · ${order} × ${count}</div>`);
+    });
+    for (const { from, to, count, rows } of routes.values()) {
+      const exhausted = tr("소진","Exhausted","移譲先なし");
+      const tied = Object.keys(after.totals).some(c => before.totals[c] === before.totals[from]);
+      const previous = Object.entries(before.totals).map(([c,n]) => c+" "+n).join(" · ");
+      const reason = tied
+        ? tr("동률 우선순위로 탈락","Out by tie-break","同票時の優先順で脱落")
+        : method === "runoff"
+          ? tr("상위 두 명 밖","Outside top two","上位2人に入らず")
+          : tr("최저 득표","Fewest votes","最少得票");
+      const next = to
+        ? tr("남은 후보 중 최상위","Highest remaining choice","残った候補の最上位")
+        : tr("남은 후보 미기재","No remaining choice ranked","残った候補の記入なし");
+      const name = to || exhausted;
+      const start = to ? before.totals[to] : before.exhausted;
+      const end = to ? after.totals[to] : after.exhausted;
+      const incoming = end - start;
+      const strip = (n,color) => n ? `<i style="flex:${n};background:var(--${color})"></i>` : "";
+      const sources = [...routes.values()].filter(r => r.to === to);
+      const additions = sources.map(r => r.from + " +" + r.count).join(" · ");
+      cards.push(`<details class="batchRoute" data-method="${method}">
+        <summary>${wording()[method][0]} · ${i}→${i+1}　${from} → ${name} · ${votes(count)}</summary>
+        <div class="routeBody">
+          <div class="priorCount">${tr("직전 집계","Before","直前の集計")} · ${previous}</div>
+          <div>${from} · ${reason} → ${name} · ${next}</div>
+          <div class="routeRanks">${rows.join("")}</div>
+          <strong>${name}　${start} + ${incoming} = ${votes(end)}</strong>
+          <div class="routeStrip" aria-hidden="true">${strip(start,to ? to.toLowerCase() : "edge")}${sources.map(r => strip(r.count,r.from.toLowerCase())).join("")}</div>
+          <div>${tr("유입","From","移動元")} · ${additions}</div>
+        </div>
+      </details>`);
+    }
+  }
+  return cards.join("");
+}
+
 function drawComparison() {
+  const groups = ballots.filter(b => b.count);
+  if (batchElection !== results) {
+    batchElection = results;
+    batchIndex = groups.length - 1;
+  }
+  const last = batchIndex === groups.length - 1;
+  const subset = groups.slice(0, batchIndex + 1);
+  const election = { candidates, ballots: subset };
+  const n = sum(subset.map(b => b.count));
+  const current = groups[batchIndex];
+  const batch = tr("입력 순서로 누적", "Cumulative · input order", "入力順に累計");
+  $("batchLabel").textContent = batch + " · " + (batchIndex + 1) + " / " + groups.length;
+  $("batchCount").textContent = [...current.ranking].join(" › ") + " × " + current.count;
+  $("batchFirst").textContent = tr("처음","First","最初");
+  $("batchLast").textContent = tr("전체","All","全票");
+  $("batchTrack").innerHTML = groups.map((b,i) =>
+    `<i style="flex:${b.count};background:var(--${i <= batchIndex ? b.ranking[0].toLowerCase() : "line"})"></i>`
+  ).join("");
+  for (const [id,label,disabled] of [
+    ["batchFirst",tr("첫 묶음","First group","最初の組"),batchIndex === 0],
+    ["batchBack",tr("이전 묶음","Previous group","前の組"),batchIndex === 0],
+    ["batchNext",tr("다음 묶음","Next group","次の組"),last],
+    ["batchLast",tr("전체 집계","All ballots","全票集計"),last],
+  ]) {
+    $(id).title = label;
+    $(id).setAttribute("aria-label",label);
+    $(id).setAttribute("aria-disabled",String(disabled));
+  }
   const pair = comparisonRules.map(s => s.value);
-  const [a,b] = pair.map(m => results[m].winner);
-  const winner = tr("당선", "Winner", "当選");
+  const data = last ? results : Object.fromEntries([...new Set(pair)].map(m => [m,{
+    ...countElection(election,m),
+    possible: m === "pairwise" ? [] : possibleWinners(election,m),
+  }]));
+  const [a,b] = pair.map(m => data[m].winner);
+  const winner = last ? tr("당선","Winner","当選") : tr("잠정","Interim","暫定");
   const heading = m => {
-    const result = results[m];
-    if (!result.winner) return score(m)[0];
-    const tied = result.possible.length > 1;
-    return winner + " " + result.winner + (tied ? " · " + tr("동률", "tie-break", "同数") : "");
+    const result = data[m];
+    if (!result.winner) return result.cycle ? tr("순환","Cycle","循環") : tr("무승부","Draw","引き分け");
+    const previous = batchIndex && countElection({candidates,ballots:subset.slice(0,-1)},m).winner;
+    const change = previous && previous !== result.winner;
+    return (change ? `<small>${tr("직전","Prev","前回")} ${previous} → </small>` : "") + winner + " " + result.winner + (result.possible.length > 1 ? " · " + tr("동률","tie-break","同数") : "");
   };
-  const cell = (m,c) => {
-    const n = finalValue(m,c);
-    const value = n == null ? tr("탈락","Out","脱落")
-      : m === "borda" ? tr(n+"점", n+" pts", n+"点")
-      : m === "pairwise" ? tr(n+"승", n+(n===1?" win":" wins"), n+"勝")
-      : votes(n);
-    return results[m].winner === c
-      ? `<td class="elected" style="--hue:var(--${c.toLowerCase()})">✓ ${value}</td>`
-      : `<td>${value}</td>`;
-  };
-  const same = tr("같은 당선자", "Same winner", "同じ当選者");
-  const status = !a || !b ? tr("당선자 없는 규칙 포함","No winner under at least one rule","当選者なしの規則あり")
-    : a === b ? same : tr("당선자 변경","Different winners","当選者が変わる");
+  function cell(m,c) {
+    const value = finalValue(m,c,data);
+    if (value == null) return "<td>"+tr("탈락","Out","脱落")+"</td>";
+    const unit = m === "borda" ? tr(value+"점", value+" pts", value+"点")
+      : m === "pairwise" ? tr(value+"승", value+(value===1?" win":" wins"), value+"勝")
+      : votes(value);
+    const max = m === "pairwise" ? candidates.length-1 : total()*(m==="borda"?candidates.length-1:1);
+    const won = data[m].winner === c;
+    return `<td class="${won?"elected":""}" style="--hue:var(--${c.toLowerCase()})">${won?"✓ ":""}${unit}<i aria-hidden="true" style="width:${100*value/max}%"></i></td>`;
+  }
+  const status = !a || !b ? tr("판정 불가 포함","Missing winner","勝者なしを含む")
+    : a === b ? tr("같은 후보","Same candidate","同じ候補") : tr("서로 다른 후보","Different candidates","異なる候補");
   const names = wording();
-  let html = `<table><caption>${votes(total())} · ${status}</caption>
+  let html = `<table><caption><span class="spoken">${$("batchLabel").textContent} · ${$("batchCount").textContent} </span>${n}/${votes(total())} · ${status}</caption>
     <thead><tr><th>${tr("후보","Name","候補")}</th>${pair.map(m =>
       `<th scope="col"><span class="spoken">${names[m][0]} </span>${heading(m)}</th>`).join("")}</tr></thead>
     <tbody>${[...candidates].map(c => `<tr><th scope="row">${token(c)}</th>${pair.map(m=>cell(m,c)).join("")}</tr>`).join("")}</tbody></table>`;
+  const omitted = pair.map(m => data[m].rounds.at(-1).exhausted || 0);
+  if (pair.some((m,i)=>m !== "pairwise" && omitted[i])) {
+    html += tr("소진","Exhausted","移譲先なし")+" · "+pair.map((m,i)=>["borda","pairwise"].includes(m)?"–":votes(omitted[i])).join(" / ");
+  }
+  for (const m of new Set(pair)) html += batchRoutes(m, data[m], subset);
   if (a && b && a !== b) {
-    const counts = duel(a,b);
-    const blank = total()-counts[a]-counts[b];
-    const segment = (n,color) => `<span style="width:${100*n/total()}%;background:var(--${color})"></span>`;
+    const { totals: counts, exhausted: blank } = tallyStanding(subset,a+b);
+    const segment = (k,color) => `<span style="width:${100*k/n}%;background:var(--${color})"></span>`;
     html += `<div class="choiceSplit" aria-hidden="true">${segment(counts[a],a.toLowerCase())}${segment(blank,"edge")}${segment(counts[b],b.toLowerCase())}</div>
-      <div id="preferenceSplit">${tr("두 당선자 중 더 높은 순위","Ranked higher of the two winners","当選者2人のうち上位にした候補")} · ${a} ${votes(counts[a])} / ${b} ${votes(counts[b])}${blank ? " · "+tr("둘 다 미기재","Neither ranked","両方未記入")+" "+votes(blank) : ""}</div>`;
+      <div id="preferenceSplit">${tr("두 후보 중 더 높은 순위","Ranked higher of the two","2人のうち上位にした候補")} · ${a} ${votes(counts[a])} / ${b} ${votes(counts[b])}${blank ? " · "+tr("둘 다 미기재","Neither ranked","両方未記入")+" "+votes(blank) : ""}</div>`;
   }
   $("comparison").innerHTML = html;
+  for (const card of $("comparison").querySelectorAll(".batchRoute")) {
+    card.ontoggle = () => {
+      if (!card.open || !card.isConnected) return;
+      const top = getComputedStyle($("rules")).position === "sticky"
+        ? $("rules").getBoundingClientRect().height + 8 : 8;
+      const table = $("comparison").querySelector("table").getBoundingClientRect();
+      const box = card.getBoundingClientRect();
+      const bottom = innerHeight - 12;
+      const start = box.bottom - table.top <= bottom - top ? table.top : box.top;
+      const shift = Math.min(start - top, Math.max(0, box.bottom - bottom));
+      if (shift) scrollBy({ top: shift, behavior: "instant" });
+    };
+  }
 }
 
-function finalValue(m,c) {
-  if (m === "pairwise") return [...candidates].filter(b => b !== c && duel(c,b)[c] > duel(c,b)[b]).length;
-  return results[m].rounds.at(-1).totals[c];
+function finalValue(m,c,data = results) {
+  if (m === "pairwise") return data[m].rounds.filter(({totals}) => {
+    const rival = Object.keys(totals).find(x => x !== c);
+    return c in totals && totals[c] > totals[rival];
+  }).length;
+  return data[m].rounds.at(-1).totals[c];
 }
 
 // ---- Counting --------------------------------------------------------------
