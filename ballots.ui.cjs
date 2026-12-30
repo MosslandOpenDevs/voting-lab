@@ -141,7 +141,7 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
     await page.waitForFunction(() => round === 1);
     assert.equal(
       await why(page),
-      "C의 2표는 다음 순위가 비어 있어 세지 않습니다. A가 4–3으로 이깁니다.",
+      "C의 2표는 남은 후보를 적지 않아 소진됩니다. A가 4–3으로 이깁니다.",
     );
     await page.waitForTimeout(900);
     assert.deepEqual(await drawn(page), [4, 3, 0, 2]);
@@ -353,6 +353,27 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
       assert.deepEqual(await sums(), [[7,2,9],[7,2,0,9],[9,0,0,9]]);
       assert.equal(await impact.evaluate(el => el.getAnimations({subtree:true}).length),0);
       await layout(tracePage,lang,"runoff transfer impact");
+      const choice = tracePage.locator("#nextChoice");
+      const original = () => tracePage.evaluate(() => JSON.stringify([ballots,results.runoff,location.hash]));
+      const snapshot = await original();
+      await groups.first().focus();
+      await tracePage.keyboard.press("Tab");
+      assert.equal(await tracePage.evaluate(()=>document.activeElement.id),"nextChoice");
+      await choice.selectOption("blank");
+      assert.equal(await choice.inputValue(),"blank");
+      assert.equal(await tracePage.evaluate(()=>document.activeElement.id),"nextChoice");
+      assert.deepEqual(await sums(),[[9,0,9],[8,1,9]]);
+      assert.match(await impactRows.last().innerText(),/A 4.*B 4/s);
+      assert.match(await impact.innerText(),/B → A/);
+      assert.equal(await chips.count(),1);
+      await layout(tracePage,lang,"single ballot");
+      await choice.selectOption("A");
+      assert.match(await impactRows.last().innerText(),/A 5.*B 4/s);
+      await choice.selectOption("B");
+      assert.match(await impactRows.last().innerText(),/A 4.*B 5/s);
+      assert.equal(await original(),snapshot);
+      await choice.selectOption("");
+      assert.equal(await chips.count(),2);
       await groups.first().press("Space");
       assert.ok(await impact.isHidden());
       assert.equal(await chips.count(),0);
@@ -370,6 +391,9 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
       assert.match(await impact.innerText(), /격차 변화 없음|no change in margin|票差の変化なし/);
       assert.equal(await impact.locator(".stopped i").count(),2);
       assert.deepEqual(await sums(), [[7,2,9],[7,0,2,9],[7,0,2,9]]);
+      await choice.selectOption("B");
+      assert.deepEqual(await sums(),[[7,2,9],[8,1,9]]);
+      assert.match(await impactRows.last().innerText(),/A 4.*B 4/s);
       await tracePage.goto(address("#lang="+lang+"&rule=runoff&votes=4ABC.3BAC.1CB.1C"));
       await tracePage.reload();
       if (await tracePage.isHidden("#flows")) await tracePage.tap("#flowToggle");
@@ -397,6 +421,17 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
                   for (const c of rounds[0].out) {
                     for (const group of changedGroups(paths,i,c)) {
                       const {a,b,without,before,after} = runoffImpact(rounds,group);
+                      for (const to of [a,b,"blank"]) {
+                        const trial = oneBallotRunoff(rounds[1],group.to,to);
+                        const copy = structuredClone(ballots);
+                        copy.find(row => row.ranking === group.ranking).count--;
+                        copy.push({ranking:c + (to==="blank" ? "" : to),count:1});
+                        const recount = countElection({candidates,ballots:copy},"runoff");
+                        const full = recount.rounds[1];
+                        if (trial.totals[a]!==full.totals[a] || trial.totals[b]!==full.totals[b] ||
+                            trial.exhausted!==full.exhausted || rankBy(trial.totals,candidates)[0]!==recount.winner)
+                          throw Error("Single ballot mismatch: "+input);
+                      }
                       const other = ballots.filter(x => x.ranking !== group.ranking);
                       const expected = tallyStanding(other,a+b).totals;
                       if (without[a] !== expected[a] || without[b] !== expected[b] ||

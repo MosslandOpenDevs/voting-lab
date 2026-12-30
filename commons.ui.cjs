@@ -66,16 +66,16 @@ const address = (hash = "") =>
     assert.equal(await results(page), "가결 가결 가결 부결 부결 부결");
     assert.match(
       await text(page, "#answer"),
-      /찬성이 74\.3%입니다\. 기준이 이보다 높았다면 부결입니다\. 75% 기준에서는 3표가 반대에서 찬성으로/,
+      /찬성률은 74\.3%입니다\. 이보다 높은 기준을 적용하면 부결됩니다\. 75% 기준에서는 반대 3표가 찬성으로/,
     );
     // Another mark moves the line and says what it would take there.
     await page.click('#marks [value="90"]');
-    assert.match(await text(page, "#answer"), /90% 기준에서는 69표가 반대에서/);
+    assert.match(await text(page, "#answer"), /90% 기준에서는 반대 69표가/);
     assert.equal(await text(page, "#mark"), "90%");
     await page.click('#marks [value=""]');
     assert.match(
       await text(page, "#answer"),
-      /과반 기준에서는 106표가 찬성에서/,
+      /과반 기준에서는 찬성 106표가/,
     );
     assert.equal(await text(page, "#mark"), "50%");
     // The list names the mark its verdicts follow.

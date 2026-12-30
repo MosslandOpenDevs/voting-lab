@@ -41,7 +41,7 @@ const assert = require("node:assert/strict");
     const savedCounts = ["0건", "0건", "1건", "2건", "3건"];
     assert.deepEqual(await counts(), savedCounts);
     const transition = () => p.innerText("#transition");
-    assert.match(await transition(), /이전 비교 없음/);
+    assert.match(await transition(), /이전 결과와 비교할 수 없습니다/);
     const cases = await p.evaluate(() => {
       let checked = 0;
       for (let total = 1; total <= 650; total++) {
@@ -439,7 +439,7 @@ const assert = require("node:assert/strict");
     await checkResponse([{ ...unknown, AyeCount: 1, NoCount: 99 }, first]);
     assert.ok(await p.isDisabled("#transitions"));
     await p.click("#next");
-    assert.match(await transition(), /선후 비교 보류/);
+    assert.match(await transition(), /표결 시각이 같아 순서를 알 수 없습니다/);
     await checkResponse([first, second]);
     assert.deepEqual(await transitions(), ["2537"]);
     await p.click("#next");
@@ -516,7 +516,7 @@ const assert = require("node:assert/strict");
     assert.ok(scope.includes(first.Date.slice(0, 16).replace("T", " ")));
     assert.ok(await p.isDisabled("#play"));
     assert.match(await p.innerText("#summary"), /표시 중인 1건/);
-    assert.match(await transition(), /이전 비교 없음/);
+    assert.match(await transition(), /이전 결과와 비교할 수 없습니다/);
     assert.ok(await p.isDisabled("#transitions"));
     const lastGood = await p.innerText("#clock");
     for (const [payload, reason] of [

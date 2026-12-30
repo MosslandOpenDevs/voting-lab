@@ -17,7 +17,7 @@ const wording = () => ({
   plurality: [
     tr("최다 득표", "Most votes", "最多得票"),
     tr(
-      "첫 번째 선택만 셉니다.",
+      "1순위 표만 셉니다.",
       "Only first choices count.",
       "第1希望だけを数えます。",
     ),
@@ -33,7 +33,7 @@ const wording = () => ({
   irv: [
     tr("꼴찌 탈락", "Instant runoff", "最下位\u200b除外"),
     tr(
-      "꼴찌를 한 명씩 빼며 다시 셉니다.",
+      "득표수가 가장 적은 후보부터 한 명씩 탈락시킵니다.",
       "Each round drops the last one.",
       "最下位を1人ずつ外して数えます。",
     ),
@@ -41,7 +41,7 @@ const wording = () => ({
   borda: [
     tr("순위 점수", "Rank points", "順位点"),
     tr(
-      "높은 순위일수록 점수를 더 줍니다.",
+      "순위가 높을수록 더 많은 점수를 줍니다.",
       "Every place earns points.",
       "順位が高いほど点が増えます。",
     ),
@@ -116,7 +116,7 @@ function open() {
   translate();
   if (broken)
     $("notice").textContent = tr(
-      "링크의 표를 읽지 못해 첫 예시를 열었습니다.",
+      "투표지를 불러올 수 없어 기본 예시를 열었습니다.",
       "The ballots in this link could not be read. Showing the first example.",
       "リンクの票を読み取れないため、最初の例を表示しています。",
     );
@@ -293,13 +293,13 @@ function batchRoutes(method, result, subset) {
       const tied = Object.keys(after.totals).some(c => before.totals[c] === before.totals[from]);
       const previous = Object.entries(before.totals).map(([c,n]) => c+" "+n).join(" · ");
       const reason = tied
-        ? tr("동률 우선순위로 탈락","Out by tie-break","同票時の優先順で脱落")
+        ? tr("동률이라 우선순위에 따라 탈락","Out by tie-break","同票時の優先順で脱落")
         : method === "runoff"
-          ? tr("상위 두 명 밖","Outside top two","上位2人に入らず")
+          ? tr("상위 두 명에 들지 못함","Outside top two","上位2人に入らず")
           : tr("최저 득표","Fewest votes","最少得票");
       const next = to
-        ? tr("남은 후보 중 최상위","Highest remaining choice","残った候補の最上位")
-        : tr("남은 후보 미기재","No remaining choice ranked","残った候補の記入なし");
+        ? tr("남은 후보 중 가장 높은 순위","Highest remaining choice","残った候補の最上位")
+        : tr("남은 후보를 적지 않음","No remaining choice ranked","残った候補の記入なし");
       const name = to || exhausted;
       const start = to ? before.totals[to] : before.exhausted;
       const end = to ? after.totals[to] : after.exhausted;
@@ -334,7 +334,7 @@ function drawComparison() {
   const election = { candidates, ballots: subset };
   const n = sum(subset.map(b => b.count));
   const current = groups[batchIndex];
-  const batch = tr("입력 순서로 누적", "Cumulative · input order", "入力順に累計");
+  const batch = tr("입력한 순서대로 집계", "Cumulative · input order", "入力順に累計");
   $("batchLabel").textContent = batch + " · " + (batchIndex + 1) + " / " + groups.length;
   $("batchCount").textContent = [...current.ranking].join(" › ") + " × " + current.count;
   $("batchFirst").textContent = tr("처음","First","最初");
@@ -376,7 +376,7 @@ function drawComparison() {
     const won = data[m].winner === c;
     return `<td class="${won?"elected":""}" style="--hue:var(--${c.toLowerCase()})">${won?"✓ ":""}${unit}<i aria-hidden="true" style="width:${100*value/max}%"></i></td>`;
   }
-  const status = !a || !b ? tr("판정 불가 포함","Missing winner","勝者なしを含む")
+  const status = !a || !b ? tr("당선자가 없는 방식이 있습니다","Missing winner","勝者なしを含む")
     : a === b ? tr("같은 후보","Same candidate","同じ候補") : tr("서로 다른 후보","Different candidates","異なる候補");
   const names = wording();
   let html = `<table><caption><span class="spoken">${$("batchLabel").textContent} · ${$("batchCount").textContent} </span>${n}/${votes(total())} · ${status}</caption>
@@ -392,7 +392,7 @@ function drawComparison() {
     const { totals: counts, exhausted: blank } = tallyStanding(subset,a+b);
     const segment = (k,color) => `<span style="width:${100*k/n}%;background:var(--${color})"></span>`;
     html += `<div class="choiceSplit" aria-hidden="true">${segment(counts[a],a.toLowerCase())}${segment(blank,"edge")}${segment(counts[b],b.toLowerCase())}</div>
-      <div id="preferenceSplit">${tr("두 후보 중 더 높은 순위","Ranked higher of the two","2人のうち上位にした候補")} · ${a} ${votes(counts[a])} / ${b} ${votes(counts[b])}${blank ? " · "+tr("둘 다 미기재","Neither ranked","両方未記入")+" "+votes(blank) : ""}</div>`;
+      <div id="preferenceSplit">${tr("두 후보 중 더 선호한 쪽","Ranked higher of the two","2人のうち上位にした候補")} · ${a} ${votes(counts[a])} / ${b} ${votes(counts[b])}${blank ? " · "+tr("둘 다 적지 않음","Neither ranked","両方未記入")+" "+votes(blank) : ""}</div>`;
   }
   $("comparison").innerHTML = html;
   for (const card of $("comparison").querySelectorAll(".batchRoute")) {
@@ -612,7 +612,7 @@ function markPath() {
     button.setAttribute("aria-pressed", String(button.value === followed));
   showRunoffImpact();
   $("followVote").textContent = followed
-    ? tr("전체 표", "All ballots", "全票")
+    ? tr("모든 표 보기", "All ballots", "全票")
     : tr("투표지별 집계 보기", "Trace a ballot", "票ごとの集計を見る");
   $("followVote").setAttribute("aria-pressed", String(!!followed));
   $("preference").hidden = $("routeVote").hidden = !followed;
@@ -743,9 +743,22 @@ function runoffImpact(rounds, group) {
   return { a, b, without, initial:gap(first.totals), before:gap(without), after:gap(final.totals) };
 }
 
-function showRunoffImpact() {
+// Only one ballot changes. Its first choice, and thus the finalists, stay fixed.
+function oneBallotRunoff(final, from, to) {
+  const totals = { ...final.totals };
+  let exhausted = final.exhausted;
+  if (from === "blank") exhausted--;
+  else totals[from]--;
+  if (to === "blank") exhausted++;
+  else totals[to]++;
+  return { totals, exhausted };
+}
+
+$("nextChoice").onchange = () => showRunoffImpact($("nextChoice").value);
+function showRunoffImpact(choice = "") {
   const panel = $("runoffImpact");
   panel.hidden = true;
+  if (!choice) $("choiceLab").hidden = true;
   panel.replaceChildren();
   if (rule !== "runoff" || round !== 1 || !followed || $("flows").hidden) return;
   const group = changedGroups(dots, round, flowCandidate.value).find(g => g.ranking === followed);
@@ -753,9 +766,21 @@ function showRunoffImpact() {
   const { rounds } = results.runoff;
   const { a,b,without,initial,before,after } = runoffImpact(rounds,group);
   const final = rounds[1].totals;
+  const single = choice !== "";
+  $("choiceLabel").textContent = tr("한 장만 2순위 바꾸기", "Second choice on one ballot", "1票の第2希望");
+  if (!single) {
+    $("nextChoice").replaceChildren(
+      new Option(tr("원래 묶음 보기", "Original group", "元のグループ"), ""),
+      new Option(tr("1순위만 남기기", "First choice only", "第1希望のみ"), "blank"),
+      ...[a,b].map(c => new Option(group.from+" › "+c, c)),
+    );
+  }
+  $("choiceLab").hidden = false;
+  const trial = single ? oneBallotRunoff(rounds[1],group.to,choice) : null;
+  const target = single ? choice : group.to;
   const lead = gap => gap === 0 ? tr("동률","Tie","同票")
     : (gap > 0 ? a : b) + tr(" 우세 "," leads by "," がリード ") + votes(Math.abs(gap));
-  const held = group.to === "blank" ? 0 : group.count;
+  const held = target === "blank" ? 0 : single ? 1 : group.count;
   const exhausted = rounds[1].exhausted;
   const size = total();
   const blocked = tr("소진", "Exhausted", "移譲先なし");
@@ -770,27 +795,31 @@ function showRunoffImpact() {
     const waiting = stage === "held" ? held : 0;
     // Put the striped group next to the finalist who receives it. It occupies
     // exactly the same share of the bar before and after the transfer.
-    const side = c => part(counts[c] - (!first && c === group.to ? held - waiting : 0),c.toLowerCase());
-    const stripe = c => !first && c === group.to
-      ? part(held,waiting ? "edge" : c.toLowerCase(),"credited") : "";
-    const center = part(first ? size-sum : exhausted,"edge",first ? "" : "unranked");
+    const destination = stage === "original" ? group.to : target;
+    const marked = first || destination === "blank" ? 0 : single ? 1 : held;
+    const lost = stage === "trial" ? trial.exhausted : exhausted;
+    const side = c => part(counts[c] - (c === destination ? marked - waiting : 0), c.toLowerCase());
+    const stripe = c => c === destination
+      ? part(marked,waiting ? "edge" : c.toLowerCase(),"credited") : "";
+    const center = part(first ? size-sum : lost,"edge",first ? "" : "unranked");
     const other = tr("다른 후보","Others","他候補");
     const equation = first ? other+" "+(size-sum) :
-      pending+" "+waiting+" + "+blocked+" "+exhausted;
+      (single ? "" : pending+" "+waiting+" + ")+blocked+" "+lost;
     return `<div class="impactRow"><span>${label}</span><b>${lead(gap)}</b>
       <div aria-hidden="true">${side(a)}${stripe(a)}${center}${stripe(b)}${side(b)}</div>
       <span>${a} ${counts[a]}</span><span>${b} ${counts[b]}</span>
       <small>${counted} ${sum} + ${equation} = ${size}</small></div>`;
   };
-  const trail = held
-    ? group.from+" → "+group.to+" · "+votes(held)
-    : group.from+" → "+blocked+" · "+votes(group.count);
-  const pieces = Array.from({length:group.count},() => "<i></i>").join("");
+  const amount = single ? 1 : group.count;
+  const trail = single
+    ? tr("이 한 표", "This ballot", "この1票")+" · "+(group.to === "blank" ? blocked : group.to)+" → "+(held ? target : blocked)
+    : group.from+" → "+(held ? target : blocked)+" · "+votes(amount);
+  const pieces = Array.from({length:amount},() => "<i></i>").join("");
   const lane = `<div class="impactLane${held?"":" stopped"}">
     <b>${trail}</b>
     <div aria-hidden="true"><b>${group.from}</b>
-      <span style="--dest:var(--${held ? group.to.toLowerCase() : "muted"})">${pieces}</span>
-      <b>${held ? group.to : "×"}</b>
+      <span style="--dest:var(--${held ? target.toLowerCase() : "muted"})">${pieces}</span>
+      <b>${held ? target : "×"}</b>
     </div>
   </div>`;
   const shift = before === after ? "" : before === 0
@@ -800,12 +829,28 @@ function showRunoffImpact() {
     : tr("선두 유지", "Same leader", "首位維持");
   const effect = group.to === "blank" ? tr("소진 · 격차 변화 없음","Exhausted · no change in margin","移譲先なし・票差の変化なし")
     : group.from+" → "+group.to+" · "+votes(Math.abs(after-before))+" · "+shift;
-  panel.innerHTML = `<strong>${effect}</strong>
+  const note = single ? tr("모의 집계 · 1순위와 다른 투표지는 그대로입니다. ×는 소진된 표입니다.",
+    "Simulation · first choice and other ballots fixed · × exhausted",
+    "試算・第1希望と他の票は固定・×は移譲先なし") : "";
+  if (single) {
+    const gap = trial.totals[a] - trial.totals[b];
+    const originalWinner = results.runoff.winner;
+    const winner = rankBy(trial.totals,candidates)[0];
+    const decision = originalWinner === winner
+      ? tr("당선자 유지","Same winner","当選者は同じ")
+      : tr("당선자 변경","Winner changed","当選者が変化");
+    const tie = !gap || !after ? tr("동률이면 알파벳순으로 정합니다","Ties use alphabetical order","同票はアルファベット順") : "";
+    panel.innerHTML = `<strong id="trialDecision">${decision} · ${originalWinner} → ${winner}</strong>
+      ${line(tr("원래 결선","Original runoff","元の決選"),final,after,"original")}
+      ${lane}
+      ${line(tr("모의 결선","One-ballot trial","決選の試算"),trial.totals,gap,"trial")}
+      <div class="impactNote">${note}${tie ? " · "+tie : ""}</div>`;
+  } else panel.innerHTML = `<strong>${effect}</strong>
     ${line(tr("1차","First round","1回目"),rounds[0].totals,initial,"first")}
-    ${line(held ? tr("이 묶음만 이전 보류","Without this transfer","選択した移譲を除外") : tr("이전할 후보 없음","No finalist ranked","決選候補の記入なし"),without,before,"held")}
+    ${line(held ? tr("이 묶음만 옮기기 전","Without this transfer","選択した移譲を除外") : tr("결선 후보를 적지 않음","No finalist ranked","決選候補の記入なし"),without,before,"held")}
     ${lane}
     ${line(tr("결선 전체","Full runoff","決選投票"),final,after,"final")}
-    <div class="impactNote">${tr("진출자 고정 · 기호 하나당 1표 · ×는 소진","Fixed finalists · one symbol per ballot · × means exhausted","決選の2人は固定・記号1つで1票・×は移譲先なし")}</div>`;
+    <div class="impactNote">${tr("결선 후보는 그대로입니다. 기호 하나는 1표, ×는 소진된 표입니다.","Fixed finalists · one symbol per ballot · × means exhausted","決選の2人は固定・記号1つで1票・×は移譲先なし")}</div>`;
   panel.hidden = false;
   if (held && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const track = panel.querySelector(".impactLane span");
@@ -909,13 +954,13 @@ function showCandidateFlow() {
   };
   const out = !(candidate in current.totals);
   const tied = out && Object.keys(current.totals).some(c => previous.totals[c] === before);
-  const status = tied ? tr("동률 우선순위로 탈락","Out by tie-break","同票時の優先順で脱落")
-    : out ? tr("탈락","Eliminated","脱落") : tr("집계 유지","Still counted","集計対象");
+  const status = tied ? tr("동률이라 우선순위에 따라 탈락","Out by tie-break","同票時の優先順で脱落")
+    : out ? tr("탈락","Eliminated","脱落") : tr("집계 중","Still counted","集計対象");
   balance.innerHTML = `<strong>${candidate} · ${status}</strong>
     ${bar(round,before,sent,exhausted)}${bar(round+1,after,received)}
     <div>${tr("잔류","Retained","残留")} ${votes(kept)} · ${tr("소진","Exhausted","移譲先なし")} ${votes(exhausted)}</div>
-    <div>${detail(tr("이전","Sent","移譲"),sent,false)}</div>
-    <div>${detail(tr("유입","Received","受取"),received,true)}</div>`;
+    <div>${detail(tr("보낸 표","Sent","移譲"),sent,false)}</div>
+    <div>${detail(tr("받은 표","Received","受取"),received,true)}</div>`;
 }
 
 function show(next) {
@@ -963,7 +1008,7 @@ function transfers() {
     );
   if (!names.length)
     return tr(
-      `${from}의 ${n}표는 다음 순위가 비어 있어 세지 않습니다.`,
+      `${from}의 ${n}표는 남은 후보를 적지 않아 소진됩니다.`,
       `${votes(n)} for ${from} named no next choice and drop out.`,
       `${from}の${n}票は次の希望が空欄なので数えません。`,
     );
@@ -983,7 +1028,7 @@ function transfers() {
     split +
     (blank
       ? tr(
-          ` ${blank}표는 다음 순위가 없어 세지 않습니다.`,
+          ` ${blank}표는 남은 후보를 적지 않아 소진됩니다.`,
           ` ${votes(blank)} named no next choice.`,
           `${blank}票は次の希望がなく数えません。`,
         )
@@ -1005,7 +1050,7 @@ function explain() {
       ),
       half < 0
         ? tr(
-            `나머지 ${n - totals[winner]}표는 다른 후보를 골랐습니다.`,
+            `다른 후보가 받은 표를 합치면 ${n - totals[winner]}표입니다.`,
             `The other ${n - totals[winner]} chose someone else.`,
             `残りの${n - totals[winner]}票は別の候補を選びました。`,
           )
@@ -1030,7 +1075,7 @@ function explain() {
         .join(" + ") + ` = ${totals[winner]}`;
     said.push(
       tr(
-        `${winner}는 ${spell((i, c, p) => `${i}순위 ${c}표×${p}점`)}점으로 가장 많습니다.`,
+        `${winner}는 ${spell((i, c, p) => `${i}순위 ${c}표×${p}점`)}점으로 가장 높은 점수를 받았습니다.`,
         `${winner} scores ${spell((i, c, p) => `${c}×${p}`)}, the highest.`,
         `${winner}は${spell((i, c, p) => `${i}位${c}票×${p}点`)}点で最高です。`,
       ),
@@ -1105,7 +1150,7 @@ function explain() {
   if (possible.length > 1)
     said.push(
       tr(
-        `동률은 글자 순서로 정했습니다. 순서가 다르면 ${join(possible.filter((c) => c !== winner))}도 이길 수 있습니다.`,
+        `동률이라 알파벳순으로 정했습니다. 우선순위를 바꾸면 ${join(possible.filter((c) => c !== winner))}도 이길 수 있습니다.`,
         `A tie was settled by letter order. ${join(possible.filter((c) => c !== winner))} could win under another order.`,
         `同数は文字の順で決めました。順番しだいで${join(possible.filter((c) => c !== winner))}も勝てます。`,
       ),
@@ -1325,7 +1370,7 @@ function translate() {
   };
   label(
     "dek",
-    "표는 그대로 두고 세는 규칙만 바꿨습니다. 규칙을 누르면 세는 과정이 보입니다.",
+    "같은 투표지를 다섯 가지 방식으로 집계합니다. 방식을 눌러 표를 어떻게 세는지 확인해 보세요.",
     "The ballots stay the same and only the counting rule changes. Press a rule to see how it counts.",
     "票はそのまま、数える規則だけを変えました。規則を押すと数え方が見えます。",
   );
@@ -1333,7 +1378,7 @@ function translate() {
   label("add", "+ 순위 추가", "+ Add ranking", "+ 順位を追加");
   label(
     "copy",
-    "이 표 그대로 링크 복사",
+    "현재 투표지 링크 복사",
     "Copy link to these ballots",
     "この票のリンクをコピー",
   );
@@ -1341,13 +1386,13 @@ function translate() {
   label("save", "결과 JSON 저장", "Save as JSON", "JSONで保存");
   label(
     "notes",
-    "여기 나오는 표는 모두 가상의 예시입니다. 꼴찌 탈락은 즉석 결선(IRV), 순위 점수는 보르다, 맞대결은 콩도르세 방식으로도 불립니다. 동률은 A, B, C, D, E 순으로 정하고 ‘동률’로 표시합니다. 순위를 매긴 후보는 빈칸으로 둔 후보보다 앞서고, 빈칸에는 점수를 주지 않습니다.",
+    "가상의 투표지로 진행하는 실험입니다. 꼴찌 탈락은 즉석 결선(IRV), 순위 점수는 보르다, 맞대결은 콩도르세 방식으로도 불립니다. 동률은 A, B, C, D, E 순으로 정하고 ‘동률’로 표시합니다. 순위를 매긴 후보는 빈칸으로 둔 후보보다 앞서고, 빈칸에는 점수를 주지 않습니다.",
     "All ballots here are made-up examples. Most votes is also called plurality, rank points the Borda count, and one on one the Condorcet method. Ties are settled in the order A, B, C, D, E and marked as ties. A ranked candidate counts as preferred to one left blank, and a blank earns no points.",
     "ここにある票はすべて架空の例です。最下位除外は優先順位付投票（IRV）、順位点はボルダ、一対一はコンドルセ方式とも呼ばれます。同数はA、B、C、D、Eの順で決め、「同数」と表示します。順位を付けた候補は空欄の候補より上とみなし、空欄に点は入りません。",
   );
   $("rules").setAttribute(
     "aria-label",
-    tr("세는 규칙", "Counting rule", "数える規則"),
+    tr("집계 방식", "Counting rule", "数える規則"),
   );
   $("rounds").setAttribute(
     "aria-label",
@@ -1373,7 +1418,7 @@ function translate() {
         "互いに勝ち負けが巡る9票",
       ),
       blank: tr(
-        "두 장에 빈칸이 있는 9표",
+        "9표 중 2표는 1순위만 기재",
         "9 ballots, two partly blank",
         "2枚に空欄がある9票",
       ),
