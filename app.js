@@ -610,6 +610,7 @@ function markPath() {
   if (!groups.has(followed)) followed = "";
   for (const button of $("flowRanks").children)
     button.setAttribute("aria-pressed", String(button.value === followed));
+  showRunoffImpact();
   $("followVote").textContent = followed
     ? tr("전체 표", "All ballots", "全票")
     : tr("투표지별 집계 보기", "Trace a ballot", "票ごとの集計を見る");
@@ -732,6 +733,48 @@ function changedGroups(paths, index, candidate) {
   return [...groups.values()];
 }
 
+// Keep the finalists fixed. Withhold only this group's second-round credit.
+function runoffImpact(rounds, group) {
+  const [first, final] = rounds;
+  const [a,b] = Object.keys(final.totals);
+  const without = { ...final.totals };
+  if (group.to !== "blank") without[group.to] -= group.count;
+  const gap = totals => totals[a] - totals[b];
+  return { a, b, without, initial:gap(first.totals), before:gap(without), after:gap(final.totals) };
+}
+
+function showRunoffImpact() {
+  const panel = $("runoffImpact");
+  panel.hidden = true;
+  if (rule !== "runoff" || round !== 1 || !followed || $("flows").hidden) return;
+  const group = changedGroups(dots, round, flowCandidate.value).find(g => g.ranking === followed);
+  if (!group) return;
+  const { rounds } = results.runoff;
+  const { a,b,without,initial,before,after } = runoffImpact(rounds,group);
+  const final = rounds[1].totals;
+  const lead = gap => gap === 0 ? tr("동률","Tie","同票")
+    : (gap > 0 ? a : b) + tr(" 우세 "," leads by "," がリード ") + votes(Math.abs(gap));
+  const line = (label,counts,gap) => {
+    const bar = c => `<i style="width:${100*counts[c]/total()}%;background:var(--${c.toLowerCase()})"></i>`;
+    return `<div class="impactRow"><span>${label}</span><b>${lead(gap)}</b>
+      <div aria-hidden="true">${bar(a)}${bar(b)}</div>
+      <span>${a} ${counts[a]}</span><span>${b} ${counts[b]}</span></div>`;
+  };
+  const shift = before === after ? "" : before === 0
+    ? tr("동률 해소", "Tie broken", "同票から決着")
+    : after === 0 ? tr("동률 발생", "Resulting tie", "同票に変化")
+    : before * after < 0 ? tr("선두 역전", "Lead reversed", "首位逆転")
+    : tr("선두 유지", "Same leader", "首位維持");
+  const effect = group.to === "blank" ? tr("소진 · 격차 변화 없음","Exhausted · no change in margin","移譲先なし・票差の変化なし")
+    : group.from+" → "+group.to+" · "+votes(Math.abs(after-before))+" · "+shift;
+  panel.innerHTML = `<strong>${effect}</strong>
+    ${line(tr("1차","First round","1回目"),rounds[0].totals,initial)}
+    ${line(tr("이 묶음만 이전 보류","Without this transfer","選択した移譲を除外"),without,before)}
+    ${line(tr("결선 전체","Full runoff","決選投票"),final,after)}
+    <div class="impactNote">${tr("결선 진출자 고정 · 회색은 두 후보에게 집계되지 않은 표","Fixed finalists · gray means credited to neither","決選の2人は固定・灰色は両者の得票に含まれない票")}</div>`;
+  panel.hidden = false;
+}
+
 function renderFlowGroups(candidate) {
   const groups = round ? changedGroups(dots, round, candidate) : [];
   $("flowGroups").hidden = !groups.length;
@@ -754,6 +797,11 @@ function renderFlowGroups(candidate) {
       followed = followed === ranking ? "" : ranking;
       markPath();
       button.scrollIntoView({block:"nearest", behavior:"instant"});
+      const impact = $("runoffImpact");
+      if (!impact.hidden) {
+        impact.scrollIntoView({block:"nearest", behavior:"instant"});
+        return;
+      }
       const head = $("rules");
       const inset = getComputedStyle(head).position === "sticky" ? head.offsetHeight : 0;
       const top = $("plot").getBoundingClientRect().top;
@@ -794,6 +842,7 @@ function showCandidateFlow() {
     flowCandidate.focus({ preventScroll: true });
   };
   renderFlowGroups(candidate);
+  showRunoffImpact();
   const balance = $("flowBalance");
   const label = i => tr(i+"차","R"+i,i+"回");
   if (!previous || !(candidate in previous.totals)) {
