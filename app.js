@@ -209,7 +209,7 @@ function renderRules() {
         )
       : stuck
         ? tr(
-            `${n}표, 규칙 다섯 중 넷이 ${who[0]}`,
+            `${n}표, 다섯 방식 중 네 가지에서 ${who[0]} 당선`,
             `${n} ballots, ${who[0]} wins 4 of 5`,
             `${n}票、5規則中4つは${who[0]}`,
           )
@@ -1124,7 +1124,7 @@ function explain() {
               `${stay}が決選に進み、${least}は脱落します。`,
             )
           : tr(
-              `${votes(totals[out])}인 ${least}가 탈락합니다.`,
+              `${votes(totals[out])}를 받은 ${least}가 탈락합니다.`,
               `${least} is last with ${totals[out]} and drops out.`,
               `${votes(totals[out])}の${least}が脱落します。`,
             ),
@@ -1135,7 +1135,7 @@ function explain() {
       said.push(
         totals[winner] === totals[rival]
           ? tr(
-              `${winner}와 ${rival}가 ${ro(last)} 같습니다.`,
+              `${winner}와 ${rival}의 득표수는 ${ro(last)} 동률입니다.`,
               `${winner} and ${rival} are level at ${last}.`,
               `${winner}と${rival}が${last}で並びます。`,
             )
@@ -1150,7 +1150,7 @@ function explain() {
   if (possible.length > 1)
     said.push(
       tr(
-        `동률이라 알파벳순으로 정했습니다. 우선순위를 바꾸면 ${join(possible.filter((c) => c !== winner))}도 이길 수 있습니다.`,
+        `동률인 후보는 알파벳순으로 순위를 정했습니다. 우선순위를 바꾸면 ${join(possible.filter((c) => c !== winner))}도 이길 수 있습니다.`,
         `A tie was settled by letter order. ${join(possible.filter((c) => c !== winner))} could win under another order.`,
         `同数は文字の順で決めました。順番しだいで${join(possible.filter((c) => c !== winner))}も勝てます。`,
       ),

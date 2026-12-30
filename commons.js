@@ -191,30 +191,30 @@ function showTrial(row, limit) {
   $("answer").innerHTML = `<strong>${
     n === 0
       ? tr(
-          "모두 찬성이라 어떤 기준에서도 가결입니다.",
+          "전원 찬성입니다.",
           "Every vote was an aye, so it passes at any mark.",
           "全票が賛成なので、どの基準でも可決です。",
         )
       : a > n
         ? tr(
-            `찬성률은 ${share}입니다. 이보다 높은 기준을 적용하면 부결됩니다.`,
+            `찬성률은 ${share}입니다.`,
             `Ayes were ${share}. It fails above that.`,
             `賛成は${share}。基準がこれより高ければ否決です。`,
           )
         : tr(
-            `찬성률은 ${share}로 과반이 아닙니다. 여섯 기준 모두 부결입니다.`,
+            `찬성률은 ${share}로 과반이 아닙니다.`,
             `Ayes were ${share}, not a majority. It fails at all six marks.`,
             `賛成は${share}で過半数ではなく、6つの基準すべてで否決です。`,
           )
   }</strong> ${
     delta > 0
       ? tr(
-          `${where} 기준에서는 반대 ${delta}표가 찬성으로 바뀌면 가결됩니다.`,
+          `${where} 기준에서는 부결입니다. 반대 ${delta}표가 찬성으로 바뀌면 가결됩니다.`,
           `At ${mark ? where : "a simple majority"}, it passes if ${delta} ${delta === 1 ? "no turns" : "noes turn"} into ${delta === 1 ? "an aye" : "ayes"}.`,
           `${where}なら、${delta}票が反対から賛成に移ると可決です。`,
         )
       : tr(
-          `${where} 기준에서는 찬성 ${-delta}표가 반대로 바뀌면 부결됩니다.`,
+          `${where} 기준에서는 가결입니다. 찬성 ${-delta}표가 반대로 바뀌면 부결됩니다.`,
           `At ${mark ? where : "a simple majority"}, it fails if ${-delta} ${delta === -1 ? "aye turns" : "ayes turn"} into ${delta === -1 ? "a no" : "noes"}.`,
           `${where}なら、${-delta}票が賛成から反対に移ると否決です。`,
         )
@@ -247,7 +247,7 @@ function showTrial(row, limit) {
   ]) {
     const step = reversal(row.a, cutoff);
     $(id).textContent = tr(
-      `${name} 뒤집기 ${Math.abs(step)}표`,
+      `${name} 기준 · ${Math.abs(step)}표 옮기기`,
       `Flip ${name.toLowerCase()} (${Math.abs(step)})`,
       `${name}を覆す ${Math.abs(step)}票`,
     );
@@ -809,7 +809,7 @@ function label() {
   };
   set(
     "question",
-    "통과 기준이 몇\u00a0%\u2060였다면 뒤집혔을까?",
+    "찬성률 기준에 따라 가결 여부가 달라질까요?",
     "What flips the vote?",
     "可決の基準が何%なら覆った？",
   );
@@ -821,7 +821,7 @@ function label() {
   );
   set(
     "legend",
-    "숫자는 결과를 바꾸는 데 필요한 최소 표 수입니다.",
+    "각 기준에서 가결 여부를 바꾸려면 최소 몇 표를 옮겨야 하는지 보여줍니다.",
     "Votes needed to flip the result",
     "数字は結果を覆すのに必要な票です。",
   );
@@ -865,7 +865,7 @@ function label() {
   set("halfHead", "과반", "Majority", "過半数");
   set(
     "assume",
-    "가결에 필요한 찬성",
+    "가결에 필요한 찬성표 수",
     "Ayes needed to pass",
     "可決に必要な賛成",
   );
@@ -889,7 +889,7 @@ function label() {
   for (const [id, ...words] of [
     ["prev", "이전 표결", "Previous vote", "前の採決"],
     ["next", "다음 표결", "Next vote", "次の採決"],
-    ["marks", "통과 기준", "Pass mark", "可決の基準"],
+    ["marks", "가결에 필요한 찬성률", "Pass mark", "可決の基準"],
     ["budget", "옮길 수 있는 최대 표 수", "Most votes moved", "移す票の上限"],
     [
       "outcomes",
@@ -899,7 +899,7 @@ function label() {
     ],
     [
       "margins",
-      "적은 표로 뒤집히는 안건",
+      "적은 표 차이로 가결 여부가 바뀌는 안건",
       "Votes by fewest to flip",
       "覆りやすい採決",
     ],
