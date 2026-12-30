@@ -746,6 +746,7 @@ function runoffImpact(rounds, group) {
 function showRunoffImpact() {
   const panel = $("runoffImpact");
   panel.hidden = true;
+  panel.replaceChildren();
   if (rule !== "runoff" || round !== 1 || !followed || $("flows").hidden) return;
   const group = changedGroups(dots, round, flowCandidate.value).find(g => g.ranking === followed);
   if (!group) return;
@@ -754,12 +755,44 @@ function showRunoffImpact() {
   const final = rounds[1].totals;
   const lead = gap => gap === 0 ? tr("동률","Tie","同票")
     : (gap > 0 ? a : b) + tr(" 우세 "," leads by "," がリード ") + votes(Math.abs(gap));
-  const line = (label,counts,gap) => {
-    const bar = c => `<i style="width:${100*counts[c]/total()}%;background:var(--${c.toLowerCase()})"></i>`;
+  const held = group.to === "blank" ? 0 : group.count;
+  const exhausted = rounds[1].exhausted;
+  const size = total();
+  const blocked = tr("소진", "Exhausted", "移譲先なし");
+  const pending = tr("보류", "Held", "保留");
+  const counted = tr("두 후보 합계", "Finalists", "決選候補の合計");
+  const line = (label,counts,gap,stage) => {
+    const part = (value,color,pattern="") => value
+      ? `<i class="${pattern}" style="width:${100*value/size}%;background-color:var(--${color})"></i>`
+      : "";
+    const first = stage === "first";
+    const sum = counts[a] + counts[b];
+    const waiting = stage === "held" ? held : 0;
+    // Put the striped group next to the finalist who receives it. It occupies
+    // exactly the same share of the bar before and after the transfer.
+    const side = c => part(counts[c] - (!first && c === group.to ? held - waiting : 0),c.toLowerCase());
+    const stripe = c => !first && c === group.to
+      ? part(held,waiting ? "edge" : c.toLowerCase(),"credited") : "";
+    const center = part(first ? size-sum : exhausted,"edge",first ? "" : "unranked");
+    const other = tr("다른 후보","Others","他候補");
+    const equation = first ? other+" "+(size-sum) :
+      pending+" "+waiting+" + "+blocked+" "+exhausted;
     return `<div class="impactRow"><span>${label}</span><b>${lead(gap)}</b>
-      <div aria-hidden="true">${bar(a)}${bar(b)}</div>
-      <span>${a} ${counts[a]}</span><span>${b} ${counts[b]}</span></div>`;
+      <div aria-hidden="true">${side(a)}${stripe(a)}${center}${stripe(b)}${side(b)}</div>
+      <span>${a} ${counts[a]}</span><span>${b} ${counts[b]}</span>
+      <small>${counted} ${sum} + ${equation} = ${size}</small></div>`;
   };
+  const trail = held
+    ? group.from+" → "+group.to+" · "+votes(held)
+    : group.from+" → "+blocked+" · "+votes(group.count);
+  const pieces = Array.from({length:group.count},() => "<i></i>").join("");
+  const lane = `<div class="impactLane${held?"":" stopped"}">
+    <b>${trail}</b>
+    <div aria-hidden="true"><b>${group.from}</b>
+      <span style="--dest:var(--${held ? group.to.toLowerCase() : "muted"})">${pieces}</span>
+      <b>${held ? group.to : "×"}</b>
+    </div>
+  </div>`;
   const shift = before === after ? "" : before === 0
     ? tr("동률 해소", "Tie broken", "同票から決着")
     : after === 0 ? tr("동률 발생", "Resulting tie", "同票に変化")
@@ -768,11 +801,21 @@ function showRunoffImpact() {
   const effect = group.to === "blank" ? tr("소진 · 격차 변화 없음","Exhausted · no change in margin","移譲先なし・票差の変化なし")
     : group.from+" → "+group.to+" · "+votes(Math.abs(after-before))+" · "+shift;
   panel.innerHTML = `<strong>${effect}</strong>
-    ${line(tr("1차","First round","1回目"),rounds[0].totals,initial)}
-    ${line(tr("이 묶음만 이전 보류","Without this transfer","選択した移譲を除外"),without,before)}
-    ${line(tr("결선 전체","Full runoff","決選投票"),final,after)}
-    <div class="impactNote">${tr("결선 진출자 고정 · 회색은 두 후보에게 집계되지 않은 표","Fixed finalists · gray means credited to neither","決選の2人は固定・灰色は両者の得票に含まれない票")}</div>`;
+    ${line(tr("1차","First round","1回目"),rounds[0].totals,initial,"first")}
+    ${line(held ? tr("이 묶음만 이전 보류","Without this transfer","選択した移譲を除外") : tr("이전할 후보 없음","No finalist ranked","決選候補の記入なし"),without,before,"held")}
+    ${lane}
+    ${line(tr("결선 전체","Full runoff","決選投票"),final,after,"final")}
+    <div class="impactNote">${tr("진출자 고정 · 기호 하나당 1표 · ×는 소진","Fixed finalists · one symbol per ballot · × means exhausted","決選の2人は固定・記号1つで1票・×は移譲先なし")}</div>`;
   panel.hidden = false;
+  if (held && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const track = panel.querySelector(".impactLane span");
+    const start = track.getBoundingClientRect().left;
+    const positions = [...track.children].map(piece => piece.getBoundingClientRect().left);
+    positions.forEach((left,i) => track.children[i].animate(
+      [{transform:"translateX("+(start-left)+"px)",opacity:0.25},{transform:"none",opacity:1}],
+      {duration:600,delay:Math.min(i*65,650),easing:"ease-in-out",fill:"backwards"},
+    ));
+  }
 }
 
 function renderFlowGroups(candidate) {
@@ -822,7 +865,7 @@ flowCandidate.onchange = () => {
 };
 function showCandidateFlow() {
   $("candidateFlow").hidden = $("flows").hidden;
-  if ($("flows").hidden) return;
+  if ($("flows").hidden) return showRunoffImpact();
   const { rounds } = results[rule];
   const current = rounds[round], previous = rounds[round - 1];
   if (!candidates.includes(pinnedCandidate)) pinnedCandidate = "";
