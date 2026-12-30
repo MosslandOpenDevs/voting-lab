@@ -120,7 +120,7 @@ function update() {
         )
       : only
         ? tr(
-            `어떤 규칙이든 ${only}`,
+            `모든 방식에서 ${only} 우세`,
             `Every rule picks ${only}`,
             `どの規則でも${only}`,
           )
@@ -223,12 +223,12 @@ function explain(r) {
       "行使された議決権がありません。",
     ),
     quorum: tr(
-      `행사한 의결권이 전체의 ${percent(cast, r.total)}라 정족수 ${settings.quorum}%에 못 미칩니다.`,
+      `의결권 행사 비율은 ${percent(cast, r.total)}입니다. 정족수 ${settings.quorum}%에 못 미칩니다.`,
       `Only ${percent(cast, r.total)} took part, short of the ${settings.quorum}% quorum.`,
       `参加は全体の${percent(cast, r.total)}で、定足数${settings.quorum}%に届きません。`,
     ),
     tie: tr(
-      `A와 B가 ${ro(score)} 같아 승자가 없습니다.`,
+      `A와 B의 득표가 ${ro(score)} 동률이라 승자가 없습니다.`,
       `A and B are level at ${score}, so nobody wins.`,
       `AとBが${score}で並び、勝者はいません。`,
     ),
