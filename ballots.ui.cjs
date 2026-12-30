@@ -327,12 +327,28 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
       await tracePage.click('[data-rule="runoff"]');
       if (await tracePage.isHidden("#flows")) await tracePage.click("#flowToggle");
       assert.match(await steps.last().innerText(), /C → B 10.*D → B 9.*E → B 6/s);
+      const impact = tracePage.locator("#runoffImpact");
+      const impactRows = impact.locator(".impactRow");
+      await tracePage.selectOption("#flowCandidate","B");
+      await tracePage.locator('#flowRanks button[value="CBEDA"]').press("Enter");
+      assert.match(await impact.innerText(), /선두 유지|Same leader|首位維持/);
+      assert.match(await impactRows.nth(1).innerText(), /A 18.*B 27/s);
+      assert.match(await impactRows.last().innerText(), /A 18.*B 37/s);
       await tracePage.selectOption("#example","three");
       await tracePage.selectOption("#flowCandidate","B");
       await groups.first().tap();
       assert.equal(await groups.first().getAttribute("value"),"CBA");
       assert.equal(await tracePage.locator("#plot i.traced").count(),2);
       assert.match(await tracePage.innerText("#routeVote"), /C → B/);
+      assert.match(await impact.innerText(), /선두 역전|Lead reversed|首位逆転/);
+      assert.match(await impactRows.nth(1).innerText(), /A 4.*B 3/s);
+      assert.match(await impactRows.last().innerText(), /A 4.*B 5/s);
+      await layout(tracePage,lang,"runoff transfer impact");
+      await groups.first().press("Space");
+      assert.ok(await impact.isHidden());
+      await tracePage.selectOption("#example","tie");
+      await groups.first().tap();
+      assert.match(await impact.innerText(), /동률 해소|Tie broken|同票から決着/);
       await tracePage.selectOption("#example","blank");
       await tracePage.click('[data-rule="runoff"]');
       if (await tracePage.isHidden("#flows")) await tracePage.click("#flowToggle");
@@ -340,6 +356,8 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
       assert.match(await balance(), /(소진|Exhausted|移譲先なし) 2/);
       assert.equal(await groups.count(),1);
       assert.match(await groups.first().innerText(), /C → (소진|Exhausted|移譲先なし)/);
+      await groups.first().tap();
+      assert.match(await impact.innerText(), /격차 변화 없음|no change in margin|票差の変化なし/);
       await tracePage.click('[data-rule="borda"]');
       assert.ok(await tracePage.isHidden("#candidateFlow"));
       if (lang === "ko") {
@@ -352,6 +370,18 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
               const paths = trace(rounds);
               for (let i=1; i<rounds.length; i++) {
                 let lost = 0;
+                if (m === "runoff") {
+                  for (const c of rounds[0].out) {
+                    for (const group of changedGroups(paths,i,c)) {
+                      const {a,b,without,before,after} = runoffImpact(rounds,group);
+                      const other = ballots.filter(x => x.ranking !== group.ranking);
+                      const expected = tallyStanding(other,a+b).totals;
+                      if (without[a] !== expected[a] || without[b] !== expected[b] ||
+                          after-before !== (group.to===a ? group.count : group.to===b ? -group.count : 0))
+                        throw Error("Transfer margin mismatch: "+input);
+                    }
+                  }
+                }
                 for (const c of candidates) {
                   const {kept,sent,received,exhausted} = candidateBalance(paths,i,c);
                   const changed = changedGroups(paths,i,c);

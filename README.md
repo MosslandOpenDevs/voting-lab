@@ -26,6 +26,8 @@ In **Transfers**, select a candidate to compare adjacent rounds on one scale. Th
 
 Select a ranking under **Trace a transferred ballot group** to highlight only those ballots and follow their path. Select it again to clear the highlight. When B exits in the 55-ballot example, 12 ballots started with B and 4 with E. Both groups move to C. The list omits retained ballots and shows newly exhausted groups separately.
 
+In **Runoff**, select a transferred ranking to compare the first count, the runoff without that transfer, and the full runoff. The finalists and every other transfer stay fixed. With nine ballots, withholding the two C › B › A transfers leaves A ahead 4–3. Including them puts B ahead 5–4. Gray marks ballots credited to neither finalist. A tied score is shown before any tie-break.
+
 Choose **Runoff**, then **Trace a ballot**. The two C › B › A ballots move to B in the second round. Tap any dot or use the ranking menu to follow a different group. Rank points show the contribution of one ballot. An exhausted ballot has no remaining choice.
 
 ![The two ballots that move from C to B in the runoff](ballot-path.png)
