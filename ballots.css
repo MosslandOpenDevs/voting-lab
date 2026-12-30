@@ -503,3 +503,45 @@
 }
 .impactRow i { box-shadow: inset 0 -2px #0002; }
 .impactNote { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+.impactRow small { width:100%; font-size:13px; color:var(--muted); }
+.impactRow .credited {
+  background-image: repeating-linear-gradient(120deg,transparent 0 4px,#fff9 4px 6px);
+}
+.impactRow .unranked {
+  background-image: repeating-linear-gradient(90deg, transparent 0 3px,var(--ink) 3px 4px);
+}
+.impactLane {
+  margin:10px 0;
+  padding:8px 10px;
+  background:var(--soft);
+  border-radius:6px;
+}
+.impactLane span {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:4px;
+  padding-block:4px;
+  overflow:hidden;
+}
+.impactLane i {
+  width:14px;
+  height:14px;
+  border:2px solid var(--dest);
+  border-radius:3px;
+  background:var(--dest);
+  box-shadow:inset 0 0 0 2px var(--soft);
+}
+.impactLane.stopped span { justify-content:flex-start; }
+.impactLane.stopped i {
+  background:linear-gradient(45deg, transparent 43%,var(--ink) 43% 57%,transparent 57%),
+    linear-gradient(-45deg,transparent 43%,var(--ink) 43% 57%,transparent 57%);
+}
+
+.impactLane > div { display:flex; align-items:center; gap:8px; }
+.impactLane span {
+  flex:1;
+  background:linear-gradient(var(--edge),var(--edge)) center/100% 1px no-repeat;
+}
+.impactLane.stopped span { background:none; }
