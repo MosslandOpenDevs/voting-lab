@@ -197,24 +197,24 @@ function showTrial(row, limit) {
         )
       : a > n
         ? tr(
-            `찬성이 ${share}입니다. 기준이 이보다 높았다면 부결입니다.`,
+            `찬성률은 ${share}입니다. 이보다 높은 기준을 적용하면 부결됩니다.`,
             `Ayes were ${share}. It fails above that.`,
             `賛成は${share}。基準がこれより高ければ否決です。`,
           )
         : tr(
-            `찬성이 ${share}로 과반이 아닙니다. 여섯 기준에서 모두 부결입니다.`,
+            `찬성률은 ${share}로 과반이 아닙니다. 여섯 기준 모두 부결입니다.`,
             `Ayes were ${share}, not a majority. It fails at all six marks.`,
             `賛成は${share}で過半数ではなく、6つの基準すべてで否決です。`,
           )
   }</strong> ${
     delta > 0
       ? tr(
-          `${where} 기준에서는 ${delta}표가 반대에서 찬성으로 옮기면 가결입니다.`,
+          `${where} 기준에서는 반대 ${delta}표가 찬성으로 바뀌면 가결됩니다.`,
           `At ${mark ? where : "a simple majority"}, it passes if ${delta} ${delta === 1 ? "no turns" : "noes turn"} into ${delta === 1 ? "an aye" : "ayes"}.`,
           `${where}なら、${delta}票が反対から賛成に移ると可決です。`,
         )
       : tr(
-          `${where} 기준에서는 ${-delta}표가 찬성에서 반대로 옮기면 부결입니다.`,
+          `${where} 기준에서는 찬성 ${-delta}표가 반대로 바뀌면 부결됩니다.`,
           `At ${mark ? where : "a simple majority"}, it fails if ${-delta} ${delta === -1 ? "aye turns" : "ayes turn"} into ${delta === -1 ? "a no" : "noes"}.`,
           `${where}なら、${-delta}票が賛成から反対に移ると否決です。`,
         )
@@ -228,7 +228,7 @@ function showTrial(row, limit) {
         `${Math.abs(move)}票を移動`,
       )
     : tr(
-        "막대의 동그라미를 끌면 표가 옮겨 갑니다.",
+        "막대 위의 동그라미를 끌어 표를 옮겨 보세요.",
         "Drag the circle on the bar to move votes.",
         "棒の丸を動かすと票が移ります。",
       );
@@ -412,13 +412,13 @@ function showReversal(id, row, cutoff) {
 function transitionLabel(previous, current, limit) {
   if (!previous)
     return tr(
-      "표시 구간 첫 표결 · 이전 비교 없음",
+      "첫 표결이라 이전 결과와 비교할 수 없습니다.",
       "First vote shown, nothing to compare with",
       "表示範囲の最初の採決 · 前との比較なし",
     );
   if (previous.date === current.date)
     return tr(
-      "동일 시각 표결 · 선후 비교 보류",
+      "표결 시각이 같아 순서를 알 수 없습니다.",
       "Recorded at the same time, so the order is unknown",
       "同じ時刻の採決 · 前後は比べません",
     );
@@ -503,7 +503,7 @@ function showDifferences(limit) {
   menu.value = String(rows[index].id);
   if (menu.selectedIndex < 0) menu.value = "";
   $("summary").textContent = tr(
-    `${base.selectedOptions[0].textContent} → ${limit}% 이상 · 표시 중인 ${rows.length}건 중 ${matches.length}건에서 두 판정이 다릅니다.`,
+    `${base.selectedOptions[0].textContent} → ${limit}% 이상 · 표시 중인 ${rows.length}건 중 ${matches.length}건에서 결과가 달라집니다.`,
     `${base.selectedOptions[0].textContent} → ${limit}% or more: the results differ in ${matches.length} of ${rows.length} votes.`,
     `${base.selectedOptions[0].textContent} → ${limit}%以上: ${rows.length}件のうち${matches.length}件で判定が違います。`,
   );
@@ -821,7 +821,7 @@ function label() {
   );
   set(
     "legend",
-    "숫자는 결과를 뒤집는 데 필요한 표입니다.",
+    "숫자는 결과를 바꾸는 데 필요한 최소 표 수입니다.",
     "Votes needed to flip the result",
     "数字は結果を覆すのに必要な票です。",
   );
@@ -849,13 +849,13 @@ function label() {
   );
   set(
     "marginTitle",
-    "적은 표로 뒤집히는 순서",
+    "결과를 바꾸는 데 필요한 표가 적은 순",
     "Fewest votes to flip",
     "少ない票で覆る順",
   );
   set(
     "dailyTitle",
-    "표결일별 일치 비율",
+    "날짜별로 조건에 맞는 표결 비율",
     "Matches by day",
     "採決日ごとの該当割合",
   );
@@ -873,7 +873,7 @@ function label() {
   set("addName", "새로 더할 표", "Added as new", "新しく加える票");
   set("dataTitle", "자료", "Data", "データ");
   set("fetch", "최신 집계 조회", "Get latest tallies", "最新の集計を取得");
-  set("saved", "저장본으로", "Use saved copy", "保存版に戻す");
+  set("saved", "저장본 보기", "Use saved copy", "保存版に戻す");
   set(
     "reviewOrder",
     "검토 순서 · 선택 기준 판정 변경 → 과반 판정 변경 → 찬성률 변화 폭",
@@ -882,7 +882,7 @@ function label() {
   );
   set(
     "notes",
-    "과반이 아닌 기준은 모의 계산이며 공식 결과를 대신하지 않습니다. 찬성률은 찬성 ÷ (찬성 + 반대)이고 기권과 불참은 집계에 없습니다. 동률은 과반이 아닌 것으로 보며 의장의 결정은 다루지 않습니다. 새로 더할 표는 합계도 늘리며 650표를 넘으면 한도 초과로 표시합니다. 최신 집계를 조회할 때만 외부에 연결합니다.",
+    "과반 외의 기준은 모의 계산에만 쓰며 공식 결과를 대신하지 않습니다. 찬성률은 찬성표를 찬반 합계로 나눈 값입니다. 기권과 불참은 제외합니다. 동률은 과반이 아닌 것으로 보며 의장의 결정은 다루지 않습니다. 새로 더할 표는 합계도 늘리며 650표를 넘으면 한도 초과로 표시합니다. 최신 집계를 조회할 때만 외부에 연결합니다.",
     "Marks other than a majority are simulated and do not replace the official result. The share is ayes ÷ (ayes + noes); abstentions and absences are not in the data. A tie is not a majority, and the Speaker’s casting vote is left out. New ayes also raise the total, and totals above 650 are marked. The page connects to the outside only when you get the latest tallies.",
     "過半数以外の基準は模擬計算で、公式の結果に代わるものではありません。賛成率は賛成 ÷ (賛成 + 反対)で、棄権と欠席は集計に含まれません。同数は過半数とせず、議長の決定は扱いません。新しく加える票は合計も増やし、650票を超えると上限超過と表示します。外部に接続するのは最新の集計を取得するときだけです。",
   );
@@ -890,10 +890,10 @@ function label() {
     ["prev", "이전 표결", "Previous vote", "前の採決"],
     ["next", "다음 표결", "Next vote", "次の採決"],
     ["marks", "통과 기준", "Pass mark", "可決の基準"],
-    ["budget", "최대 이동 표 수", "Most votes moved", "移す票の上限"],
+    ["budget", "옮길 수 있는 최대 표 수", "Most votes moved", "移す票の上限"],
     [
       "outcomes",
-      "판정 반전 방향",
+      "결과가 바뀌는 방향",
       "Direction of the change",
       "判定が変わる向き",
     ],

@@ -125,7 +125,7 @@ function update() {
             `どの規則でも${only}`,
           )
         : tr(
-            "어떤 규칙도 승자 없음",
+            "어느 방식에서도 승자가 없습니다",
             "No rule finds a winner",
             "どの規則でも勝者なし",
           );
@@ -177,12 +177,12 @@ function renderTally() {
           "トークン1つが1票です。",
         ),
     tr(
-      "잔액의 제곱근만큼 셉니다.",
+      "잔액의 제곱근이 의결권입니다.",
       "The square root of a balance counts.",
       "残高の平方根だけ数えます。",
     ),
     tr(
-      `계정마다 ${fmt(settings.cap)}까지만 셉니다.`,
+      `계정당 의결권은 최대 ${fmt(settings.cap)}입니다.`,
       `At most ${fmt(settings.cap)} per account counts.`,
       `アカウントごとに${fmt(settings.cap)}まで数えます。`,
     ),
@@ -223,7 +223,7 @@ function explain(r) {
       "行使された議決権がありません。",
     ),
     quorum: tr(
-      `전체의 ${percent(cast, r.total)}만 참여해 정족수 ${settings.quorum}%에 못 미칩니다.`,
+      `행사한 의결권이 전체의 ${percent(cast, r.total)}라 정족수 ${settings.quorum}%에 못 미칩니다.`,
       `Only ${percent(cast, r.total)} took part, short of the ${settings.quorum}% quorum.`,
       `参加は全体の${percent(cast, r.total)}で、定足数${settings.quorum}%に届きません。`,
     ),
@@ -255,7 +255,7 @@ function explain(r) {
   if (labels)
     said.push(
       tr(
-        `가장 큰 계정의 비중은 ${share}입니다.`,
+        `의결권이 가장 큰 계정의 비중은 ${share}입니다.`,
         `The largest account holds ${share}.`,
         `最大のアカウントの割合は${share}です。`,
       ),
@@ -263,7 +263,7 @@ function explain(r) {
   else if (level > 1)
     said.push(
       tr(
-        `가장 큰 비중은 ${share}로, ${level}개 계정이 같습니다.`,
+        `${level}개 계정이 각각 ${share}로 가장 큰 비중을 차지합니다.`,
         `The largest share is ${share}, held by each of ${level} accounts.`,
         `最大の割合は${share}で、${level}アカウントが同じです。`,
       ),
@@ -272,12 +272,12 @@ function explain(r) {
     said.push(
       weights[top] < most
         ? tr(
-            `계정 ${josa(top + 1, "이", "가")} 위임받은 표까지 전체의 ${share}를 쥡니다.`,
+            `계정 ${josa(top + 1, "이", "가")} 위임받은 표를 포함해 전체 의결권의 ${share}를 차지합니다.`,
             `Account ${top + 1} controls ${share} with the votes delegated to it.`,
             `アカウント${top + 1}が委任分も含め全体の${share}を握ります。`,
           )
         : tr(
-            `계정 ${top + 1} 하나가 전체의 ${share}를 쥡니다.`,
+            `계정 ${top + 1}의 의결권은 전체의 ${share}입니다.`,
             `Account ${top + 1} alone holds ${share}.`,
             `アカウント${top + 1}だけで全体の${share}を握ります。`,
           ),
@@ -435,7 +435,7 @@ function render() {
         : tr("가져온 표", "Imported votes", "取り込んだ票")) +
       ` · A\u00a0=\u00a0${labels[0]} · B\u00a0=\u00a0${labels[1]}`
     : tr(
-        "가상의 다섯 계정입니다. 잔액을 표로 바꾸는 규칙만 다릅니다.",
+        "가상 계정 다섯 개로 의결권을 계산하는 방식을 비교합니다.",
         "Five made-up accounts. Only the way a balance becomes votes changes.",
         "架空の5アカウントです。残高を票に換える規則だけが違います。",
       );
@@ -459,22 +459,22 @@ function render() {
   if (labels)
     label(
       "tip",
-      "투표한 계정만 들어 있어 정족수와 위임은 다루지 않습니다. 상한은 평균 VP에 가까운 값에서 시작합니다.",
+      "투표한 계정만 있어 정족수와 위임은 계산하지 않습니다. 초기 상한은 평균 의결권(VP)에 가까운 값입니다.",
       "Only votes that were cast are included, so quorum and delegation do not apply. The cap starts near the average VP.",
       "投票したアカウントだけなので、定足数と委任は扱いません。上限は平均VPに近い値から始まります。",
     );
   else
     label(
       "tip",
-      "위임하면 맡은 계정의 선택을 따릅니다. 한 단계만 맡길 수 있습니다.",
+      "위임한 표는 위임받은 계정의 선택을 따릅니다. 재위임은 할 수 없습니다.",
       "A delegated balance follows the vote of the chosen account, one step only.",
       "委任すると任せたアカウントの選択に従います。委任は1段階だけです。",
     );
   label("delegate", "위임 예시", "Delegation example", "委任の例");
-  label("baseline", "처음 예시로", "First example", "最初の例に戻す");
+  label("baseline", "기본 예시로", "First example", "最初の例に戻す");
   label(
     "copy",
-    "이 설정 그대로 링크 복사",
+    "현재 설정 링크 복사",
     "Copy link to this setup",
     "この設定のリンクをコピー",
   );
@@ -487,7 +487,7 @@ function render() {
   );
   label(
     "help",
-    "선택지가 두 개인 제안 하나의 투표를 JSON으로 저장해 불러오세요. 파일은 이 브라우저 안에서만 처리합니다.",
+    "선택지가 두 개인 안건 하나의 투표 결과를 JSON 파일로 불러오세요. 파일은 이 브라우저에서만 처리합니다.",
     "Save the votes of one proposal with two choices as JSON and open the file. It is processed in this browser only.",
     "選択肢が2つの提案1件の投票をJSONで保存して開いてください。ファイルはこのブラウザ内だけで処理します。",
   );
@@ -495,14 +495,14 @@ function render() {
   label("fixture", "합성 JSON 예시", "Try synthetic JSON", "合成JSONの例");
   label(
     "queryTitle",
-    "JSON을 받는 쿼리",
+    "투표 결과 조회 쿼리",
     "Query for the JSON",
     "JSONを取得するクエリ",
   );
   label("copyQuery", "쿼리 복사", "Copy query", "クエリをコピー");
   label(
     "notes",
-    "모스랜드의 실제 의결 규정이나 결과가 아닌 실험입니다. 계정 수는 사람 수와 다를 수 있습니다. 상한과 제곱근은 위임하기 전에 계정마다 계산합니다. 정족수는 전체 의결권 중 행사된 비율로 보고, 동률이면 승자를 정하지 않습니다.",
+    "모스랜드의 실제 의결 규정이나 결과가 아닌 실험입니다. 계정 수는 사람 수와 다를 수 있습니다. 상한과 제곱근은 위임하기 전에 계정마다 계산합니다. 전체 의결권 중 실제로 행사한 비율로 정족수 충족 여부를 판단합니다. 동률이면 승자를 정하지 않습니다.",
     "This is an experiment, not a rule or result of an actual Mossland vote. Accounts are not people. Caps and square roots apply to each account before delegation. Quorum compares the voting power used with all voting power, and a tie has no winner.",
     "これは実験であり、Mosslandの実際の議決規定や結果ではありません。アカウント数と人数は一致しないことがあります。上限と平方根は委任の前にアカウントごとに計算します。定足数は全議決権のうち行使された割合で判断し、同数なら勝者を決めません。",
   );
@@ -535,7 +535,7 @@ function invalid(field) {
   $("error").textContent = "";
   if (bad)
     $("insight").textContent = tr(
-      `${field.min}~${Number(field.max).toLocaleString("en-US")} 사이의 정수를 넣으세요. 마지막 값으로 계산 중입니다.`,
+      `${field.min}~${Number(field.max).toLocaleString("en-US")} 사이의 정수를 입력하세요. 직전에 입력한 유효한 값으로 계산합니다.`,
       `Use a whole number from ${field.min} to ${Number(field.max).toLocaleString("en-US")}. The last valid value is shown.`,
       `${field.min}〜${Number(field.max).toLocaleString("en-US")}の整数を入力してください。直前の値で計算しています。`,
     );
@@ -636,7 +636,7 @@ $("file").onchange = async () => {
     loadVotes(JSON.parse(await file.text()), false);
   } catch {
     $("error").textContent = tr(
-      "파일을 읽지 못했습니다. 선택지가 두 개인 제안인지, 같은 계정이 두 번 나오지 않는지, 10,000표와 5MB 이하인지 확인하세요. 앞의 결과는 그대로입니다.",
+      "파일을 읽지 못했습니다. 선택지가 두 개인 안건인지, 중복 계정이 없는지 확인하세요. 최대 10,000표, 5MB까지 불러올 수 있습니다. 이전 결과는 그대로 유지됩니다.",
       "The file could not be read. Check that the proposal has two choices, no account appears twice, and it has at most 10,000 votes and 5 MB. The previous results are unchanged.",
       "ファイルを読み取れませんでした。選択肢が2つか、同じアカウントが重複していないか、1万票・5MB以下かを確認してください。前の結果はそのままです。",
     );

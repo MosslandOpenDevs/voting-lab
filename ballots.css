@@ -545,3 +545,13 @@
   background:linear-gradient(var(--edge),var(--edge)) center/100% 1px no-repeat;
 }
 .impactLane.stopped span { background:none; }
+
+#choiceLab:not([hidden]) {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:10px;
+  font-size:14px;
+}
+#nextChoice { flex:1; min-width:9em; min-height:44px; font-size:14px; }
