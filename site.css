@@ -94,6 +94,8 @@ main::before {
   gap: 24px;
 }
 #pages a {
+  min-width: 44px;
+  text-align: center;
   color: var(--muted);
   font-size: 15px;
   font-weight: 600;
@@ -379,6 +381,10 @@ footer {
   #pages {
     column-gap: 16px;
   }
+}
+@media (min-width: 760px) and (max-width: 848px) {
+  .site, #pages { column-gap: 12px }
+  #pages a { font-size: 14px }
 }
 @media (max-width: 759px) {
   /* Phones zoom in on fields with smaller type. */

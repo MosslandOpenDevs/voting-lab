@@ -71,7 +71,11 @@ const site = {
       "Source on GitHub",
       "GitHubでソースを見る",
     );
-    for (const link of document.querySelectorAll("#pages a")) {
+    const essay = $("purpose");
+    essay.href = tr("why-ko.html", "why.html?lang=en", "why-ja.html");
+    essay.textContent = tr("공개 이유", "About", "公開の理由");
+    essay.title = tr("왜 오픈소스인가", "Why open source?", "公開する理由");
+    for (const link of document.querySelectorAll("#pages a:not(#purpose)")) {
       const file = link.getAttribute("href").split("#")[0];
       link.textContent = tr(...pages[file]);
       link.href = file + (site.chosen ? "#" + site.lang : "");
