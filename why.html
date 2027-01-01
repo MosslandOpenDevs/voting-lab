@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" class="no-js" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Nine ballots, three different winners · Voting Lab · Mossland</title>
+<meta name="description" content="Nobody changed their vote. We counted the same pieces of paper three ways and elected A, then B, then C. One decision was already settled by the time voters picked up their pens.">
+<link rel="canonical" href="https://mosslandopendevs.github.io/voting-lab/why.html?lang=en">
+<link rel="alternate" hreflang="ko" href="https://mosslandopendevs.github.io/voting-lab/why-ko.html">
+<link rel="alternate" hreflang="en" href="https://mosslandopendevs.github.io/voting-lab/why.html?lang=en">
+<link rel="alternate" hreflang="ja" href="https://mosslandopendevs.github.io/voting-lab/why-ja.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Nine ballots, three different winners · Voting Lab · Mossland">
+<meta property="og:description" content="Nobody changed their vote. We counted the same pieces of paper three ways and elected A, then B, then C. One decision was already settled by the time voters picked up their pens.">
+<meta property="og:image" content="https://mosslandopendevs.github.io/voting-lab/why.webp">
+<meta property="og:image:alt" content="Nine ballots grouped by preference, with four in the first group, three in the second and two in the third.">
+<meta property="og:site_name" content="Voting Lab">
+<meta property="og:url" content="https://mosslandopendevs.github.io/voting-lab/why.html?lang=en">
+<script>
+(() => {
+    const urls={"ko": "why-ko.html", "ja": "why-ja.html"};
+    const to=new URLSearchParams(location.search).get('lang')||(navigator.language||'en').slice(0,2);
+    if(Object.hasOwn(urls,to))location.replace(urls[to]+location.hash);
+    const root = document.documentElement;
+    root.classList.remove("no-js");
+    try {
+      const theme = localStorage.getItem("moss.essay.theme");
+      if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+    } catch {}
+})();
+</script>
+<link rel="stylesheet" href="why.css">
+<script defer src="voting.js"></script>
+<script defer src="dao.js"></script>
+<script defer src="why.js"></script>
+</head>
+<body class="vote">
+<a class="skip" href="#part-1">Read the essay</a>
+<header class="mast">
+  <div class="page row">
+    <a class="brand" rel="home" href="https://mosslandopendevs.github.io/voting-lab/#en" translate="no"><svg class="icon back" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><b>Mossland</b><span>Voting Lab</span></a>
+    <div class="controls"><nav class="languages" aria-label="Language"><a href="why-ko.html" hreflang="ko" lang="ko">한국어</a><a href="why.html?lang=en" hreflang="en" lang="en" aria-current="true">English</a><a href="why-ja.html" hreflang="ja" lang="ja">日本語</a></nav><button id="theme" title="Toggle light or dark mode" aria-label="Toggle light or dark mode"><svg class="icon day" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2M12 21v2M23 12h-2M3 12H1M19.78 4.22l-1.42 1.42M5.64 18.36l-1.42 1.42M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42"/></svg><svg class="icon night" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M20.6 14.1A9 9 0 0 1 9.9 3.4 9 9 0 1 0 20.6 14.1Z"/></svg></button></div>
+  </div>
+  <div id="progress"></div>
+</header>
+<main>
+<article aria-labelledby="title">
+<div class="hero"><div class="page cover">
+  <div class="lead">
+    <div class="eyeline"><i></i><span>Why open source</span><em>02</em></div>
+    <h1 id="title"><span>Nine ballots,</span><span>three different winners</span></h1>
+    <p>Nobody changed their vote. We counted the same pieces of paper three ways and elected A, then B, then C. One decision was already settled by the time voters picked up their pens.</p>
+    <div class="actions"><a class="primary" href="#part-1">Read the essay<svg class="icon down" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a><a class="secondary" href="https://mosslandopendevs.github.io/voting-lab/#en" target="_blank" rel="noopener noreferrer">Explore the project<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+  </div>
+  <figure class="model"><div class="dots"></div><img src="why.webp" width="1560" height="1287" alt="Nine ballots grouped by preference, with four in the first group, three in the second and two in the third." fetchpriority="high">
+    <figcaption><span aria-hidden="true">02 / 03</span> <b translate="no">Voting Lab</b></figcaption>
+  </figure>
+</div></div>
+<div class="page inside">
+  <aside><nav aria-label="In this essay"><h2>In this essay</h2><ol><li><a href="#part-1"><span>01</span>After the count is too late</a></li><li><a href="#part-2"><span>02</span>Change one person’s second choice</a></li><li><a href="#part-3"><span>03</span>When we count wallets, who gets counted?</a></li><li><a href="#part-4"><span>04</span>Why Mossland opens the rules to scrutiny</a></li><li><a href="#sources"><span>↳</span>Sources and code</a></li></ol>
+    <a class="toc-source" href="https://github.com/MosslandOpenDevs/voting-lab" target="_blank" rel="noopener noreferrer">Source code<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav>
+    <details><summary>In this essay</summary><ol><li><a href="#part-1"><span>01</span>After the count is too late</a></li><li><a href="#part-2"><span>02</span>Change one person’s second choice</a></li><li><a href="#part-3"><span>03</span>When we count wallets, who gets counted?</a></li><li><a href="#part-4"><span>04</span>Why Mossland opens the rules to scrutiny</a></li><li><a href="#sources"><span>↳</span>Sources and code</a></li></ol></details>
+  </aside>
+  <div class="copy">
+  <section id="part-1" class="part"><h2>After the count is too late</h2>
+<p>Nine people sit around a table. There is room for one project next quarter and three proposals to choose from. Each person ranks all three. Four write A, C, B. Three write B, C, A. Two write C, B, A.</p>
+<p>Which proposal goes ahead? Take a moment to decide. Then count the votes.</p>
+<figure id="ballot" class="plate ballot" aria-labelledby="ballotTitle">
+ <figcaption><span class="tag"><i></i>Try it &nbsp;01</span>
+ <h3 id="ballotTitle">Count the same ballots three ways</h3>
+ <p>Each column is one person’s ballot. First choices are at the top. Switch the rule to see who wins.</p></figcaption>
+ <div class="panel"><div role="group" class="switches" id="rules" aria-label="Counting rule"><button type="button" data-v="plurality" aria-pressed="true">First choices</button><button type="button" data-v="runoff" aria-pressed="false">Runoff</button><button type="button" data-v="pairwise" aria-pressed="false">Head to head</button></div>
+   <div class="tickets" id="tickets"><div class="ticket"><small>1</small></div><div class="ticket"><small>2</small></div><div class="ticket"><small>3</small></div><div class="ticket"><small>4</small></div><div class="ticket"><small>5</small></div><div class="ticket"><small>6</small></div><div class="ticket"><small>7</small></div><div class="ticket"><small>8</small></div><div class="ticket"><small>9</small></div></div>
+   <div class="switchbox"><input type="checkbox" id="flip"><label for="flip">Swap second and third on ballot 9</label></div>
+   <div class="winner" role="status"><b id="win"></b><div id="score"></div></div>
+   <div id="countLine"></div></div>
+ <noscript><p>Use the link to open the experiment. Enable JavaScript to try it on this page.</p></noscript>
+ <div class="plate-end"><a class="go" href="https://mosslandopendevs.github.io/voting-lab/#lang=en&amp;votes=4ACB.3BCA.2CBA&amp;rule=plurality" target="_blank" rel="noopener noreferrer">Inspect this count<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+ </figure>
+<p>Read only the first line and A leads with four votes. Drop C, the candidate with the fewest first choices, and ask everyone to choose between A and B. Both people who put C first prefer B to A. Now B has five votes.</p>
+<p>Did C ever stand a chance? Against A alone, C wins by five votes to four. Against B, C wins six to three. All four people who wanted A and all three who wanted B wrote C in second place. Nobody put C last.</p>
+<p>One rule asks who has the most first choices. Another asks who attracts more support once the field narrows to two. A head-to-head comparison asks whether any one candidate can beat every other candidate individually. We put a single question to the voters. The person counting can ask several different questions of their answers.</p>
+<blockquote>Whoever chooses the counting rule decides how much of each ballot gets read.</blockquote>
+</section>
+<section id="part-2" class="part"><h2>Change one person’s second choice</h2>
+<p>Suppose one of the two people who put C first switches the order of B and A. C is still their favourite. Every number in the first-choice tally is unchanged. The runoff swings to A, five to four.</p>
+<p>Once you’ve seen that happen, “Rank the proposals” feels a little short as an instruction. To understand the power you have, you need to know when your second choice will count and when it will be set aside. An explanation after the count might help next time. It comes too late for the ballot you just cast.</p>
+<p>That’s why Voting Lab lets you keep all nine ballots in place and switch the rule. Then you can edit a single ranking. The order matters. Change both the votes and the rule at once and it becomes much harder to tell which change decided the outcome.</p>
+</section>
+<section id="part-3" class="part"><h2>When we count wallets, who gets counted?</h2>
+<p>At Mossland, Moss Coin (MOC) holders vote on important policy decisions through <a class="inline" href="https://agora.moss.land/" target="_blank" rel="noopener noreferrer">Agora</a>. This raises a question that comes even before the choice of a counting rule. What constitutes one vote?</p>
+<p>Consider a fictional ledger with five accounts. One account holds 10,000 units and favours A. The other four hold 100 units each and favour B. Weight votes by balance and A wins. Give each account one vote and B wins. Cap the weight of each account at 100 and B still wins. A cap sounds like a straightforward way to limit concentrated influence.</p>
+<figure id="wallet" class="plate wallet" aria-labelledby="walletTitle">
+ <figcaption><span class="tag"><i></i>Try it &nbsp;02</span>
+ <h3 id="walletTitle">How many wallets does one person use?</h3>
+ <p>One supporter of A divides 10,000 units. Each wallet gets at most 100 votes. Who wins?</p></figcaption>
+ <div class="panel"><div role="group" class="switches" id="wallets" aria-label="Wallets for A"><button type="button" data-v="1" aria-pressed="true">1 wallet</button><button type="button" data-v="5" aria-pressed="false">5 wallets</button></div>
+   <div class="walletGrid">
+   <div><b>A</b><div><small id="holder"></small><div id="aWallets" class="coins" aria-hidden="true"></div></div><strong id="aScore"></strong></div>
+   <div><b>B</b><div><small>4 people · 100 units each</small><div id="bWallets" class="coins" aria-hidden="true"></div></div><strong id="bScore"></strong></div></div>
+   <div class="outcome" id="walletScore" role="status"></div>
+   <div class="unit">Fictional ledger · 5 people · 10,400 units · independent of Agora rules</div></div>
+ <noscript><p>Use the link to open the experiment. Enable JavaScript to try it on this page.</p></noscript>
+ <div class="plate-end"><a class="go" href="https://mosslandopendevs.github.io/voting-lab/dao.html#lang=en&amp;accounts=10000A.100B.100B.100B.100B&amp;rule=capped&amp;wallets=1&amp;cap=100&amp;quorum=50" target="_blank" rel="noopener noreferrer">Try other rules with these balances<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+ </figure>
+<p>Now the first holder distributes the same 10,000 units across five accounts. The cap applies five times. A has 500 votes to B’s 400. The number of people, their total holdings and their intentions all stayed the same.</p>
+<p>On an actual ledger, five addresses tell us little about how many people control them. Grouping five addresses together can also erase the independence of five different people. Asking for more proof of identity raises its own questions. Who checks it? What do they collect? Where can someone appeal a mistaken exclusion? Our example puts no price on those costs. It does make us spell out what we assumed when we used the word “person”.</p>
+</section>
+<section id="part-4" class="part"><h2>Why Mossland opens the rules to scrutiny</h2>
+<p>Mossland has a stake in the decisions these rules produce. If we only explained what we liked about a rule, participants would have to trust us to check our own description against its consequences. There’s another way to arrange that relationship.</p>
+<p>Imagine a proposal that promises to reduce the influence of large holders. A reader could attach our five accounts and ask, “What exactly is the cap applied to?” The author could adjust one condition. Another participant could run the same example to check whether the problem remained. People who disagree can often share a small counterexample long before they can share a conclusion.</p>
+<p>The same principle matters when AI summarises a debate. Sometimes the sentence you want is simply, “This proposal attracted the most support.” You should also be able to follow that sentence back to the votes included in the denominator, the treatment of ties and where delegated votes went.</p>
+<p>Voting Lab has no role in collecting or counting Agora votes. The balances and ballots in this essay are invented. The rules are examples and carry no authority over Mossland’s governance. Having a space apart from real decisions lets us question a rule without disturbing a ballot that has already closed.</p>
+<p>Opening the source gives anyone a way to replace our nine ballots, follow the count or introduce a tenth ballot we never thought of. People entitled to vote deserve a way to see how their vote comes to carry weight.</p>
+<div class="question"><span class="tag">Over to you</span><p>Before your next vote, what example would you publish so that even the losing side could understand the process?</p></div>
+</section>
+  <section id="sources" class="sources"><h2>Sources and code</h2><dl><div><dt>Mossland’s work</dt><dd><a class="" href="https://moss.land/" target="_blank" rel="noopener noreferrer">About Mossland<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> <a class="" href="https://github.com/MosslandOpenDevs" target="_blank" rel="noopener noreferrer">MosslandOpenDevs<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> <a class="" href="https://agora.moss.land/" target="_blank" rel="noopener noreferrer">Agora<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> <a class="" href="https://disclosure.moss.land/" target="_blank" rel="noopener noreferrer">Disclosures<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></dd></div><div><dt>Ranked voting and checks</dt><dd><a class="" href="https://github.com/MosslandOpenDevs/voting-lab/blob/main/voting.js" target="_blank" rel="noopener noreferrer">voting.js<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> <a class="" href="https://github.com/MosslandOpenDevs/voting-lab/blob/main/test.cjs" target="_blank" rel="noopener noreferrer">test.cjs<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></dd></div><div><dt>Wallet splitting and vote caps</dt><dd><a class="" href="https://github.com/MosslandOpenDevs/voting-lab/blob/main/dao.js" target="_blank" rel="noopener noreferrer">dao.js<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> <a class="" href="https://github.com/MosslandOpenDevs/voting-lab/blob/main/dao.test.cjs" target="_blank" rel="noopener noreferrer">dao.test.cjs<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></dd></div></dl>
+    <div class="actions"><a class="primary" href="https://mosslandopendevs.github.io/voting-lab/#en" target="_blank" rel="noopener noreferrer">Explore the project<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="secondary" href="https://github.com/MosslandOpenDevs/voting-lab" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="secondary" href="https://github.com/MosslandOpenDevs/voting-lab/blob/main/README.md" target="_blank" rel="noopener noreferrer">README<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+    <p class="disclosure"><a class="" href="https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md" target="_blank" rel="noopener noreferrer">AI translation · reviewed by a person<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></p>
+  </section>
+  </div>
+</div>
+</article>
+<div class="page"><div class="related"><h3>More in this series</h3><div><a href="https://mosslandopendevs.github.io/parallel-cities-oss/why.html?lang=en"><span>01 &nbsp; Parallel Cities</span><strong>When a bus waits, who saves time? <svg class="icon right" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong></a><a href="https://mosslandopendevs.github.io/physical-sim-lab/why.html?lang=en"><span>03 &nbsp; Physical Simulation Lab</span><strong>It went in 24.80 mm. Why did it fail? <svg class="icon right" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong></a></div></div></div>
+</main>
+<footer><div class="page row"><a class="series" href="https://moss.land/" target="_blank" rel="noopener noreferrer">Mossland<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> <a href="#top">Back to top<svg class="icon up" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></div></footer>
+</body>
+</html>

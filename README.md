@@ -6,6 +6,8 @@
 [![License (code): MIT](https://img.shields.io/badge/License%20%28code%29-MIT-64748b?style=flat)](https://github.com/MosslandOpenDevs/voting-lab/blob/main/LICENSE)
 <!-- opendevs-badges:end -->
 
+**Why open source?** &nbsp; [Nine ballots, three different winners](https://mosslandopendevs.github.io/voting-lab/why.html?lang=en) · [한국어](https://mosslandopendevs.github.io/voting-lab/why-ko.html) · [日本語](https://mosslandopendevs.github.io/voting-lab/why-ja.html)
+
 [한국어 안내](README.ko.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
 [**Count one set of ballots five ways**](https://mosslandopendevs.github.io/voting-lab/#en) · [DAO simulator](https://mosslandopendevs.github.io/voting-lab/dao.html#en) · [UK Commons votes](https://mosslandopendevs.github.io/voting-lab/commons.html#en)

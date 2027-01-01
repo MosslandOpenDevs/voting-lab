@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja" class="no-js" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>同じ9票なのに、なぜ勝者が3人いるのか · Voting Lab · Mossland</title>
+<meta name="description" content="投票用紙には一切手を加えていない。集計のしかたを変えると、A、B、Cが順に勝った。私たちがペンを取る前に、すでに一つ大事なことが決められていた。">
+<link rel="canonical" href="https://mosslandopendevs.github.io/voting-lab/why-ja.html">
+<link rel="alternate" hreflang="ko" href="https://mosslandopendevs.github.io/voting-lab/why-ko.html">
+<link rel="alternate" hreflang="en" href="https://mosslandopendevs.github.io/voting-lab/why.html?lang=en">
+<link rel="alternate" hreflang="ja" href="https://mosslandopendevs.github.io/voting-lab/why-ja.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="同じ9票なのに、なぜ勝者が3人いるのか · Voting Lab · Mossland">
+<meta property="og:description" content="投票用紙には一切手を加えていない。集計のしかたを変えると、A、B、Cが順に勝った。私たちがペンを取る前に、すでに一つ大事なことが決められていた。">
+<meta property="og:image" content="https://mosslandopendevs.github.io/voting-lab/why.webp">
+<meta property="og:image:alt" content="候補の順位ごとに4枚、3枚、2枚の三組に分けた、合計9枚の投票用紙。">
+<meta property="og:site_name" content="Voting Lab">
+<meta property="og:url" content="https://mosslandopendevs.github.io/voting-lab/why-ja.html">
+<script>
+(() => {
+    const root = document.documentElement;
+    root.classList.remove("no-js");
+    try {
+      const theme = localStorage.getItem("moss.essay.theme");
+      if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+    } catch {}
+})();
+</script>
+<link rel="stylesheet" href="why.css">
+<script defer src="voting.js"></script>
+<script defer src="dao.js"></script>
+<script defer src="why.js"></script>
+</head>
+<body class="vote">
+<a class="skip" href="#part-1">本文を読む</a>
+<header class="mast">
+  <div class="page row">
+    <a class="brand" rel="home" href="https://mosslandopendevs.github.io/voting-lab/#ja" translate="no"><svg class="icon back" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><b>Mossland</b><span>Voting Lab</span></a>
+    <div class="controls"><nav class="languages" aria-label="言語"><a href="why-ko.html" hreflang="ko" lang="ko">한국어</a><a href="why.html?lang=en" hreflang="en" lang="en">English</a><a href="why-ja.html" hreflang="ja" lang="ja" aria-current="true">日本語</a></nav><button id="theme" title="配色を切り替える" aria-label="配色を切り替える"><svg class="icon day" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2M12 21v2M23 12h-2M3 12H1M19.78 4.22l-1.42 1.42M5.64 18.36l-1.42 1.42M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42"/></svg><svg class="icon night" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M20.6 14.1A9 9 0 0 1 9.9 3.4 9 9 0 1 0 20.6 14.1Z"/></svg></button></div>
+  </div>
+  <div id="progress"></div>
+</header>
+<main>
+<article aria-labelledby="title">
+<div class="hero"><div class="page cover">
+  <div class="lead">
+    <div class="eyeline"><i></i><span>ソースを公開する理由</span><em>02</em></div>
+    <h1 id="title"><span>同じ9票なのに、</span><span>なぜ勝者が3人いるのか</span></h1>
+    <p>投票用紙には一切手を加えていない。集計のしかたを変えると、A、B、Cが順に勝った。私たちがペンを取る前に、すでに一つ大事なことが決められていた。</p>
+    <div class="actions"><a class="primary" href="#part-1">本文を読む<svg class="icon down" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a><a class="secondary" href="https://mosslandopendevs.github.io/voting-lab/#ja" target="_blank" rel="noopener noreferrer">プロジェクトを開く<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+  </div>
+  <figure class="model"><div class="dots"></div><img src="why.webp" width="1560" height="1287" alt="候補の順位ごとに4枚、3枚、2枚の三組に分けた、合計9枚の投票用紙。" fetchpriority="high">
+    <figcaption><span aria-hidden="true">02 / 03</span> <b translate="no">Voting Lab</b></figcaption>
+  </figure>
+</div></div>
+<div class="page inside">
+  <aside><nav aria-label="目次"><h2>目次</h2><ol><li><a href="#part-1"><span>01</span>開票してからでは遅い</a></li><li><a href="#part-2"><span>02</span>一人が2行目を書き直すと</a></li><li><a href="#part-3"><span>03</span>ウォレットを数えれば、人を数えたことになるか</a></li><li><a href="#part-4"><span>04</span>モスランドが先にルールを公開する理由</a></li><li><a href="#sources"><span>↳</span>出典とコード</a></li></ol>
+    <a class="toc-source" href="https://github.com/MosslandOpenDevs/voting-lab" target="_blank" rel="noopener noreferrer">ソースコード<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav>
+    <details><summary>目次</summary><ol><li><a href="#part-1"><span>01</span>開票してからでは遅い</a></li><li><a href="#part-2"><span>02</span>一人が2行目を書き直すと</a></li><li><a href="#part-3"><span>03</span>ウォレットを数えれば、人を数えたことになるか</a></li><li><a href="#part-4"><span>04</span>モスランドが先にルールを公開する理由</a></li><li><a href="#sources"><span>↳</span>出典とコード</a></li></ol></details>
+  </aside>
+  <div class="copy">
+  <section id="part-1" class="part"><h2>開票してからでは遅い</h2>
+<p>会議室に9人が集まった。次の四半期に手をつけられる仕事は一つ、候補は三つ。全員に、取り組みたい順に三つの案を並べてもらった。4人がA、C、B。3人がB、C、A。2人がC、B、Aと書いた。</p>
+<p>どの案に決まっただろう。少し考えてから、下で票を数えてみてほしい。</p>
+<figure id="ballot" class="plate ballot" aria-labelledby="ballotTitle">
+ <figcaption><span class="tag"><i></i>試してみる &nbsp;01</span>
+ <h3 id="ballotTitle">同じ票を三通りに数える</h3>
+ <p>縦一列が一人の投票用紙。上から1位、2位、3位の順に並ぶ。集計方法を変えてみよう。</p></figcaption>
+ <div class="panel"><div role="group" class="switches" id="rules" aria-label="集計方法"><button type="button" data-v="plurality" aria-pressed="true">1位のみ</button><button type="button" data-v="runoff" aria-pressed="false">決選投票</button><button type="button" data-v="pairwise" aria-pressed="false">一対一</button></div>
+   <div class="tickets" id="tickets"><div class="ticket"><small>1</small></div><div class="ticket"><small>2</small></div><div class="ticket"><small>3</small></div><div class="ticket"><small>4</small></div><div class="ticket"><small>5</small></div><div class="ticket"><small>6</small></div><div class="ticket"><small>7</small></div><div class="ticket"><small>8</small></div><div class="ticket"><small>9</small></div></div>
+   <div class="switchbox"><input type="checkbox" id="flip"><label for="flip">9枚目の2位と3位を入れ替える</label></div>
+   <div class="winner" role="status"><b id="win"></b><div id="score"></div></div>
+   <div id="countLine"></div></div>
+ <noscript><p>下のリンクから実験を開けます。このページで操作するにはJavaScriptを有効にしてください。</p></noscript>
+ <div class="plate-end"><a class="go" href="https://mosslandopendevs.github.io/voting-lab/#lang=ja&amp;votes=4ACB.3BCA.2CBA&amp;rule=plurality" target="_blank" rel="noopener noreferrer">この票で集計過程をたどる<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+ </figure>
+<p>1行目だけを読むと、Aが4票で首位に立つ。1位の票が最も少なかったCを外し、残ったAとBのどちらを選ぶかを見てみよう。Cを1位にした2人は、どちらもAよりBを上に書いた。今度はBが5票を取る。</p>
+<p>では、Cに勝ち目はなかったのか。Aと一対一で比べると、Cが5対4で勝つ。Bと比べても6対3で勝つ。Aを推した4人も、Bを推した3人も、そろってCを2位にしている。Cを最下位にした人は一人もいない。</p>
+<p>1位に推した人が最も多いのはどの案か。上位二つに絞ったとき支持が集まるのはどちらか。どの相手と一対一で比べても勝てる案はあるか。有権者が答えた質問は一つなのに、集計する側は同じ投票用紙にいくつもの問いを投げかけられる。</p>
+<blockquote>票の数え方を決める人は、有権者が書いたことをどこまで読むかを決めている。</blockquote>
+</section>
+<section id="part-2" class="part"><h2>一人が2行目を書き直すと</h2>
+<p>Cを1位にした2人のうち、一人がBとAの順序を入れ替えたとする。いちばん推したいのは今もCだ。1位だけを数えた表は一つも変わらない。ところが決選投票では、Aが5対4で逆転する。</p>
+<p>一度これを見ると、「希望する順にお書きください」という説明だけでは物足りなくなる。2番目に書いた名前がいつ使われ、いつ読まれずに終わるのか。そこまで分かって初めて、自分の1票にどれだけの力があるかが分かる。開票後に聞いた説明は次回の役には立つだろう。今しがた投じた票はもう書き直せない。</p>
+<p>そこで Voting Lab では、9枚をそのままにして集計方法を変えられるようにした。その後で、1枚の順位だけを変えられる。順序には意味がある。投票内容とルールを一度に変えると、何が結果を左右したのかを切り分けにくい。</p>
+</section>
+<section id="part-3" class="part"><h2>ウォレットを数えれば、人を数えたことになるか</h2>
+<p>モスランドの重要な方針は、モスコイン（MOC）の保有者が <a class="inline" href="https://agora.moss.land/" target="_blank" rel="noopener noreferrer">Agora</a> で投票して決める。ここでは票をどう数えるかの前に、何を1票と見なすかという問いが加わる。</p>
+<p>仮の台帳に五つの口座がある。Aを支持する一つの口座の残高は10,000。Bを支持する残り四つの口座には、それぞれ100ずつある。残高に比例して票を配ればAが勝ち、1口座1票ならBが勝つ。1口座あたりの上限を100にしてもBが勝つ。上限を設ければ、影響力の集中を抑えられそうに思える。</p>
+<figure id="wallet" class="plate wallet" aria-labelledby="walletTitle">
+ <figcaption><span class="tag"><i></i>試してみる &nbsp;02</span>
+ <h3 id="walletTitle">一人が使うウォレットの数</h3>
+ <p>Aの支持者一人が残高10,000を分けて持つ。1口座の上限を100票にすると、どちらが勝つだろう。</p></figcaption>
+ <div class="panel"><div role="group" class="switches" id="wallets" aria-label="A支持者の口座"><button type="button" data-v="1" aria-pressed="true">1口座</button><button type="button" data-v="5" aria-pressed="false">5口座</button></div>
+   <div class="walletGrid">
+   <div><b>A</b><div><small id="holder"></small><div id="aWallets" class="coins" aria-hidden="true"></div></div><strong id="aScore"></strong></div>
+   <div><b>B</b><div><small>4人・1人あたり100</small><div id="bWallets" class="coins" aria-hidden="true"></div></div><strong id="bScore"></strong></div></div>
+   <div class="outcome" id="walletScore" role="status"></div>
+   <div class="unit">架空の台帳・5人・総残高10,400・Agoraの実際の規定とは無関係</div></div>
+ <noscript><p>下のリンクから実験を開けます。このページで操作するにはJavaScriptを有効にしてください。</p></noscript>
+ <div class="plate-end"><a class="go" href="https://mosslandopendevs.github.io/voting-lab/dao.html#lang=ja&amp;accounts=10000A.100B.100B.100B.100B&amp;rule=capped&amp;wallets=1&amp;cap=100&amp;quorum=50" target="_blank" rel="noopener noreferrer">同じ残高で別のルールを試す<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+ </figure>
+<p>最初の保有者が同じ10,000を五つの口座に分けると、上限は5回適用される。今度はAが500、Bが400だ。人数も残高の総額も、一人ひとりの考えも変わっていない。</p>
+<p>実際の台帳に五つのアドレスが並んでいても、使っている人が何人かは分からない。まとめて一人と見なせば、それぞれ別の人だった場合に独立した意思が消えてしまう。本人確認を厳しくするなら、誰が何を集めて確認するのか、誤って除外された人はどこに申し立てればよいのか。この例では、そうした負担までは計算していない。「一人」という言葉をどんな前提で使ったのかに立ち返るための実験だ。</p>
+</section>
+<section id="part-4" class="part"><h2>モスランドが先にルールを公開する理由</h2>
+<p>モスランド自身もルールが生む結果の影響を受ける。私たちがルールの長所だけを説明していたら、参加者は、その説明と実際の結果が一致するかどうかの確認まで私たちに任せることになる。この関係はもう少し変えられると思う。</p>
+<p>たとえば次の提案に「大口保有者の影響力を抑える」とあれば、読み手は先ほどの五つの口座を添えて「何に対して上限を設けるのですか」と聞ける。提案者が条件を一つ直し、別の参加者が同じ例を試して、問題が残るかを確かめられる。意見の違う人たちが、結論より先に共有できるのは、こんな小さな反例かもしれない。</p>
+<p>AIが議論を要約するときにも同じことが言える。「この案が最も支持されました」という一文だけを読みたいときもある。一方で、その一文から、どの票を分母に入れたか、同票をどう扱ったか、委任された票が誰に渡ったかをたどれるようにもしておきたい。</p>
+<p>Voting Lab では Agora の実際の投票を受け付けたり集計したりしない。ここに挙げた残高や票は架空のもので、実験のルールがモスランドの現行規定というわけでもない。実際の意思決定から離れた場だから、確定した投票結果に手を触れずにルールを問い直せる。</p>
+<p>ソースを公開すれば、誰でも最初の9票を書き換え、集計の過程をたどり、私たちの思いつかなかった10票目を加えられる。票を投じる人には、その票がどんな手続きで力を持つのかを調べる手段もあってほしい。</p>
+<div class="question"><span class="tag">読者へ</span><p>次の投票の前にどんな例を示せば、負けた側にも手続きに納得してもらえるだろうか。</p></div>
+</section>
+  <section id="sources" class="sources"><h2>出典とコード</h2><dl><div><dt>モスランドの取り組み</dt><dd><a class="" href="https://moss.land/" target="_blank" rel="noopener noreferrer">モスランドについて<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> <a class="" href="https://github.com/MosslandOpenDevs" target="_blank" rel="noopener noreferrer">MosslandOpenDevs<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> <a class="" href="https://agora.moss.land/" target="_blank" rel="noopener noreferrer">Agora<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> <a class="" href="https://disclosure.moss.land/" target="_blank" rel="noopener noreferrer">開示情報<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></dd></div><div><dt>順位投票と集計の検証</dt><dd><a class="" href="https://github.com/MosslandOpenDevs/voting-lab/blob/main/voting.js" target="_blank" rel="noopener noreferrer">voting.js<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> <a class="" href="https://github.com/MosslandOpenDevs/voting-lab/blob/main/test.cjs" target="_blank" rel="noopener noreferrer">test.cjs<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></dd></div><div><dt>口座の分割と票の上限</dt><dd><a class="" href="https://github.com/MosslandOpenDevs/voting-lab/blob/main/dao.js" target="_blank" rel="noopener noreferrer">dao.js<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> <a class="" href="https://github.com/MosslandOpenDevs/voting-lab/blob/main/dao.test.cjs" target="_blank" rel="noopener noreferrer">dao.test.cjs<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></dd></div></dl>
+    <div class="actions"><a class="primary" href="https://mosslandopendevs.github.io/voting-lab/#ja" target="_blank" rel="noopener noreferrer">プロジェクトを開く<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="secondary" href="https://github.com/MosslandOpenDevs/voting-lab" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="secondary" href="https://github.com/MosslandOpenDevs/voting-lab/blob/main/README.md" target="_blank" rel="noopener noreferrer">README<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+    <p class="disclosure"><a class="" href="https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md" target="_blank" rel="noopener noreferrer">AI翻訳・人による確認済み<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></p>
+  </section>
+  </div>
+</div>
+</article>
+<div class="page"><div class="related"><h3>シリーズのほかの記事</h3><div><a href="https://mosslandopendevs.github.io/parallel-cities-oss/why-ja.html"><span>01 &nbsp; Parallel Cities</span><strong>バスが2分待つと、誰の時間が浮くのか <svg class="icon right" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong></a><a href="https://mosslandopendevs.github.io/physical-sim-lab/why-ja.html"><span>03 &nbsp; Physical Simulation Lab</span><strong>24.80 mm入ったのに、なぜ失敗なのか <svg class="icon right" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong></a></div></div></div>
+</main>
+<footer><div class="page row"><a class="series" href="https://moss.land/" target="_blank" rel="noopener noreferrer">Mossland<svg class="icon out" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> <a href="#top">先頭へ<svg class="icon up" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></div></footer>
+</body>
+</html>

@@ -355,6 +355,8 @@ const five = "votes=18ADECB.12BEDCA.10CBEDA.9DCEBA.4EBDCA.2ECDBA";
       await layout(tracePage,lang,"runoff transfer impact");
       const choice = tracePage.locator("#nextChoice");
       const original = () => tracePage.evaluate(() => JSON.stringify([ballots,results.runoff,location.hash]));
+      // The example picker writes its URL after the debounce interval.
+      await tracePage.waitForFunction(() => !site.pending);
       const snapshot = await original();
       await groups.first().focus();
       await tracePage.keyboard.press("Tab");

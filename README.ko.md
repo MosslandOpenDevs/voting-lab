@@ -6,6 +6,8 @@
 [![License (code): MIT](https://img.shields.io/badge/License%20%28code%29-MIT-64748b?style=flat)](https://github.com/MosslandOpenDevs/voting-lab/blob/main/LICENSE)
 <!-- opendevs-badges:end -->
 
+**공개하는 이유** &nbsp; [같은 아홉 표로 세 후보가 이긴 이유](https://mosslandopendevs.github.io/voting-lab/why-ko.html)
+
 [English](README.md) · [기여 안내](CONTRIBUTING.md) · [MIT 라이선스](LICENSE)
 
 [**같은 표를 다섯 가지로 세어 보기**](https://mosslandopendevs.github.io/voting-lab/#ko) · [DAO 의결권 실험](https://mosslandopendevs.github.io/voting-lab/dao.html#ko) · [영국 하원 표결](https://mosslandopendevs.github.io/voting-lab/commons.html#ko)
