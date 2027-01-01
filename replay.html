@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Replay · Mossland Voting Lab</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="site.css" />
+    <link rel="stylesheet" href="replay.css" />
+  </head>
+  <body>
+    <header class="site">
+      <a class="mast" href="index.html">MOSSLAND / VOTING LAB</a>
+      <nav id="pages">
+        <a href="index.html"></a>
+        <a href="dao.html"></a>
+        <a href="commons.html"></a>
+        <a href="replay.html" aria-current="page"></a>
+        <a id="purpose" href="why.html?lang=en">About</a>
+      </nav>
+      <select id="language"></select>
+    </header>
+    <main>
+      <div class="tools">
+        <strong id="source"></strong>
+        <label class="button primary" id="openFile"
+          ><span id="openText"></span>
+          <input id="replayFile" type="file" accept=".json,application/json" />
+        </label>
+      </div>
+      <div id="error" role="alert"></div>
+      <h1 id="question"></h1>
+      <div id="summary" role="status" aria-atomic="true"></div>
+      <p id="reason"></p>
+      <section id="sensitivity" hidden>
+        <h2 id="sensitiveTitle"></h2>
+        <div id="gapLegend"></div>
+        <div id="gaps" role="img" aria-labelledby="gapLegend"></div>
+        <div id="axis"></div>
+        <p id="dayHelp"></p>
+        <div id="days"></div>
+        <div id="dayResult" role="status" aria-atomic="true"></div>
+        <button id="restoreDay"></button>
+      </section>
+      <div id="workspace">
+        <div>
+          <h2 id="basis"></h2>
+          <div id="chart"></div>
+          <p id="explain"></p>
+        </div>
+        <section aria-labelledby="editTitle">
+          <h2 id="editTitle"></h2>
+          <select id="pick"></select>
+          <div id="editing">
+            <div class="inputs">
+              <label
+                >A<input
+                  id="countA"
+                  type="number"
+                  aria-describedby="invalid"
+                  required
+                  min="0"
+                  max="5000000"
+                  inputmode="numeric"
+              /></label>
+              <label
+                >B<input
+                  id="countB"
+                  type="number"
+                  aria-describedby="invalid"
+                  required
+                  min="0"
+                  max="5000000"
+                  inputmode="numeric"
+              /></label>
+            </div>
+            <div id="invalid" role="alert"></div>
+            <button id="omit"></button>
+          </div>
+          <div id="model" hidden>
+            <label for="cap" id="capLabel"></label>
+            <select id="cap">
+              <option>100</option>
+              <option>250</option>
+              <option>275</option></select
+            ><button id="omitDay"></button>
+          </div>
+          <div id="detail"></div>
+          <button id="reset"></button>
+        </section>
+      </div>
+      <p id="context"></p>
+      <a
+        id="seoul"
+        href="https://data.seoul.go.kr/dataList/OA-12921/A/1/datasetView.do"
+        rel="noreferrer"
+        hidden
+      ></a>
+      <div class="tools files">
+        <button id="original"></button><button id="save"></button
+        ><button id="example"></button>
+      </div>
+      <p id="privacy"></p>
+      <a class="repo" href="https://github.com/MosslandOpenDevs/voting-lab"></a>
+    </main>
+    <script src="site.js"></script>
+    <script src="replay.js"></script>
+  </body>
+</html>

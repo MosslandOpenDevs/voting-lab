@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Public goods · Mossland Voting Lab</title>
+    <link rel="stylesheet" href="funds.css" />
+  </head>
+  <body>
+    <header>
+      <a id="home" href="index.html">MOSSLAND / VOTING LAB</a
+      ><select id="language">
+        <option value="ko">한국어</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+      </select>
+    </header>
+    <main>
+      <h1 id="title"></h1>
+      <p id="guide"></p>
+      <div class="controls">
+        <label
+          ><span id="budgetLabel"></span
+          ><input
+            id="budget"
+            type="number"
+            min="1"
+            max="1000000"
+            step="1"
+            inputmode="numeric"
+            required
+        /></label>
+        <label
+          ><input id="tools" type="checkbox" /><span id="toolsLabel"></span
+        ></label>
+        <label
+          ><input id="indirect" type="checkbox" /><span
+            id="indirectLabel"
+          ></span
+        ></label>
+        <button id="reset"></button>
+      </div>
+      <p id="error" role="alert"></p>
+      <section aria-labelledby="allocation">
+        <h2 id="allocation"></h2>
+        <div id="bars"></div>
+        <p id="insight" role="status" aria-atomic="true"></p>
+        <div id="weights"></div>
+        <p id="rounding"></p>
+        <button id="tie"></button>
+      </section>
+      <section aria-labelledby="mapTitle">
+        <h2 id="mapTitle"></h2>
+        <p id="mapHelp"></p>
+        <div id="matrix"></div>
+        <p id="path"></p>
+      </section>
+      <section aria-labelledby="impact">
+        <h2 id="impact"></h2>
+        <p id="impactHelp"></p>
+        <div id="changes"></div>
+      </section>
+      <p><a id="otherPlan" href="milestone.html"></a></p>
+      <footer id="limits"></footer>
+    </main>
+    <script src="funds.js"></script>
+    <script src="funds-view.js"></script>
+  </body>
+</html>
