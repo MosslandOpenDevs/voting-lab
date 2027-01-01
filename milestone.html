@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Milestones · Mossland Voting Lab</title>
+    <link rel="stylesheet" href="milestone.css" />
+  </head>
+  <body>
+    <header>
+      <a id="home" href="index.html">MOSSLAND / VOTING LAB</a
+      ><select id="language">
+        <option value="ko">한국어</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+      </select>
+    </header>
+    <main>
+      <h1 id="heading"></h1>
+      <p id="guide"></p>
+      <div class="tools">
+        <label id="scenarioLabel" for="scenario"></label
+        ><select id="scenario"></select
+        ><button id="restart"></button>
+      </div>
+      <div class="studio">
+        <section>
+          <div id="figures"></div>
+          <div id="chart"></div>
+          <div class="clock">
+            <strong id="date"></strong
+            ><input id="time" type="range" min="0" max="12" step="1" />
+          </div>
+          <div class="nav">
+            <button id="prev"></button><button id="play"></button
+            ><button id="next"></button><button id="finish"></button>
+          </div>
+          <div id="status" role="status" aria-atomic="true"></div>
+        </section>
+        <section>
+          <h2 id="flowTitle"></h2>
+          <div id="flow"></div>
+          <div id="balance"></div>
+        </section>
+      </div>
+      <h2 id="logTitle"></h2>
+      <div id="events"></div>
+      <p><a id="otherPlan" href="funds.html"></a></p>
+      <footer id="limits"></footer>
+    </main>
+    <script src="milestone.js"></script>
+    <script src="milestone-view.js"></script>
+  </body>
+</html>

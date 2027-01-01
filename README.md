@@ -10,7 +10,7 @@
 
 [한국어 안내](README.ko.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
-[**Count one set of ballots five ways**](https://mosslandopendevs.github.io/voting-lab/#en) · [DAO simulator](https://mosslandopendevs.github.io/voting-lab/dao.html#en) · [UK Commons votes](https://mosslandopendevs.github.io/voting-lab/commons.html#en)
+[**Count one set of ballots five ways**](https://mosslandopendevs.github.io/voting-lab/#en) · [DAO simulator](https://mosslandopendevs.github.io/voting-lab/dao.html#en) · [UK Commons votes](https://mosslandopendevs.github.io/voting-lab/commons.html#en) · [Replay](https://mosslandopendevs.github.io/voting-lab/replay.html#en)
 
 Nine voters keep the same rankings. A has the most first choices, B wins a runoff, and C wins on rank points and in one-on-one contests. Change the ballots, trace each count and share the exact case by link.
 
@@ -39,6 +39,68 @@ Choose **Runoff**, then **Trace a ballot**. The two C › B › A ballots move t
 ![The same nine ballots counted under five rules, electing A, B, B, C and C](ranked-en.png)
 
 To run it yourself, download or clone this repository and open **index.html** for ranked ballots, **dao.html** for the DAO simulator or **commons.html** for votes in the UK House of Commons. The pages work offline without a wallet or build step.
+
+## Which shared dependencies would you fund?
+
+Open [the funding comparison](https://mosslandopendevs.github.io/voting-lab/funds.html?lang=en) and distribute a simulated budget of 1,000 MOC across the dependency snapshot. Compare equal shares with weighted shares, then include development tools to see how the allocation changes. The total is conserved. A dependency edge does not establish a maintainer’s financial needs. [Method and limits](FUNDS.md).
+
+Run `node funds.test.cjs` for model checks and `node funds.ui.cjs` for browser interactions.
+
+[After the vote](https://mosslandopendevs.github.io/voting-lab/milestone.html?case=missing&lang=en), compare paying the full grant upfront with releasing funds at independent checkpoints. Try missing evidence and switch to a corrected submission. The amounts and reviewers are synthetic. See [the replay rules](MILESTONE.md).
+
+## Participation sandbox
+
+[Network](https://mosslandopendevs.github.io/voting-lab/evidence.html?case=network#en) · [DAO participation](https://mosslandopendevs.github.io/voting-lab/evidence.html?case=participation#en) · [Pass](https://mosslandopendevs.github.io/voting-lab/evidence.html?case=pass#en)
+
+Select a Monday using a point or the arrow controls. The two y-axes zoom independently. Standard deviations describe the population of 26 daily shares in percentage points. Per-device means divide each rounded group allocation by its device count. The assumed number of top-group owners changes only the mean per owner. The equal component accrues per device. Ownership and quality are unknown.
+
+The same two wallets participated in both 2026 disclosures. The eligible wallet count is unknown. Pick a reference and quorum before revealing the comparison. The pass demos show redemption, reuse and expiry with an operator view of event and status only, or three additional fictional fields (seat, team and gift).
+
+- **Network** — For each of 26 Mondays from July 6 through December 28, 2026 (UTC), rank devices with positive traffic by summed rewarded_bytes_transferred_total in hotspots.usage_stats. Round the top 1%, 10% or 25% device count up. Blend device share and byte share using the equal allocation fraction as the first weight. Round the group's share of 10,000 points once and allocate the remainder to everyone else. On December 28, top 10% and 30% equal yields 5,042 and 4,958 points. Export the 26 input and scenario rows as CSV. These samples cannot establish actual rewards or ownership.
+- **DAO** — Both disclosures show two wallets voting in favor with combined weight 108,988.96676301 MOC. Remove wallets in a scenario and compare remaining weight against an inclusive quorum using integer arithmetic at eight decimal places. Approval is undefined with no votes. Neither the Passport holder balance nor total supply measures eligible voting weight.
+- **Pass** — Issue, present at A and redeem, then retry. Reset to test expiry or event B. A local JSON array holds up to 50 actions and reopens with minimum disclosure. Logs are editable. This simulation provides no authentication, zero-knowledge proof or replay protection.
+
+Open evidence.html offline with evidence.css, evidence.js, evidence-data.js, site.js, site.css and icon.svg alongside it. Run `node evidence.test.cjs` and `node evidence.ui.cjs`.
+
+### 参加実験
+
+[助成金の配分](https://mosslandopendevs.github.io/voting-lab/funds.html?lang=ja) · [段階ごとの支払い](https://mosslandopendevs.github.io/voting-lab/milestone.html?case=missing&lang=ja) · [集計の比較](https://mosslandopendevs.github.io/voting-lab/replay.html#ja)
+
+[通信網の配分](https://mosslandopendevs.github.io/voting-lab/evidence.html?case=network#ja) · [DAO参加](https://mosslandopendevs.github.io/voting-lab/evidence.html?case=participation#ja) · [体験券](https://mosslandopendevs.github.io/voting-lab/evidence.html?case=pass#ja)
+
+点や矢印で月曜を選択します。縦軸は個別に拡大し、標準偏差は26日分の割合から計算します。均等分は端末ごとに付くため、所有者数の仮定を変えても変わるのは1人当たりの平均だけです。実際の所有者や品質は不明です。
+
+2026年の両議案には同じ2つのウォレットが参加しました。有資格ウォレット総数は不明です。基準額と仮の定足数を先に選んで結果を表示します。体験券は通常利用、再利用、期限切れを試し、会場と状態だけを示す場合と架空の座席・チーム・記念品も示す場合を比較できます。
+
+- 通信網では月曜26日分の実測値を使います。上位端末の台数比と通信量比を均等配分率で加重平均し、1万点の取り分を四捨五入して残りを他の端末に配ります。CSVは仮の配分で、実際の報酬ではありません。
+- DAOでは2件の公表値を固定し、欠席と定足数の仮定だけを変更します。参加がゼロなら賛成率は計算できません。比較基準は有権者の総残高ではありません。
+- 体験券は発行、提示、使用の順に試せます。別会場、期限切れ、再使用も確認できます。最大50件の操作をJSONで保存し、端末上で再生できます。本人認証や再使用防止の機能はありません。
+
+**Data check** — Expand “Check the aggregate data” to compare a summary JSON from [Parallel Cities](https://github.com/MosslandOpenDevs/parallel-cities-oss) with all 26 daily totals and group shares. Try the sample first. The local comparison requires the exact field order for snapshot 2987826782184557252. No device records are needed.
+
+![Device share, point distribution and the 26-Monday comparison](docs/network.png)
+
+Remove a week in the data check and save the restored summary. Recovery requires matching remaining rows in order and a reference copy that passes its SHA-256 check. Altered totals, reordered entries, duplicate keys and a different snapshot disable recovery. This checks the supplied aggregate only.
+
+The pass case also accepts a projected booking from Parallel Cities. Load pass.json and try redeeming twice. An absent ticket produces only a presentation attempt. A confirmed ticket also includes the issue step. The projection carries no price, slot or identity. Reloading the example restarts the exercise.
+
+[Helium Mobile](https://docs.helium.com/network-data/mobile-network-data/) · [Activation S1](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-08-14_moc-activation-season1-vote-evidence/votes.json) · [MIP-1](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-02_mip-1-lifecycle-policy-vote-evidence/votes.json)
+
+## Replay · one file, two ways to count
+
+Open **replay.html** directly. In the synthetic example A has 15 votes to B’s 12, yet B wins two districts to A’s one. Select G1 and omit it to see the lead in votes change and the district count tie. A tied district awards neither side a win. Edit the two counts or reset to the loaded file. Saving the current case drops the omitted district and renumbers the remaining rows from G1. The original download preserves the input data, not the file formatting.
+
+```json
+{"schema":"mossland.decisions.v1","kind":"ballots","rows":[["G1",12,5],["G2",1,3],["G3",2,4]]}
+```
+
+Use **Open JSON** for UTF-8 files up to 64 KiB. Ballots accept 1–100 consecutive G labels and two integer counts (0–5,000,000 each). No custom fields, names or wallet identifiers. An invalid file leaves the current case intact. The page processes data locally without a network request, wallet or signature. Opening a source link is optional.
+
+The same schema accepts `kind: "stations"` with exactly these extra fields: `source: "OA-12921"`, `year` (2023, 2024 or 2025), `stations: [217,218]`, `hour: 13`, `percent: 5` and `limit` (100, 250 or 275). Provide all 52 Saturdays in order as [YYYY-MM-DD string, Line 2 Jamsilsaenae exits, Sports Complex exits] for 13:00–14:00 Seoul time, with the same integer bounds. The page compares total recorded exits, days with more exits (ties separate) and a **hypothetical** allocation summed after applying `min(limit, floor(count * 5 / 100))` per station per day. Only the cap is adjustable. [Seoul Open Data OA-12921](https://data.seoul.go.kr/dataList/OA-12921/A/1/datasetView.do) is the reference. A valid file does not prove provenance. Exit counts are not votes or unique visitors and cannot establish routes or intent.
+
+Select a marked Saturday to temporarily exclude that day from all three comparisons. The markers compare simulated allocation totals against all 52 days at the current cap (↕ reversal, = new tie, ≠ tie broken). A is 217 and B is 218. Restore all 52 days to clear the exclusion. Both JSON downloads retain every date.
+
+Run `node replay.test.cjs` for schema, dates, rounding and DAO cross-checks, and `node replay.ui.cjs` for local import/export and layout checks using synthetic fixtures.
 
 ## DAO experiment
 
@@ -149,3 +211,5 @@ Contains Parliamentary information licensed under the [Open Parliament Licence v
 ---
 
 Authoring: **AI-assisted · human review pending** · [AI-Generated Content Labelling Policy v1.0](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)
+
+AI-assisted · human-reviewed / AI-translated · human-reviewed (allocation, milestones, participation and replay) · [AI content labelling policy](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)

@@ -10,7 +10,7 @@
 
 [English](README.md) · [기여 안내](CONTRIBUTING.md) · [MIT 라이선스](LICENSE)
 
-[**같은 표를 다섯 가지로 세어 보기**](https://mosslandopendevs.github.io/voting-lab/#ko) · [DAO 의결권 실험](https://mosslandopendevs.github.io/voting-lab/dao.html#ko) · [영국 하원 표결](https://mosslandopendevs.github.io/voting-lab/commons.html#ko)
+[**같은 표를 다섯 가지로 세어 보기**](https://mosslandopendevs.github.io/voting-lab/#ko) · [DAO 의결권 실험](https://mosslandopendevs.github.io/voting-lab/dao.html#ko) · [영국 하원 표결](https://mosslandopendevs.github.io/voting-lab/commons.html#ko) · [집계 비교](https://mosslandopendevs.github.io/voting-lab/replay.html#ko)
 
 아홉 명의 투표지를 집계하면 최다 득표에서는 A가, 결선 투표에서는 B가, 순위 점수와 맞대결에서는 C가 이깁니다. 순위를 직접 바꾸고 집계 과정을 따라가 보세요. 만든 예시는 링크로 공유할 수 있습니다.
 
@@ -37,6 +37,54 @@
 ![같은 9표를 다섯 규칙으로 세어 A, B, B, C, C가 당선되는 화면](ranked-ko.png)
 
 저장소를 내려받아 **index.html**을 열면 순위 투표를, **dao.html**을 열면 DAO 의결권을, **commons.html**을 열면 영국 하원 표결을 살펴볼 수 있습니다. 모두 지갑 연결이나 서버 없이 작동합니다.
+
+## 지원금을 어떻게 나누고 언제 지급할까요?
+
+[배분 실험](https://mosslandopendevs.github.io/voting-lab/funds.html?lang=ko)에서 여러 프로젝트가 함께 쓰는 소프트웨어에 가상의 지원금 1,000 MOC를 배분해 보세요. 개발 도구를 포함하면 배분액이 어떻게 달라질까요? [단계별 지급](https://mosslandopendevs.github.io/voting-lab/milestone.html?case=missing&lang=ko)에서는 증빙 자료가 빠졌을 때와 보완했을 때를 비교할 수 있습니다. 실제 투표나 송금은 이루어지지 않습니다.
+
+[배분 근거](FUNDS.md) · [지급 조건](MILESTONE.md)
+
+## 참여 실험
+
+[통신망 분배](https://mosslandopendevs.github.io/voting-lab/evidence.html?case=network#ko) · [DAO 참여](https://mosslandopendevs.github.io/voting-lab/evidence.html?case=participation#ko) · [체험권](https://mosslandopendevs.github.io/voting-lab/evidence.html?case=pass#ko)
+
+그래프의 점이나 화살표로 월요일을 바꿉니다. 두 세로축은 각각 확대했으며 표준편차는 월요일 26일의 비중을 모집단으로 계산합니다. 장치당 평균은 집단 배정 점수를 장치 수로 나눈 값입니다. 균등분은 소유자가 아닌 장치 수에 비례합니다. 상위 집단의 소유자 수를 가정하면 소유자당 평균만 달라지며 실제 소유 관계나 품질은 추론할 수 없습니다.
+
+2026년 두 공시에 참여한 지갑은 같은 두 개입니다. 전체 유자격 지갑 수는 알 수 없습니다. 기준액과 가상 정족수를 먼저 정하고 **두 공시와 비교하기**를 누르세요. 체험권은 정상 사용·재사용·만료 예시를 선택해 행사와 상태만 보여 줄 때와 가상 좌석·팀·기념품까지 공개할 때를 비교합니다.
+
+- **통신망** — 2026년 7월 6일부터 12월 28일까지 월요일 26일(UTC)의 양수 전송량을 사용합니다. 상위 1·10·25% 장치 수는 올림합니다. 상위 집단 몫은 장치 수 비중과 전송량 비중을 균등 배분 비율로 가중평균해 구합니다. 1만 점에 곱한 뒤 반올림하고 나머지를 다른 집단에 배정합니다. 12월 28일 상위 10%, 균등 배분 30%에서는 5,042점과 4,958점입니다. CSV에는 모든 날짜의 입력값과 모의 결과가 담깁니다. 실제 보상이나 소유자 수는 알 수 없습니다.
+- **DAO** — 두 공시 모두 지갑 두 개가 가중치 합계 108,988.96676301 MOC로 찬성했습니다. 결석을 가정하면 남은 참여액을 선택한 기준액과 비교합니다. 가상 정족수는 경계값을 포함하며, 참여가 없으면 찬성률은 정의되지 않습니다. Passport 확인 보유자 잔액과 총공급량은 투표 자격자의 총잔액을 뜻하지 않습니다.
+- **체험권** — 행사 A에서 발급, 제시, 사용을 차례로 누른 뒤 재사용해 보세요. 초기화한 뒤 다른 행사와 만료도 비교할 수 있습니다. JSON에는 최대 50개 동작만 담깁니다. 기기에서 다시 열면 최소 공개 상태로 재생합니다. 기록은 수정 가능하며 인증, 영지식 증명, 실제 재사용 방지 기능은 없습니다.
+
+정적 파일은 evidence.html, evidence.css, evidence.js, evidence-data.js와 기존 site.js, site.css, icon.svg입니다. 오프라인으로 열 수 있습니다. 검사는 `node evidence.test.cjs`와 `node evidence.ui.cjs`로 실행합니다.
+
+**데이터 대조** — [Parallel Cities 집계 도구](https://github.com/MosslandOpenDevs/parallel-cities-oss)로 만든 집계 JSON을 ‘집계 자료 대조하기’에서 열면 이 기기에서 26일치 합계와 상위 집단별 수치가 같은지 검사합니다. 예시 파일로 먼저 확인해 보세요. 이 검사는 스냅숏 2987826782184557252의 정해진 필드 순서까지 대조합니다. 원본 장치 자료는 필요 없습니다.
+
+![장치 수와 포인트 배분, 월요일 26회 비교](docs/network-ko.png)
+
+집계 자료 대조에서 한 주를 빼고 복구해 보세요. 남은 날짜와 수치가 모두 일치하고 내장 사본의 SHA-256을 확인해야 새 집계 파일을 저장할 수 있습니다. 수치 변경이나 중복, 다른 스냅숏이 있으면 복구를 중단합니다. 이 기능의 대상은 26일치 집계본입니다.
+
+체험권 실험에서 Parallel Cities의 충전 예약 결과를 받을 수 있습니다. 전달용 pass.json을 열고 두 번 사용해 보세요. 예약에 성공하면 발급과 제시, 실패하면 제시 동작만 전달됩니다. 금액·자리·사용자 정보는 빠집니다. 다시 열면 처음부터 재생할 수 있는 모의 체험권입니다.
+
+[Helium Mobile](https://docs.helium.com/network-data/mobile-network-data/) · [Activation S1](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-08-14_moc-activation-season1-vote-evidence/votes.json) · [MIP-1](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-02_mip-1-lifecycle-policy-vote-evidence/votes.json)
+
+## 집계 비교 · 같은 숫자, 다른 결과
+
+**replay.html**을 열면 가상 투표에서 A는 15표, B는 12표를 받지만 이긴 구역은 A가 1곳, B가 2곳입니다. G1만 빼면 B가 총득표에서 앞서고 두 후보의 승리 구역 수는 같아집니다. 동률인 구역은 양쪽 모두 승수에 넣지 않습니다. 구역별 표를 바꾸거나 원래대로 돌릴 수 있습니다. 현재 JSON을 저장하면 제외한 구역을 빼고 G1부터 다시 번호를 매깁니다. 원본 저장은 입력값을 보존하며 파일 서식은 달라질 수 있습니다.
+
+```json
+{"schema":"mossland.decisions.v1","kind":"ballots","rows":[["G1",12,5],["G2",1,3],["G3",2,4]]}
+```
+
+**JSON 열기**로 64 KiB 이하 UTF-8 파일을 선택하세요. 가상 구역은 G1부터 순서대로 1~100개, 두 수는 각각 0~5,000,000 사이의 정수입니다. 이름, 지갑 주소 등 별도 필드는 허용하지 않습니다. 파일이 잘못되면 기존 사례를 유지합니다. 전송이나 서명 없이 기기에서만 계산합니다.
+
+역별 파일은 같은 형식에서 `kind`를 `stations`로 바꾸고 `source: "OA-12921"`, `year`(2023·2024·2025 중 하나), `stations: [217,218]`, `hour: 13`, `percent: 5`, `limit`(100·250·275 중 하나)만 추가합니다. 해당 연도의 토요일 52일을 빠짐없이 날짜순으로 넣습니다. 각 행은 날짜 문자열(YYYY-MM-DD), 서울시간 13~14시 지하철 2호선 잠실새내역과 종합운동장역의 하차 횟수 순입니다. 수량 범위는 가상 구역과 같습니다.
+
+하차 횟수 합계와 더 많았던 일수(동률 별도)를 비교합니다. **가상 배부량**은 하루에 역마다 `min(상한, floor(하차 횟수 × 5 / 100))`을 계산한 뒤 합산합니다. 상한만 조정할 수 있습니다. [서울 열린데이터광장 OA-12921](https://data.seoul.go.kr/dataList/OA-12921/A/1/datasetView.do)을 참고하세요. 파일 형식만 검사하며 출처를 인증하지 않습니다. 하차 횟수는 득표수나 순방문자 수가 아니며 개인의 이동 경로나 방문 목적을 알 수 없습니다.
+
+표시된 토요일을 누르면 세 집계에서 그날만 잠시 뺍니다. 표시는 현재 상한에서 52일 전체와 하루를 뺀 가상 배부량 순위를 비교한 결과입니다(↕ 순위 역전, = 동률, ≠ 동률 해소). A는 잠실새내역(217), B는 종합운동장역(218)입니다. **52일 모두 복원**을 누르면 제외가 해제됩니다. 원본과 현재 JSON 모두 52일 전체를 저장합니다.
+
+`node replay.test.cjs`로 형식·날짜·버림 계산과 DAO 집계 일치 여부를, `node replay.ui.cjs`로 합성 파일 열기·저장과 화면 배치를 확인합니다.
 
 ## DAO 의결권 실험
 
@@ -123,3 +171,5 @@ Contains Parliamentary information licensed under the [Open Parliament Licence v
 ---
 
 작성 방식: **AI 보조 · 사람 검토 예정** · [AI 생성 콘텐츠 표시 정책 v1.0](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)
+
+AI 보조 · 사람 검토 / AI 번역 · 사람 검토 (지원금 배분·단계별 지급·참여 실험·집계 비교) · [AI 생성 콘텐츠 표시 정책](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Evidence · Mossland Voting Lab</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="site.css" />
+    <link rel="stylesheet" href="evidence.css" />
+  </head>
+  <body>
+    <header class="site">
+      <a class="mast" href="index.html">MOSSLAND / VOTING LAB</a>
+      <nav id="pages">
+        <a href="index.html"></a>
+        <a href="dao.html"></a>
+        <a href="commons.html"></a>
+        <a href="replay.html"></a>
+        <a id="purpose" href="why.html?lang=en">About</a>
+      </nav>
+      <select id="language"></select>
+    </header>
+    <main>
+      <nav id="cases"></nav>
+      <h1 id="question"></h1>
+      <p id="guide" class="lede"></p>
+      <div class="studio">
+        <section id="view"></section>
+        <aside id="controls"></aside>
+      </div>
+      <div id="notes"></div>
+      <footer>
+        <a id="back" class="button"></a
+        ><a
+          class="repo"
+          href="https://github.com/MosslandOpenDevs/voting-lab"
+        ></a>
+      </footer>
+    </main>
+    <script src="site.js"></script>
+    <script src="evidence-data.js"></script>
+    <script src="evidence.js"></script>
+  </body>
+</html>
