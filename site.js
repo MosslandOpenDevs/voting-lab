@@ -18,7 +18,9 @@ if (location.pathname.endsWith("/evidence.html")) {
 }
 const fundsLink = document.createElement("a");
 fundsLink.href = "funds.html";
-extraLinks.append(evidenceLink, fundsLink, $("purpose"));
+const milestoneLink = document.createElement("a");
+milestoneLink.href = "milestone.html";
+extraLinks.append(evidenceLink, fundsLink, milestoneLink, $("purpose"));
 more.append(extraLabel, extraLinks);
 $("pages").append(more);
 document.addEventListener("click", e => {
@@ -47,6 +49,7 @@ const shortNames = {
   "replay.html": ["비교", "Replay", "比較"],
 };
 const pages = {
+  "milestone.html": ["단계별 지급", "Milestones", "段階別の支払い"],
   "funds.html": ["공용 예산", "Funding", "共通予算"],
   "evidence.html?case=network":["참여 실험","Sandbox","参加実験"],
   "replay.html": ["집계 비교", "Replay", "集計比較"],
@@ -125,11 +128,11 @@ const site = {
       entry.textContent=tr("참여 실험 → 통신망 분배 비율을 바꾸고 DAO 참여와 가상 체험권도 살펴보세요.","Sandbox → Adjust network rewards, explore DAO participation and try a mock pass.","参加実験 → 通信網の配分を変え、DAO参加と架空の体験券を試す");
     }
     for (const link of document.querySelectorAll("#pages a:not(#purpose)")) {
-      const file = link === fundsLink ? "funds.html" : link === evidenceLink ? "evidence.html?case=network" : link.getAttribute("href").split("#")[0];
+      const file = link === milestoneLink ? "milestone.html" : link === fundsLink ? "funds.html" : link === evidenceLink ? "evidence.html?case=network" : link.getAttribute("href").split("#")[0];
       link.textContent = tr(...pages[file]);
       link.ariaLabel = link.textContent;
       if (shortNames[file]) link.dataset.brief = tr(...shortNames[file]);
-      link.href = link === fundsLink ? file+"?lang="+site.lang : file + (site.chosen ? "#" + site.lang : "");
+      link.href = [fundsLink, milestoneLink].includes(link) ? file+"?lang="+site.lang : file + (site.chosen ? "#" + site.lang : "");
       if (link.ariaCurrent)
         document.title = link.textContent + " · Voting Lab · Mossland";
     }
