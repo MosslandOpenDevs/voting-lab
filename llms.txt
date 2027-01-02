@@ -1,0 +1,24 @@
+# Mossland Voting Lab
+
+> Browser experiments on how counting and payment rules change a result, published by Mossland as open source. Ballots, accounts, budgets and payments are simulated unless a line says recorded. No page collects votes or moves funds. Every page runs in English, Korean and Japanese.
+
+## Latest
+
+- Milestone payments ([English](https://mosslandopendevs.github.io/voting-lab/milestone.html?lang=en), [한국어](https://mosslandopendevs.github.io/voting-lab/milestone.html?lang=ko), [日本語](https://mosslandopendevs.github.io/voting-lab/milestone.html?lang=ja)): Should a grant be paid in full when a task is adopted? Compares upfront with staged payment of a simulated 1,000 MOC. With the same delivery dates, day 6 shows 750 MOC paid after a normal review and 400 MOC when evidence is late or disputed. [Method](https://github.com/MosslandOpenDevs/voting-lab/blob/main/MILESTONE.md)
+
+## Experiments
+
+- [Ranked ballots](https://mosslandopendevs.github.io/voting-lab/): Can the same nine ballots elect different winners? Most first choices elects A, a runoff elects B, rank points and one-on-one contests elect C. Simulated ballots.
+- [Nine ballots, three different winners](https://mosslandopendevs.github.io/voting-lab/why.html?lang=en): An essay on what each counting rule reads from a ballot. Also in [Korean](https://mosslandopendevs.github.io/voting-lab/why-ko.html) and [Japanese](https://mosslandopendevs.github.io/voting-lab/why-ja.html).
+- [DAO votes](https://mosslandopendevs.github.io/voting-lab/dao.html): How much influence should a large holder have? With one account of 10,000 tokens against four of 100, token weight and square root favor A, one vote each and a cap of 100 favor B. Simulated accounts. [Snapshot format](https://github.com/MosslandOpenDevs/voting-lab/blob/main/SNAPSHOT.md)
+- [UK Commons](https://mosslandopendevs.github.io/voting-lab/commons.html): What pass mark would have flipped a vote? A recorded vote of 324 to 112 passes up to 74.3% and falls three votes short at 75%. Votes are recorded, pass marks other than a majority are hypothetical.
+- [Replay](https://mosslandopendevs.github.io/voting-lab/replay.html): Can more votes still mean a loss? A leads 15 to 12 in total while B wins two of three districts. Simulated ballots.
+- [Funding shared software](https://mosslandopendevs.github.io/voting-lab/funds.html): How should shared software be funded? Splits a simulated 1,000 MOC across four packages. Equal shares give 250 each, shares by project count give 167, 167, 333 and 333. The dependency lists come from three real lockfiles. [Method](https://github.com/MosslandOpenDevs/voting-lab/blob/main/FUNDS.md)
+- [Participation sandbox](https://mosslandopendevs.github.io/voting-lab/evidence.html): How much more should high-traffic devices get? With 30% split equally, the top 10% of devices take 5,042 of 10,000 simulated points on 28 December 2026. Traffic is recorded, the allocation is simulated.
+
+## Source
+
+- [README](https://github.com/MosslandOpenDevs/voting-lab/blob/main/README.md), also in [Korean](https://github.com/MosslandOpenDevs/voting-lab/blob/main/README.ko.md)
+- [Counting module](https://github.com/MosslandOpenDevs/voting-lab/blob/main/voting.js): Runs in Node.js without the page
+- [License](https://github.com/MosslandOpenDevs/voting-lab/blob/main/LICENSE): MIT for the code. UK Parliament data is under the Open Parliament Licence v3.0.
+- Publisher: [Mossland](https://moss.land/)
