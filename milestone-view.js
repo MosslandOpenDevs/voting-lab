@@ -31,7 +31,49 @@
       ? t("개발자", "Builder", "開発者")
       : t("별도 검토자", "Reviewer", "別の審査者");
   const bad = (f) => !["adopted", "approved", "submitted"].includes(f.status);
+  let from=5,until=6,cursor=6,rangeTimer=null;
+  const rangeDays=Array.from({length:13},(_,i)=>i);
+  function timing(){
+    $("timingTitle").textContent=t("같은 납품, 다른 증빙 일정","Same delivery, different evidence timelines","同じ納品、異なる証拠の到着時期");
+    $("timingNote").textContent=t("위 사례와 별개로 모두 2·5·10일차에 납품합니다. 독립 재현 350 MOC의 처리 시점만 바꿉니다.","Separate comparison. All deliver on days 2, 5 and 10. Only the timing of the 350 MOC reproduction check varies.","上の例とは別に、すべて2・5・10日目に納品します。独立再現の350 MOCの処理時期だけを変えます。");
+    $("startLabel").textContent=t("시작","From","開始");
+    $("endLabel").textContent=t("끝","To","終了");
+    $("timingKey").textContent=t("왼쪽부터 지급, 빗금은 증빙 접수 후 검토·이의 처리 중인 보류액, 나머지는 증빙 미접수액입니다. 합계는 항상 1,000 MOC입니다.","Left to right: paid, hatched funds held for review or dispute, then funds without evidence. Total: 1,000 MOC.","左から支払済み、斜線は審査・異議処理中の保留額、残りは証拠未着分です。合計は1,000 MOCです。");
+    for(const id of ["from","until"])$(id).replaceChildren(...rangeDays.map(d=>new Option(date(d),d)));
+    $("timingRows").replaceChildren(...[t("정상 검토","On time","通常審査"),t("증빙 지연","Late evidence","証拠の遅延"),t("이의 제기","Dispute","異議申立て")].map((title,i)=>{
+      const el=document.createElement("article");el.className="schedule";
+      const note=[t("5일차 접수 · 6일차 승인","Filed 5 · approved 6","5日目受付・6日目承認"),t("7일차 접수 · 8일차 승인","Filed 7 · approved 8","7日目受付・8日目承認"),t("6일차 이의 · 9일차 해소 및 승인","Disputed 6 · cleared and approved 9","6日目異議・9日目解決と承認")][i];
+      el.innerHTML=`<h3>${title}</h3><p>${note}</p><div class="stack" aria-hidden="true"><i></i><i></i><i></i></div><div class="breakdown"></div><strong></strong>`;return el;
+    }));
+    showRange();
+  }
+  function showRange(){
+    const start=milestone.balances(from),now=milestone.balances(cursor);
+    $("from").value=from;$("until").value=until;
+    $("runRange").textContent=rangeTimer?t("정지","Stop","停止"):t("구간 재생","Play interval","区間再生");
+    const status={checking:t("검토 중","In review","審査中"),late:t("재현 증빙 미도착","Awaiting evidence","再現証拠が未着"),disputed:t("이의 처리 중","Disputed","異議処理中"),accepted:t("재현 승인","Reproduction approved","再現承認"),resolved:t("이의 해소 · 승인","Resolved · approved","解決・承認"),done:t("지급 완료","Fully paid","支払完了"),waiting:t("다음 증빙 대기","Awaiting next report","次の証拠待ち")};
+    const labels=[t("지급","Paid","支払済み"),t("보류","Held","保留"),t("미확인","Unverified","未確認")];
+    now.forEach((r,i)=>{
+      const el=$("timingRows").children[i];
+      el.querySelector(".breakdown").innerHTML=`<span>MOC</span><b>${date(from)}</b><b>${date(cursor)}</b>`+["paid","held","unknown"].map((key,j)=>{
+        el.querySelectorAll("i")[j].style.width=r[key]/10+"%";
+        return `<span>${labels[j]}</span><span>${num(start[i][key])}</span><b>${num(r[key])}</b>`;
+      }).join("");
+      el.querySelector("strong").textContent=status[r.reason];
+    });
+    $("timingResult").textContent=date(cursor)+" · "+t("정상 일정 대비 미지급 차이","Payment shortfall vs on time","通常時との差額")+" · "+t("증빙 지연 ","Late ","遅延 ")+(now[0].paid-now[1].paid)+" MOC · "+t("이의 제기 ","Dispute ","異議 ")+(now[0].paid-now[2].paid)+" MOC";
+  }
+  function haltRange(){clearInterval(rangeTimer);rangeTimer=null;showRange()}
+  $("from").onchange=()=>{from=+$("from").value;until=Math.max(from,until);cursor=until;haltRange()};
+  $("until").onchange=()=>{until=+$("until").value;from=Math.min(from,until);cursor=until;haltRange()};
+  $("runRange").onclick=()=>{
+    if(rangeTimer)return haltRange();
+    seek(day);cursor=from;
+    if(from<until)rangeTimer=setInterval(()=>{cursor++;if(cursor===until)haltRange();else showRange()},1400);
+    showRange();
+  };
   function init() {
+    clearInterval(rangeTimer);rangeTimer=null;timing();
     document.documentElement.lang = lang;
     $("language").value = lang;
     $("otherPlan").href = "funds.html?lang=" + lang;
@@ -301,6 +343,7 @@
   $("next").onclick = () => seek(frames.find((f) => f.day > day)?.day ?? 12);
   $("time").oninput = (e) => seek(e.target.valueAsNumber);
   $("play").onclick = () => {
+    if(rangeTimer)haltRange();
     if (timer) return seek(day);
     if (day === 12) day = 0;
     timer = setInterval(() => {
@@ -311,6 +354,7 @@
     draw();
   };
   document.addEventListener("visibilitychange", () => {
+    if(document.hidden&&rangeTimer)haltRange();
     if (document.hidden && timer) seek(day);
   });
   init();

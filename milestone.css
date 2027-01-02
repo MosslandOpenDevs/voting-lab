@@ -372,3 +372,20 @@ footer {
   color: var(--a, var(--ink));
   font-weight: 700;
 }
+#timing {margin-bottom:28px}
+.period {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+#runRange{background:var(--ink);color:var(--paper)}
+#timingRows{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.schedule{padding:12px;background:var(--wash);border-radius:10px}
+.schedule h3{margin:0;font-size:17px}
+.schedule p{font-size:14px;min-height:3em}
+.stack{display:flex;height:15px;border-radius:4px;overflow:hidden;margin:6px 0}
+.stack i:first-child{background:var(--b)}
+.stack i:nth-child(2){background:repeating-linear-gradient(120deg,transparent 0 4px,var(--paper) 4px 6px),var(--warn)}
+.stack i:last-child{background:var(--line)}
+.breakdown{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;font-size:14px;text-align:right}
+.breakdown span{text-align:left}
+#timingResult{margin:14px 0;border-left:4px solid var(--b);padding-left:10px}
+#timingKey{font-size:14px;color:var(--muted)}
+@media(max-width:950px){#timingRows{grid-template-columns:1fr}.schedule p{min-height:0}}
+@media(prefers-reduced-motion:no-preference){.stack i{transition:width .35s}}

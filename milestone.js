@@ -145,6 +145,24 @@ const milestone = (() => {
     }
     return frames;
   }
-  return { budget, amounts, cases, simulate, report, review };
+  // Delivery dates stay fixed. Only evidence receipt and review timing vary.
+  const schedules = [
+    cases.complete,
+    [...start, report(7,1,"R"),review(8,1,"R"),...end],
+    [...start, report(5,1,"R"),review(9,1,"R"),...end],
+  ];
+  function balances(day) {
+    if (!Number.isInteger(day) || day < 0 || day > 12) throw RangeError();
+    return schedules.map((events,i)=>{
+      const f=simulate(events.filter(e=>e.day<=day)).at(-1);
+      const held=f.pending ? amounts[f.next] : 0;
+      const reason=i===2 && day>=6 && day<9 ? "disputed"
+        : i===1 && day>=5 && day<7 ? "late"
+        : held ? "checking" : f.next===3 ? "done"
+        : f.next===2 ? (i===2?"resolved":"accepted") : "waiting";
+      return {paid:f.paid,held,unknown:f.remaining-held,reason};
+    });
+  }
+  return { budget, amounts, cases, simulate, report, review, balances };
 })();
 if (typeof module !== "undefined") module.exports = milestone;
