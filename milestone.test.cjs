@@ -55,3 +55,15 @@ assert.throws(() => simulate([r, r]));
 console.log(
   "Six timelines, replay prefixes, roles, evidence, duplicates, order and caps passed",
 );
+const {balances}=require("./milestone");
+for(let d=0;d<=12;d++){
+ const rows=balances(d);
+ rows.forEach(({paid,held,unknown},i)=>{
+ assert.equal(paid+held+unknown,1000);
+ assert.ok(Math.min(paid,held,unknown)>=0);
+ assert.equal(paid,(d>=3?400:0)+(d>=[6,8,9][i]?350:0)+(d===12?250:0));
+ });
+}
+assert.deepEqual(balances(6).map(r=>[r.paid,r.held,r.unknown]),[[750,0,250],[400,0,600],[400,350,250]]);
+assert.deepEqual(balances(9).map(r=>r.paid),[750,750,750]);
+for(const d of [-1,13,NaN,1.2])assert.throws(()=>balances(d));
