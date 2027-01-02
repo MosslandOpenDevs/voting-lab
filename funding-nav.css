@@ -1,0 +1,32 @@
+header #home { margin-right: auto }
+#labs { position: relative; z-index: 5 }
+#labs summary {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px;
+  font-size: 14px; border-radius: 9px; cursor: pointer; list-style: none; font-weight: 650;
+}
+#labs summary::-webkit-details-marker { display: none }
+#labs summary::after {
+  content: ""; width: 6px; height: 6px; border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg);
+}
+#labs[open] summary::after { transform: translateY(2px) rotate(-135deg) }
+#labs nav {
+  position: absolute; top: 100%; right: 0; display: grid; width: 195px;
+  padding: 5px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--paper); box-shadow: 0 6px 24px #1233;
+  max-height: min(68vh, 340px); overflow: auto; overscroll-behavior: contain;
+}
+#labs nav a {
+  display: flex; align-items: center; padding: 0 12px; min-height: 44px;
+  font-size: 15px; font-weight: 550; border-radius: 8px; color: var(--ink);
+}
+#labs summary:hover, #labs[open] summary, #labs a:is(:hover,:focus-visible,[aria-current]) {
+  color: var(--teal, var(--b)); background: var(--soft, var(--wash));
+}
+#labs a[aria-current]::after { content: "✓"; margin-left: auto }
+@media (max-width: 540px) {
+  header { gap: 5px }
+  header #home { font-size: 12px; max-width: 92px; line-height: 1.25 }
+  header #language { max-width: 91px; padding-inline: 5px }
+  #labs summary { padding-inline: 4px; font-size: 13px; gap: 7px }
+}
