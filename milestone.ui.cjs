@@ -59,6 +59,15 @@ const assert = require("node:assert/strict"),
         assert.equal(await p.inputValue("#language"), lang);
         assert.equal(await paid(), 400);
         await layout();
+        await p.selectOption("#until","8");
+        assert.match(await p.innerText(".schedule:nth-child(2) .breakdown"),/750/);
+        await p.selectOption("#from","10");
+        assert.equal(await p.inputValue("#until"),"10");
+        await p.selectOption("#until","6");
+        assert.equal(await p.inputValue("#from"),"6");
+        await p.selectOption("#from","5");
+        await p.press("#runRange","Enter");
+        await click("#runRange");
         for (const [key, result] of Object.entries({
           complete: 1000,
           missing: 400,
@@ -120,6 +129,15 @@ const assert = require("node:assert/strict"),
     assert.equal(await p.inputValue("#time"), "0");
     assert.equal(await p.innerText("#balance b"), "1,000 MOC");
     await p.clock.runFor(4300);
+    await p.selectOption("#until","9");
+    await p.press("#runRange","Enter");
+    await p.clock.runFor(1500);
+    assert.match(await p.innerText("#timingResult"),/350 MOC/);
+    await p.clock.runFor(5000);
+    assert.doesNotMatch(await p.innerText("#timingResult"),/350 MOC/);
+    await p.press("#runRange","Enter");
+    await p.clock.runFor(6000);
+    assert.equal(await p.locator(".schedule:last-child .breakdown b").nth(2).innerText(),"750");
     assert.equal(await p.innerText("#balance b"), "600 MOC");
     assert.equal(
       await p

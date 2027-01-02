@@ -6,6 +6,12 @@
 [![License (code): MIT](https://img.shields.io/badge/License%20%28code%29-MIT-64748b?style=flat)](https://github.com/MosslandOpenDevs/voting-lab/blob/main/LICENSE)
 <!-- opendevs-badges:end -->
 
+[Replay the comparison](https://mosslandopendevs.github.io/voting-lab/milestone.html?lang=en) · Same delivery, different payment status. On day 6 the model shows 750 MOC approved after a normal review, or 400 MOC if evidence is late or disputed. Compare the balances. No funds move.
+
+[比較してみる](https://mosslandopendevs.github.io/voting-lab/milestone.html?lang=ja) · 納品日が同じでも承認額は変わる？ 6日目の承認額は通常の審査で750 MOC、証拠の遅れや異議申し立てがある場合は400 MOCです。模擬台帳を使い、実際の送金は行いません。
+
+[Method and limits](MILESTONE.md)
+
 **Why open source?** &nbsp; [Nine ballots, three different winners](https://mosslandopendevs.github.io/voting-lab/why.html?lang=en) · [한국어](https://mosslandopendevs.github.io/voting-lab/why-ko.html) · [日本語](https://mosslandopendevs.github.io/voting-lab/why-ja.html)
 
 [한국어 안내](README.ko.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
@@ -213,3 +219,5 @@ Contains Parliamentary information licensed under the [Open Parliament Licence v
 Authoring: **AI-assisted · human review pending** · [AI-Generated Content Labelling Policy v1.0](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)
 
 AI-assisted · human-reviewed / AI-translated · human-reviewed (allocation, milestones, participation and replay) · [AI content labelling policy](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)
+
+AI-assisted · human-reviewed / AI-translated · human-reviewed (Milestone payment comparison) · [AI content labelling policy](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)

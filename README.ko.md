@@ -6,6 +6,10 @@
 [![License (code): MIT](https://img.shields.io/badge/License%20%28code%29-MIT-64748b?style=flat)](https://github.com/MosslandOpenDevs/voting-lab/blob/main/LICENSE)
 <!-- opendevs-badges:end -->
 
+[직접 비교하기](https://mosslandopendevs.github.io/voting-lab/milestone.html?lang=ko) · 납품일이 같아도 지급액이 달라질까요? 6일 차에 정상 검토를 마치면 750 MOC, 증빙이 늦거나 이의가 제기되면 400 MOC가 승인됩니다. 모의 장부이며 실제 송금은 없습니다.
+
+[방법과 한계](MILESTONE.md)
+
 **공개하는 이유** &nbsp; [같은 아홉 표로 세 후보가 이긴 이유](https://mosslandopendevs.github.io/voting-lab/why-ko.html)
 
 [English](README.md) · [기여 안내](CONTRIBUTING.md) · [MIT 라이선스](LICENSE)
@@ -173,3 +177,5 @@ Contains Parliamentary information licensed under the [Open Parliament Licence v
 작성 방식: **AI 보조 · 사람 검토 예정** · [AI 생성 콘텐츠 표시 정책 v1.0](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)
 
 AI 보조 · 사람 검토 / AI 번역 · 사람 검토 (지원금 배분·단계별 지급·참여 실험·집계 비교) · [AI 생성 콘텐츠 표시 정책](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)
+
+AI 보조 · 사람 검토 / AI 번역 · 사람 검토 (단계별 지급 비교) · [AI 생성 콘텐츠 표시 정책](https://github.com/mossland/Disclosure-and-Materials/blob/main/disclosures/2026/2026-09-16_ai-content-labelling-policy.md)
